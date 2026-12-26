@@ -139,6 +139,43 @@ specifically to avoid burning tokens on that per problem.
 - Mention the file in the final summary, same as the diagrams and launch
   config.
 
+## Design Pattern Explainers (cross-cutting, not tied to one problem)
+
+Separate from any single `<problem-name>/` folder, the repo also tracks and
+teaches design patterns themselves at `docs/design-patterns/`:
+
+- `docs/design-patterns/tracker.html` — a visual companion to
+  `docs/TRACKER.md`'s "Design Patterns Checklist": status per pattern (has a
+  full explainer or not) and which of this repo's own finished problems
+  already use each one. Update this file's `PATTERNS` array whenever a new
+  pattern explainer is added — it's the only place that needs editing.
+- `docs/design-patterns/<pattern>/index.html` — one deep-dive explainer per
+  pattern (e.g. `docs/design-patterns/singleton/index.html`), self-contained
+  HTML/CSS/JS, teaching the *pattern itself*, not one problem's scenario.
+  Visual convention (distinct from the per-problem `explainer/index.html`
+  style, which stays system-fonts/no-CDN): gradient purple/magenta hero,
+  Google Fonts (Space Grotesk display, Inter body, JetBrains Mono code),
+  a sticky horizontal pill nav, and the `.part`/`.lead`/`.say`/`.note`/
+  `.card`/`.tag`/`.steps`/`.states`/`.faq` component vocabulary — copy
+  `docs/design-patterns/singleton/index.html`'s CSS token block and
+  components for the next pattern rather than reinventing them. Built
+  following the `simple-language-teaching` skill
+  (`.claude/skills/simple-language-teaching/SKILL.md`) and its fixed teaching
+  sequence: the real-world problem → what creating objects means → the
+  problem without the pattern (real, compiled, run) → introducing the basic
+  fix → the code line-by-line → every common implementation variation,
+  revealed one at a time, never dumped all at once → how it works internally
+  (threads/memory, where relevant) → real usage (this repo's own problems
+  first, then recognizable industry examples) → how the pattern can be
+  broken/misused and its real limitations → an interview Q&A bank.
+- Every Java snippet on one of these pages must actually be compiled and run
+  (in a scratch dir, not committed) before being embedded — captured real
+  output, never invented, same rule as diagrams and tests elsewhere in this
+  file.
+- These pages are not scoped to Mode: Learning or Mode: Interview — build
+  them whenever asked for a pattern explainer, regardless of which mode the
+  current problem session is in.
+
 ## Mode: Interview
 
 Triggered by: `/interview` or explicit request for "interview mode."
@@ -210,4 +247,6 @@ Claude owns the full process for a given problem:
 ## Reference
 
 See `docs/TRACKER.md` for the full list of design patterns and problems being
-tracked, and their completion status.
+tracked, and their completion status. See `docs/design-patterns/tracker.html`
+for the visual, pattern-by-pattern prep tracker with links to each pattern's
+deep-dive explainer.
