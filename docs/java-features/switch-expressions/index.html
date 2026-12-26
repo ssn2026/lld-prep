@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Switch Expressions — Java Features Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f7f5fc; --surface: #ffffff; --surface-2: #efebf9; --fg: #1d1a2b; --muted: #615c78; --line: #e2dcf2;
+  --accent: #6d28d9; --accent-2: #c0267a;
+  --ok: #15803d; --ok-bg: #dcfce7; --bad: #be123c; --bad-bg: #ffe4ea; --warn: #92400e; --warn-bg: #fef3c7;
+  --info: #1d4ed8; --info-bg: #dbeafe;
+  --code-bg: #ffffff; --code-border: #d7d2e8; --code-fg: #24292e; --code-dim: #6a737d; --code-str:#22863a; --code-kw:#a626a4; --code-typ:#005cc5; --code-ann:#6f42c1;
+  --out-bg: #f6f8fa; --out-border: #d7d2e8; --out-fg: #1d1a2b;
+  --hero-a: #4c1d95; --hero-b: #9d174d; --hero-fg: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+    --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+    --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+    --hero-a: #3b0f7a; --hero-b: #7a1240;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+  --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+  --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+  --hero-a: #3b0f7a; --hero-b: #7a1240;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; margin: 0; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.65rem; } h3 { font-size: 1.12rem; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.2rem; }
+ul:not(.steps) li, ol:not(.steps) li { margin-bottom: .3rem; }
+ul:not(.steps) li:last-child, ol:not(.steps) li:last-child { margin-bottom: 0; }
+code { font-family: var(--mono); font-size: .86em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+
+.wrap { max-width: 1000px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+.read { max-width: 760px; }
+.muted { color: var(--muted); }
+.backlink { font-family: var(--mono); font-size: .8rem; }
+
+.hero { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); padding-top: 3rem; padding-bottom: 2.5rem; }
+.hero .wrap { display: grid; gap: 1rem; }
+.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); }
+.hero p { max-width: 680px; opacity: .92; font-size: 1.06rem; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pill { font-size: .8rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); }
+
+.toc { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.toc .wrap { display: flex; gap: .2rem; overflow-x: auto; padding-block: .55rem; align-items:center; }
+.toc a { flex: 0 0 auto; font-size: .82rem; font-weight: 600; color: var(--muted); text-decoration: none; padding: 5px 11px; border-radius: 999px; }
+.toc a:hover, .toc a.on { background: var(--surface-2); color: var(--fg); }
+.toc .theme-btn { margin-left:auto; flex:0 0 auto; border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:999px; padding:5px 12px; font-size:.78rem; cursor:pointer; font-family:var(--body); }
+
+main { display: grid; gap: 3.5rem; padding-block: 2.5rem 4rem; }
+section { display: grid; gap: 1.1rem; scroll-margin-top: 54px; min-width: 0; }
+.part { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
+.part .no { font-family: var(--mono); font-weight: 600; font-size: .8rem; color: #fff; background: linear-gradient(120deg, var(--accent), var(--accent-2)); padding: 2px 9px; border-radius: 8px; }
+.part .kicker { font-family: var(--mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); }
+.lead { font-size: 1.04rem; color: var(--muted); }
+
+.say { border-left: 4px solid var(--accent); background: var(--surface); padding: .9rem 1.1rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: .97rem; }
+.say b { display: block; font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: .25rem; }
+.note { background: var(--warn-bg); color: var(--fg); padding: .9rem 1.1rem; border-radius: var(--radius); font-size: .95rem; }
+.note strong { color: var(--warn); }
+.note.ok { background: var(--ok-bg); } .note.ok strong { color: var(--ok); }
+.note.info { background: var(--info-bg); } .note.info strong { color: var(--info); }
+.note.bad { background: var(--bad-bg); } .note.bad strong { color: var(--bad); }
+
+.cheat { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .7rem; }
+.cheat div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem; display: grid; gap: .15rem; }
+.cheat dt { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cheat dd { margin: 0; font-weight: 600; font-size: .95rem; }
+dl { margin: 0; }
+.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .6rem; }
+.words div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem .9rem; }
+.words dt { font-weight: 700; font-family: var(--display); }
+.words dd { margin: .15rem 0 0; color: var(--muted); font-size: .92rem; }
+
+.big-idea { background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); padding: 1.1rem 1.2rem; display: grid; gap: .5rem; }
+.big-idea h3 { color: var(--accent); }
+
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .91rem; min-width: 480px; }
+th, td { text-align: left; vertical-align: top; padding: .65rem .9rem; border-bottom: 1px solid var(--line); }
+th { font-family: var(--display); font-weight: 700; background: var(--surface-2); font-size: .88rem; }
+tr:last-child td { border-bottom: 0; }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: .8rem; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .8rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; display: grid; gap: .45rem; align-content: start; min-width: 0; }
+.card h3 { font-size: 1.02rem; } .card h4 { font-size: .98rem; font-family: var(--display); }
+.card p, .card li { font-size: .93rem; color: var(--muted); }
+.card li strong, .card p strong { color: var(--fg); }
+.tag { justify-self: start; font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.tag.ok { background: var(--ok-bg); color: var(--ok); } .tag.bad { background: var(--bad-bg); color: var(--bad); } .tag.warn { background: var(--warn-bg); color: var(--warn); }
+.tagrow { display:flex; gap:.4rem; flex-wrap:wrap; }
+
+.steps { list-style: none; padding: 0; display: grid; gap: .5rem; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: .8rem; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; font-size: .94rem; }
+.steps li::before { content: counter(s); font-family: var(--mono); font-weight: 600; font-size: .8rem; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
+
+.states { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; font-family: var(--mono); font-size: .9rem; }
+.states b { padding: 5px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.states b.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+.states b.bad { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+.states span { color: var(--muted); }
+
+.code-label { font-family: var(--mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display:flex; justify-content:space-between; align-items:center; margin-bottom:.4rem; }
+.code-label button { font-family: var(--body); font-size: .72rem; font-weight:600; padding:2px 9px; border-radius:7px; border:1px solid var(--line); background:var(--surface); color:var(--muted); cursor:pointer; }
+.code-wrap{ display:grid; gap:0; }
+pre { margin: 0; background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--code-border); border-radius: var(--radius); padding: 1rem 1.1rem; overflow-x: auto; font-family: var(--mono); font-size: .82rem; line-height: 1.55; }
+pre code { white-space:pre; background:transparent; color:inherit; padding:0; border-radius:0; font-size:1em; }
+.tok-kw{color:var(--code-kw); font-weight:600;} .tok-str{color:var(--code-str);} .tok-com{color:var(--code-dim); font-style:italic;} .tok-typ{color:var(--code-typ);} .tok-num{color:var(--code-str);}
+.outblock{ margin-top:.5rem; border-radius:var(--radius); background:var(--out-bg); border:1px solid var(--out-border); padding:.8rem 1.1rem; }
+.outblock .ob-label{font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:.4rem; font-family:var(--mono);}
+.outblock pre{background:transparent; border:none; padding:0; color:var(--out-fg); font-size:.8rem;}
+.note-small{font-size:.85rem; color:var(--muted); margin-top:.4rem;}
+
+.refwrap{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.1rem;}
+.refcap{text-align:center; font-size:.9rem; color:var(--muted); margin-bottom:.6rem; min-height:1.2rem;}
+.btnrow{display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; margin-top:.8rem;}
+
+.fall-stage{display:flex; flex-direction:column; align-items:center; gap:.3rem; min-height:220px; padding:.5rem;}
+.fall-case{border:1.5px solid var(--line); border-radius:10px; padding:.5rem 1.1rem; font-family:var(--mono); font-size:.82rem; background:var(--surface-2); color:var(--muted); width:260px; text-align:center; transition:all .4s ease; position:relative;}
+.fall-case.hit{border-color:var(--bad); background:var(--bad-bg); color:var(--bad);}
+.fall-case.stop{border-color:var(--ok); background:var(--ok-bg); color:var(--ok);}
+.fall-ball{width:14px; height:14px; border-radius:50%; background:var(--accent-2); margin:-2px 0;}
+
+button{font-family:var(--body); font-weight:600; font-size:.9rem; border-radius:10px; padding:.55rem 1rem; cursor:pointer; border:1px solid var(--line); background:var(--surface-2); color:var(--fg);}
+button.primary{background:linear-gradient(120deg, var(--accent), var(--accent-2)); color:#fff; border-color:transparent;}
+button:hover:not(:disabled){filter:brightness(1.07);}
+button:disabled{opacity:.45; cursor:not-allowed;}
+
+details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.faq { display: grid; gap: .55rem; }
+summary { cursor: pointer; padding: .8rem 1rem; font-weight: 600; list-style: none; display: flex; gap: .7rem; align-items: baseline; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; font-family: var(--mono); color: var(--accent); font-weight: 700; }
+details[open] summary::before { content: "\2212"; }
+details .ans { padding: 0 1rem 1rem 2.2rem; color: var(--muted); font-size: .95rem; display: grid; gap: .5rem; }
+details .ans strong { color: var(--fg); }
+
+.final { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); border-radius: var(--radius); padding: 1.4rem 1.5rem; display: grid; gap: .7rem; }
+.final h2 { color: var(--hero-fg); } .final p { opacity: .94; } .final a{color:#fff; text-decoration:underline;}
+footer { color: var(--muted); font-size: .85rem; padding-bottom: 3rem; }
+
+@media (max-width: 560px) { h2 { font-size: 1.4rem; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="backlink" href="../index.html" style="color:#fff; opacity:.85;">&larr; Java Features Hub</a>
+    <span class="eyebrow">Java 14 (preview in Java 12) &middot; Language feature</span>
+    <h1>Switch Expressions, explained like you're hearing it for the first time</h1>
+    <p>The old switch statement had a trap built into its design: forget one keyword, and execution silently keeps running into the next case. Switch expressions remove the trap entirely.</p>
+    <div class="hero-meta">
+      <span class="pill">Produces a value directly</span>
+      <span class="pill">No fall-through, ever</span>
+      <span class="pill">Real fall-through bug reproduced</span>
+      <span class="pill">Every snippet compiled &amp; run</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <div class="wrap" id="toc">
+    <a href="#s1">1 Problem</a>
+    <a href="#s2">2 Why &amp; basics</a>
+    <a href="#s3">3 Without vs with</a>
+    <a href="#s4">4 yield</a>
+    <a href="#s5">5 More examples</a>
+    <a href="#s6">6 Real usage</a>
+    <a href="#s7">7 Mistakes</a>
+    <a href="#s8">8 Internals</a>
+    <a href="#s9">9 Interview Q&amp;A</a>
+    <button class="theme-btn" id="theme-toggle" type="button">Theme: auto</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="glance">
+    <div class="part"><span class="kicker">Read this first</span></div>
+    <h2>The whole idea at a glance</h2>
+    <div class="big-idea read">
+      <h3>The one idea to remember</h3>
+      <p><strong>A switch EXPRESSION produces a value directly, and each branch is completely isolated from the others.</strong> The old switch STATEMENT required you to assign a variable inside each branch and remember a <code>break</code> at the end of every one — miss a single <code>break</code>, and execution silently "falls through" into the next branch. The arrow form (<code>case X -&gt;</code>) makes that mistake structurally impossible.</p>
+    </div>
+    <dl class="cheat">
+      <div><dt>Old form</dt><dd><code>switch(x) { case A: ...; break; }</code> — a statement</dd></div>
+      <div><dt>New form</dt><dd><code>switch(x) { case A -&gt; ...; }</code> — an expression</dd></div>
+      <div><dt>Multi-statement branch</dt><dd>Needs <code>yield</code> to produce the value</dd></div>
+      <div><dt>Already used in this repo</dt><dd><code>movie-booking</code>'s <code>SeatPricingStrategyFactory</code></dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ SECTION 1 ============ -->
+  <section id="s1">
+    <div class="part"><span class="no">1</span><span class="kicker">The real-world problem</span></div>
+    <h2>Why is a missing "break;" such a classic bug?</h2>
+    <p class="lead read">No code yet. Just the shape of the old <code>switch</code> statement: each <code>case</code> is really just a label marking a spot to jump to — execution doesn't stop at the end of a case block unless you tell it to with <code>break</code>. Forget one, and it keeps running, straight into the next case's code.</p>
+
+    <div class="card">
+      <p>This is called "falling through," and old-style <code>switch</code> was actually designed to allow it on purpose (so multiple case labels could deliberately share one block of code). The problem is the DEFAULT behavior requires remembering to opt out with <code>break</code> on every single branch — one missed keyword, and the bug is silent. No warning, no exception, just the wrong branch's code executing too.</p>
+    </div>
+
+    <div class="refwrap">
+      <div class="refcap" id="fall-caption">Click through: watch execution fall through a missing break.</div>
+      <div class="fall-stage" id="fall-stage"></div>
+      <div class="btnrow"><button class="primary" id="fall-next" type="button">Next &rarr;</button><button id="fall-reset" type="button">Reset</button></div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 2 ============ -->
+  <section id="s2">
+    <div class="part"><span class="no">2</span><span class="kicker">Why Java added it, and the basics</span></div>
+    <h2>Statement vs. expression — the key distinction</h2>
+    <p class="lead read">Java 14 (after previewing in 12-13) added a second FORM of <code>switch</code> that is an expression — it directly produces a value — rather than a statement that you assign to a variable inside each branch.</p>
+
+    <dl class="words">
+      <div><dt>Statement</dt><dd>Does something, but doesn't itself produce a value you can use. The old <code>switch { case X: var = ...; break; }</code> is a statement — the assignment happens inside it.</dd></div>
+      <div><dt>Expression</dt><dd>Evaluates directly to a value. <code>switch (x) { case A -&gt; 1; case B -&gt; 2; }</code> itself IS the value — you can write <code>int n = switch (x) { ... };</code>.</dd></div>
+      <div><dt>Arrow form (<code>case X -&gt;</code>)</dt><dd>Each branch is isolated — no fall-through possible, no <code>break</code> needed or allowed.</dd></div>
+      <div><dt>Colon form (<code>case X:</code>)</dt><dd>The classic form — still legal, still falls through without an explicit <code>break</code>.</dd></div>
+    </dl>
+
+    <div class="say"><b>Simple explanation</b>Think of the old switch as a row of doors with no walls between them — walk through one, and you keep walking into the next unless you stop yourself. The arrow form puts a wall after every door: you can only ever end up in the one room you chose.</div>
+  </section>
+
+  <!-- ============ SECTION 3 ============ -->
+  <section id="s3">
+    <div class="part"><span class="no">3</span><span class="kicker">Without vs. with</span></div>
+    <h2>Watch the fall-through bug happen for real</h2>
+    <p class="lead read">Both programs below were actually compiled and run. Watch the FREE plan's result closely.</p>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>OldSwitchFallthrough.java — one missing "break;"</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>public class OldSwitchFallthrough {
+    static String tierFor(String plan) {
+        String tier;
+        switch (plan) {
+            case "FREE":
+                tier = "no support";
+                // Oops - forgot "break;" here. Execution falls through.
+            case "BASIC":
+                tier = "email support";
+                break;
+            case "PRO":
+                tier = "priority support";
+                break;
+            default:
+                tier = "unknown";
+        }
+        return tier;
+    }
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Actual console output</div><pre>FREE plan -> email support
+BASIC plan -> email support
+PRO plan -> priority support</pre></div>
+    <div class="states"><b class="bad">Expected "no support" for FREE. Got "email support".</b><span>— the FREE branch ran, then kept going straight into BASIC's assignment, silently overwriting the result.</span></div>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>NewSwitchArrow.java — the same logic, fall-through now impossible</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>public class NewSwitchArrow {
+    static String tierFor(String plan) {
+        // switch EXPRESSION: it produces a value directly. Each "->" branch
+        // is completely isolated - nothing can fall through into the next one.
+        return switch (plan) {
+            case "FREE" -> "no support";
+            case "BASIC" -> "email support";
+            case "PRO" -> "priority support";
+            default -> "unknown";
+        };
+    }
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Actual console output</div><pre>FREE plan -> no support
+BASIC plan -> email support
+PRO plan -> priority support</pre></div>
+
+    <div class="note"><strong>What changed:</strong> the logic is identical, line for line, in spirit. The only real difference is the arrow form physically cannot fall through — there's no <code>break</code> to forget, because each branch is a self-contained expression, not a label on a shared block of statements.</div>
+  </section>
+
+  <!-- ============ SECTION 4 ============ -->
+  <section id="s4">
+    <div class="part"><span class="no">4</span><span class="kicker">The yield keyword</span></div>
+    <h2>What if a branch needs more than one line?</h2>
+    <p class="lead read">A simple arrow branch like <code>case "FREE" -&gt; "no support";</code> is itself the value. But what if a branch needs to do some work FIRST, across multiple statements, before it knows what value to produce? That's what <code>{ }</code> and <code>yield</code> are for.</p>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>YieldDemo.java — a branch that needs multiple statements</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>public class YieldDemo {
+    static int priceTier(String plan) {
+        return switch (plan) {
+            case "FREE" -> 0;
+            case "BASIC" -> 10;
+            case "PRO" -> {
+                // This branch needs more than one statement before it can
+                // produce a value, so a bare expression isn't enough -
+                // "yield" is the keyword that hands back the result.
+                int base = 20;
+                int surcharge = 5;
+                yield base + surcharge;
+            }
+            default -> -1;
+        };
+    }
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Actual console output</div><pre>PRO price tier -> 25</pre></div>
+
+    <div class="note info"><strong>Why "yield" and not "return"?</strong> <code>return</code> would exit the entire enclosing METHOD, not just hand a value back to the <code>switch</code> expression. <code>yield</code> is specifically scoped to the switch block it's inside — it says "this is this branch's value," nothing more.</div>
+  </section>
+
+  <!-- ============ SECTION 5 ============ -->
+  <section id="s5">
+    <div class="part"><span class="no">5</span><span class="kicker">More examples</span></div>
+    <h2>A common everyday use: enum to category</h2>
+    <p class="lead read">The most common real use of switch expressions is mapping one enum (or fixed set of values) to another value — a category, a price, a display string.</p>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>A typical mapping (illustrative — same shape as this repo's real example in Section 6)</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>enum SeatType { REGULAR, PREMIUM, RECLINER }
+
+static double priceFor(SeatType type) {
+    return switch (type) {
+        case REGULAR -> 100.0;
+        case PREMIUM -> 180.0;
+        case RECLINER -> 250.0;
+    };
+}</code></pre>
+    </div>
+    <p class="lead read">Notice there's no <code>default</code> branch — because <code>SeatType</code> is an <code>enum</code>, the compiler already knows the complete, finite list of values, so it can confirm all three are handled. This is the same exhaustiveness idea Section 5 of the <a href="../sealed-classes/index.html">Sealed Classes</a> page covers for classes instead of enum constants.</p>
+
+    <div class="say"><b>What to say in an interview</b>"A switch expression that's exhaustive over an enum or a sealed type doesn't need a default branch — the compiler already proved every case is covered. If I add a new enum constant later, every switch missing a case for it becomes a compile error instead of a silent gap."</div>
+  </section>
+
+  <!-- ============ SECTION 6 ============ -->
+  <section id="s6">
+    <div class="part"><span class="no">6</span><span class="kicker">Real-world applications</span></div>
+    <h2>Where this shows up for real</h2>
+    <p class="lead read">This repo already uses the arrow form, unmodified, in a finished problem.</p>
+
+    <div class="grid2">
+      <div class="card">
+        <h4><code>movie-booking/src/factory/SeatPricingStrategyFactory.java</code></h4>
+        <p>The real code from this repo:</p>
+        <pre style="font-size:.78rem; background:var(--out-bg); border:1px solid var(--out-border); border-radius:8px; padding:.6rem .8rem; overflow-x:auto;">public static SeatPricingStrategy getStrategy(SeatType seatType) {
+    return switch (seatType) {
+        case REGULAR -> REGULAR;
+        case PREMIUM -> PREMIUM;
+        case RECLINER -> RECLINER;
+    };
+}</pre>
+        <p>Exactly the enum-to-value mapping shape from Section 5 — no <code>default</code>, because <code>SeatType</code>'s three values are exhaustively covered.</p>
+      </div>
+      <div class="card">
+        <h4>Mapping a plan/tier to behavior (illustrative, same shape as Section 3-4)</h4>
+        <p>Any "map this fixed category to a price, a label, or a strategy object" problem — subscription tiers, parking-spot categories, discount bands — is a natural fit for the arrow form, precisely because the set of categories is usually small and fixed.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 7 ============ -->
+  <section id="s7">
+    <div class="part"><span class="no">7</span><span class="kicker">Common mistakes</span></div>
+    <h2>Where people trip over switch expressions</h2>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>MixedSyntax.java — mixing colon-style and arrow-style in one switch</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>public class MixedSyntax {
+    static String tierFor(String plan) {
+        return switch (plan) {
+            case "FREE" -> "no support";
+            case "BASIC": yield "email support"; // mixing colon-style with arrow-style -> compile error
+            default -> "unknown";
+        };
+    }
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Actual javac output</div><pre>MixedSyntax.java:5: error: different case kinds used in the switch
+            case "BASIC": yield "email support"; // mixing colon-style with arrow-style -> compile error
+            ^
+1 error</pre></div>
+    <p class="lead read"><strong>Mistake #1:</strong> a single <code>switch</code> must pick ONE style — all arrow or all colon — never a mix.</p>
+
+    <div class="card"><h4>Mistake #2: forgetting <code>yield</code> in a multi-statement arrow branch</h4><p>Writing a <code>{ }</code> block after <code>case X -&gt;</code> and ending it with a plain expression statement instead of <code>yield value;</code> is a compile error — the block needs an explicit <code>yield</code> to produce the switch's value. See Section 4.</p></div>
+  </section>
+
+  <!-- ============ SECTION 8 ============ -->
+  <section id="s8">
+    <div class="part"><span class="no">8</span><span class="kicker">How it works internally</span></div>
+    <h2>Compiler desugaring, not a new bytecode instruction</h2>
+    <div class="card">
+      <p>At the bytecode level, both the old statement form and the new expression form compile down to the same underlying <code>tableswitch</code>/<code>lookupswitch</code> JVM instructions that have existed since Java 1.0. The arrow form's "no fall-through" guarantee is purely a compiler-level rule about how it's allowed to generate code — the compiler inserts the equivalent of a jump out of the switch after every arrow branch automatically, where the old form left that entirely up to you via <code>break</code>.</p>
+      <p>Exhaustiveness checking (Section 5) is also a compile-time-only analysis: for an <code>enum</code>, the compiler already has the full list of constants from the enum's declaration; for a <a href="../sealed-classes/index.html">sealed type</a>, it reads the permitted-subtypes list. Either way, nothing is checked at runtime — if it compiles, the compiler has already proven every case is handled.</p>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 9 ============ -->
+  <section id="s9">
+    <div class="part"><span class="no">9</span><span class="kicker">Interview prep</span></div>
+    <h2>Interview questions</h2>
+    <div class="faq">
+      <details><summary>What does `yield` do and when do you need it?</summary>
+        <div class="ans"><p><code>yield</code> produces the value of a multi-statement switch-expression branch (one written with a <code>{ }</code> block). It's needed any time a branch has to compute something across more than one statement before it knows its result. A single-expression arrow branch like <code>case X -&gt; 5;</code> doesn't need it — the expression itself is the value.</p></div>
+      </details>
+      <details><summary>Can you mix arrow and colon syntax in one switch?</summary>
+        <div class="ans"><p>No — Java requires one style per switch block. Mixing them is a real compile error ("different case kinds used in the switch"), demonstrated in Section 7.</p></div>
+      </details>
+      <details><summary>Why doesn't an exhaustive switch over an enum need a default branch?</summary>
+        <div class="ans"><p>Because the compiler already has the complete, finite list of that enum's constants from its declaration, and can verify every one is covered by a <code>case</code>. The same idea extends to sealed types in Java 21's pattern-matching switch — see the <a href="../sealed-classes/index.html">Sealed Classes</a> page.</p></div>
+      </details>
+      <details><summary>What's the practical bug the arrow form removes, compared to the classic switch statement?</summary>
+        <div class="ans"><p>Fall-through from a missing <code>break</code>. The classic form lets execution continue past the end of a case block into the next one by default; this repo's real demo shows a FREE-tier lookup silently returning the BASIC tier's value because of exactly one missing <code>break</code>. The arrow form makes every branch self-contained, so there's nothing to fall through into.</p></div>
+      </details>
+      <details><summary>Is a switch expression just syntax sugar, or does it change runtime behavior?</summary>
+        <div class="ans"><p>It's compiler-level sugar over the same underlying JVM switch instructions Java has always had. The guarantees (no fall-through, exhaustiveness) are enforced by the compiler before your code ever runs — nothing new happens at the bytecode level that wasn't already possible, it's just far harder to misuse.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <div class="final">
+    <h2>That's Switch Expressions, start to finish.</h2>
+    <p>See how this combines with type checks on the <a href="../pattern-matching/index.html">Pattern Matching</a> page, or back to the <a href="../index.html">Java Features Hub</a>.</p>
+  </div>
+
+  <footer>docs/java-features/switch-expressions &middot; every code snippet compiled with <code>javac 21</code> and run with <code>java 21</code> before being embedded. &middot; <a href="../index.html">&larr; Back to the Java Features Hub</a></footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------- theme ---------------- */
+var themeBtn = document.getElementById('theme-toggle');
+var THEME_KEY = 'switch-expressions-explainer-theme';
+function applyTheme(mode){
+  if(mode === 'dark' || mode === 'light'){ document.documentElement.setAttribute('data-theme', mode); }
+  else { document.documentElement.removeAttribute('data-theme'); }
+  themeBtn.textContent = 'Theme: ' + (mode || 'auto');
+}
+var savedTheme = null;
+try{ savedTheme = localStorage.getItem(THEME_KEY); }catch(e){}
+applyTheme(savedTheme);
+themeBtn.addEventListener('click', function(){
+  var cur = null;
+  try{ cur = localStorage.getItem(THEME_KEY); }catch(e){}
+  var next = cur === 'dark' ? 'light' : (cur === 'light' ? null : 'dark');
+  try{ if(next) localStorage.setItem(THEME_KEY, next); else localStorage.removeItem(THEME_KEY); }catch(e){}
+  applyTheme(next);
+});
+
+/* ---------------- syntax highlighter ---------------- */
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+var JAVA_KEYWORDS = ['public','private','protected','static','final','class','interface','enum','extends','implements',
+  'new','return','void','if','else','for','while','try','catch','throw','throws','this','super','synchronized',
+  'volatile','abstract','package','import','int','boolean','long','double','float','char','byte','short','null',
+  'true','false','instanceof','break','continue','default','switch','case','sealed','permits','non-sealed','record','yield'];
+function highlightJava(code){
+  var out = esc(code);
+  out = out.replace(/(\/\/.*$)/gm, '\u0001$1\u0002');
+  out = out.replace(/("(?:[^"\\]|\\.)*")/g, '\u0003$1\u0002');
+  out = out.replace(/\b(\d+)\b/g, '\u0004$1\u0002');
+  var kwPattern = new RegExp('\\b(' + JAVA_KEYWORDS.join('|') + ')\\b', 'g');
+  out = out.replace(kwPattern, '\u0005$1\u0002');
+  out = out.replace(/\b([A-Z][A-Za-z0-9_]*)\b/g, '\u0006$1\u0002');
+  out = out
+    .replace(/\u0001/g, '<span class="tok-com">').replace(/\u0002/g, '</span>')
+    .replace(/\u0003/g, '<span class="tok-str">').replace(/\u0004/g, '<span class="tok-num">')
+    .replace(/\u0005/g, '<span class="tok-kw">').replace(/\u0006/g, '<span class="tok-typ">');
+  return out;
+}
+document.querySelectorAll('.code-wrap pre code').forEach(function(el){
+  el.innerHTML = highlightJava(el.textContent);
+});
+document.querySelectorAll('.copy-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pre = btn.closest('.code-wrap').querySelector('pre');
+    var text = pre ? pre.textContent : '';
+    try{
+      navigator.clipboard.writeText(text).then(function(){
+        var old = btn.textContent; btn.textContent = 'Copied!';
+        setTimeout(function(){ btn.textContent = old; }, 1400);
+      });
+    }catch(e){}
+  });
+});
+
+/* ---------------- scroll spy ---------------- */
+var sections = Array.prototype.slice.call(document.querySelectorAll('main section[id^="s"]'));
+var tocLinks = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+function onScroll(){
+  var current = sections[0];
+  for(var i=0;i<sections.length;i++){
+    if(sections[i].getBoundingClientRect().top - 70 <= 0) current = sections[i];
+  }
+  if(!current) return;
+  tocLinks.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + current.id); });
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+
+/* ================= SECTION 1: falling through a missing break ================= */
+(function(){
+  var stage = document.getElementById('fall-stage');
+  var caption = document.getElementById('fall-caption');
+  var nextBtn = document.getElementById('fall-next');
+  var resetBtn = document.getElementById('fall-reset');
+  var frame = 0;
+  var frames = [
+    'plan = "FREE". Execution enters the switch and jumps to the FREE case.',
+    'FREE case runs: tier = "no support". There is no break here - execution does NOT stop.',
+    'Execution falls straight through into the BASIC case: tier = "email support". The break here stops it.',
+    'Final result for a FREE plan: "email support" - wrong, and silent. No exception, no warning.'
+  ];
+  var cases = ['case "FREE"', 'case "BASIC"', 'case "PRO"', 'default'];
+  function render(){
+    stage.innerHTML = '';
+    cases.forEach(function(c, i){
+      var box = document.createElement('div');
+      box.className = 'fall-case';
+      box.textContent = c;
+      if(frame >= 1 && i === 0) box.classList.add('hit');
+      if(frame >= 2 && i === 1) box.classList.add(frame >= 2 ? 'stop' : '');
+      if(frame === 2 && i === 1) box.classList.add('hit');
+      stage.appendChild(box);
+      if(i < cases.length - 1 && frame >= 1 && i === 0){
+        var ball = document.createElement('div');
+        ball.className = 'fall-ball';
+        stage.appendChild(ball);
+      }
+    });
+    caption.textContent = frames[frame];
+    nextBtn.disabled = frame >= frames.length - 1;
+  }
+  nextBtn.addEventListener('click', function(){ if(frame < frames.length - 1){ frame++; render(); } });
+  resetBtn.addEventListener('click', function(){ frame = 0; render(); });
+  render();
+})();
+
+})();
+</script>
+
+</body>
+</html>

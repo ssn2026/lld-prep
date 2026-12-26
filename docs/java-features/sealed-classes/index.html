@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sealed Classes — Java Features Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f7f5fc; --surface: #ffffff; --surface-2: #efebf9; --fg: #1d1a2b; --muted: #615c78; --line: #e2dcf2;
+  --accent: #6d28d9; --accent-2: #c0267a;
+  --ok: #15803d; --ok-bg: #dcfce7; --bad: #be123c; --bad-bg: #ffe4ea; --warn: #92400e; --warn-bg: #fef3c7;
+  --info: #1d4ed8; --info-bg: #dbeafe;
+  --code-bg: #ffffff; --code-border: #d7d2e8; --code-fg: #24292e; --code-dim: #6a737d; --code-str:#22863a; --code-kw:#a626a4; --code-typ:#005cc5; --code-ann:#6f42c1;
+  --out-bg: #f6f8fa; --out-border: #d7d2e8; --out-fg: #1d1a2b;
+  --hero-a: #4c1d95; --hero-b: #9d174d; --hero-fg: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+    --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+    --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+    --hero-a: #3b0f7a; --hero-b: #7a1240;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+  --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+  --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+  --hero-a: #3b0f7a; --hero-b: #7a1240;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; margin: 0; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.65rem; } h3 { font-size: 1.12rem; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.2rem; }
+ul:not(.steps) li, ol:not(.steps) li { margin-bottom: .3rem; }
+ul:not(.steps) li:last-child, ol:not(.steps) li:last-child { margin-bottom: 0; }
+code { font-family: var(--mono); font-size: .86em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+
+.wrap { max-width: 1000px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+.read { max-width: 760px; }
+.muted { color: var(--muted); }
+.backlink { font-family: var(--mono); font-size: .8rem; }
+
+.hero { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); padding-top: 3rem; padding-bottom: 2.5rem; }
+.hero .wrap { display: grid; gap: 1rem; }
+.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); }
+.hero p { max-width: 680px; opacity: .92; font-size: 1.06rem; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pill { font-size: .8rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); }
+
+.toc { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.toc .wrap { display: flex; gap: .2rem; overflow-x: auto; padding-block: .55rem; align-items:center; }
+.toc a { flex: 0 0 auto; font-size: .82rem; font-weight: 600; color: var(--muted); text-decoration: none; padding: 5px 11px; border-radius: 999px; }
+.toc a:hover, .toc a.on { background: var(--surface-2); color: var(--fg); }
+.toc .theme-btn { margin-left:auto; flex:0 0 auto; border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:999px; padding:5px 12px; font-size:.78rem; cursor:pointer; font-family:var(--body); }
+
+main { display: grid; gap: 3.5rem; padding-block: 2.5rem 4rem; }
+section { display: grid; gap: 1.1rem; scroll-margin-top: 54px; min-width: 0; }
+.part { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
+.part .no { font-family: var(--mono); font-weight: 600; font-size: .8rem; color: #fff; background: linear-gradient(120deg, var(--accent), var(--accent-2)); padding: 2px 9px; border-radius: 8px; }
+.part .kicker { font-family: var(--mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); }
+.lead { font-size: 1.04rem; color: var(--muted); }
+
+.say { border-left: 4px solid var(--accent); background: var(--surface); padding: .9rem 1.1rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: .97rem; }
+.say b { display: block; font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: .25rem; }
+.note { background: var(--warn-bg); color: var(--fg); padding: .9rem 1.1rem; border-radius: var(--radius); font-size: .95rem; }
+.note strong { color: var(--warn); }
+.note.ok { background: var(--ok-bg); } .note.ok strong { color: var(--ok); }
+.note.info { background: var(--info-bg); } .note.info strong { color: var(--info); }
+.note.bad { background: var(--bad-bg); } .note.bad strong { color: var(--bad); }
+
+.cheat { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .7rem; }
+.cheat div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem; display: grid; gap: .15rem; }
+.cheat dt { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cheat dd { margin: 0; font-weight: 600; font-size: .95rem; }
+dl { margin: 0; }
+.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .6rem; }
+.words div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem .9rem; }
+.words dt { font-weight: 700; font-family: var(--display); }
+.words dd { margin: .15rem 0 0; color: var(--muted); font-size: .92rem; }
+
+.big-idea { background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); padding: 1.1rem 1.2rem; display: grid; gap: .5rem; }
+.big-idea h3 { color: var(--accent); }
+
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .91rem; min-width: 480px; }
+th, td { text-align: left; vertical-align: top; padding: .65rem .9rem; border-bottom: 1px solid var(--line); }
+th { font-family: var(--display); font-weight: 700; background: var(--surface-2); font-size: .88rem; }
+tr:last-child td { border-bottom: 0; }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: .8rem; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .8rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; display: grid; gap: .45rem; align-content: start; min-width: 0; }
+.card h3 { font-size: 1.02rem; } .card h4 { font-size: .98rem; font-family: var(--display); }
+.card p, .card li { font-size: .93rem; color: var(--muted); }
+.card li strong, .card p strong { color: var(--fg); }
+.tag { justify-self: start; font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.tag.ok { background: var(--ok-bg); color: var(--ok); } .tag.bad { background: var(--bad-bg); color: var(--bad); } .tag.warn { background: var(--warn-bg); color: var(--warn); }
+.tagrow { display:flex; gap:.4rem; flex-wrap:wrap; }
+
+.steps { list-style: none; padding: 0; display: grid; gap: .5rem; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: .8rem; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; font-size: .94rem; }
+.steps li::before { content: counter(s); font-family: var(--mono); font-weight: 600; font-size: .8rem; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
+
+.states { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; font-family: var(--mono); font-size: .9rem; }
+.states b { padding: 5px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.states b.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+.states b.bad { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+.states span { color: var(--muted); }
+
+.code-label { font-family: var(--mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display:flex; justify-content:space-between; align-items:center; margin-bottom:.4rem; }
+.code-label button { font-family: var(--body); font-size: .72rem; font-weight:600; padding:2px 9px; border-radius:7px; border:1px solid var(--line); background:var(--surface); color:var(--muted); cursor:pointer; }
+.code-wrap{ display:grid; gap:0; }
+pre { margin: 0; background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--code-border); border-radius: var(--radius); padding: 1rem 1.1rem; overflow-x: auto; font-family: var(--mono); font-size: .82rem; line-height: 1.55; }
+pre code { white-space:pre; background:transparent; color:inherit; padding:0; border-radius:0; font-size:1em; }
+.tok-kw{color:var(--code-kw); font-weight:600;} .tok-str{color:var(--code-str);} .tok-com{color:var(--code-dim); font-style:italic;} .tok-typ{color:var(--code-typ);} .tok-num{color:var(--code-str);}
+.outblock{ margin-top:.5rem; border-radius:var(--radius); background:var(--out-bg); border:1px solid var(--out-border); padding:.8rem 1.1rem; }
+.outblock .ob-label{font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:.4rem; font-family:var(--mono);}
+.outblock pre{background:transparent; border:none; padding:0; color:var(--out-fg); font-size:.8rem;}
+.note-small{font-size:.85rem; color:var(--muted); margin-top:.4rem;}
+
+.refwrap{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.1rem;}
+.refcap{text-align:center; font-size:.9rem; color:var(--muted); margin-bottom:.6rem; min-height:1.2rem;}
+.btnrow{display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; margin-top:.8rem;}
+
+.gate-stage{display:flex; justify-content:center; align-items:center; gap:1rem; flex-wrap:wrap; min-height:170px;}
+.gate{border:3px dashed var(--accent); border-radius:16px; padding:1rem 1.4rem; display:flex; flex-direction:column; align-items:center; gap:.4rem; font-family:var(--mono); font-size:.8rem; color:var(--accent);}
+.shape-chip{border:1.5px solid var(--line); border-radius:10px; padding:.5rem .9rem; font-weight:700; font-size:.85rem; background:var(--surface-2); color:var(--muted); transition:all .4s ease;}
+.shape-chip.ok{border-color:var(--ok); background:var(--ok-bg); color:var(--ok);}
+.shape-chip.bad{border-color:var(--bad); background:var(--bad-bg); color:var(--bad);}
+.gaterow{display:flex; gap:.6rem; flex-wrap:wrap; justify-content:center;}
+
+button{font-family:var(--body); font-weight:600; font-size:.9rem; border-radius:10px; padding:.55rem 1rem; cursor:pointer; border:1px solid var(--line); background:var(--surface-2); color:var(--fg);}
+button.primary{background:linear-gradient(120deg, var(--accent), var(--accent-2)); color:#fff; border-color:transparent;}
+button:hover:not(:disabled){filter:brightness(1.07);}
+button:disabled{opacity:.45; cursor:not-allowed;}
+
+details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.faq { display: grid; gap: .55rem; }
+summary { cursor: pointer; padding: .8rem 1rem; font-weight: 600; list-style: none; display: flex; gap: .7rem; align-items: baseline; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; font-family: var(--mono); color: var(--accent); font-weight: 700; }
+details[open] summary::before { content: "\2212"; }
+details .ans { padding: 0 1rem 1rem 2.2rem; color: var(--muted); font-size: .95rem; display: grid; gap: .5rem; }
+details .ans strong { color: var(--fg); }
+
+.final { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); border-radius: var(--radius); padding: 1.4rem 1.5rem; display: grid; gap: .7rem; }
+.final h2 { color: var(--hero-fg); } .final p { opacity: .94; } .final a{color:#fff; text-decoration:underline;}
+footer { color: var(--muted); font-size: .85rem; padding-bottom: 3rem; }
+
+@media (max-width: 560px) { h2 { font-size: 1.4rem; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="backlink" href="../index.html" style="color:#fff; opacity:.85;">&larr; Java Features Hub</a>
+    <span class="eyebrow">Java 17 (preview in Java 15) &middot; Type-system feature</span>
+    <h1>Sealed Classes, explained like you're hearing it for the first time</h1>
+    <p>Sometimes you want a type to have only a specific, known set of subtypes — nothing more. Before Java 17, there was no way to say that out loud to the compiler. Sealed classes let you.</p>
+    <div class="hero-meta">
+      <span class="pill">permits a fixed subtype list</span>
+      <span class="pill">Enforced by the compiler AND the JVM</span>
+      <span class="pill">Every snippet compiled &amp; run</span>
+      <span class="pill">Pairs with switch exhaustiveness</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <div class="wrap" id="toc">
+    <a href="#s1">1 Problem</a>
+    <a href="#s2">2 Why &amp; basics</a>
+    <a href="#s3">3 Without vs with</a>
+    <a href="#s4">4 More examples</a>
+    <a href="#s5">5 Real usage</a>
+    <a href="#s6">6 Mistakes</a>
+    <a href="#s7">7 Internals</a>
+    <a href="#s8">8 Limitations</a>
+    <a href="#s9">9 Interview Q&amp;A</a>
+    <button class="theme-btn" id="theme-toggle" type="button">Theme: auto</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="glance">
+    <div class="part"><span class="kicker">Read this first</span></div>
+    <h2>The whole idea at a glance</h2>
+    <div class="big-idea read">
+      <h3>The one idea to remember</h3>
+      <p><strong>A sealed class names exactly who is allowed to extend it — and the compiler enforces the list.</strong> Instead of "anyone can extend this," you get "only Circle, Square, and Triangle can extend this, full stop." That one guarantee unlocks exhaustiveness checking in <code>switch</code>, which is the other half of why this feature matters.</p>
+    </div>
+    <dl class="cheat">
+      <div><dt>Keyword</dt><dd><code>sealed ... permits A, B, C</code></dd></div>
+      <div><dt>Every permitted subtype must be</dt><dd><code>final</code>, <code>sealed</code>, or <code>non-sealed</code></dd></div>
+      <div><dt>Enforced by</dt><dd>The compiler <em>and</em> the class file itself</dd></div>
+      <div><dt>Pairs naturally with</dt><dd><a href="../pattern-matching/index.html">Pattern Matching</a> for exhaustive <code>switch</code></dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ SECTION 1 ============ -->
+  <section id="s1">
+    <div class="part"><span class="no">1</span><span class="kicker">The real-world problem</span></div>
+    <h2>Why would you ever want to LIMIT who can extend your class?</h2>
+    <p class="lead read">No code yet. Just a question: if you write a <code>Shape</code> class meant to represent "a circle, a square, or a triangle — and nothing else," how do you actually stop someone from writing a fourth kind of shape?</p>
+
+    <div class="card">
+      <p>Before Java 17, the honest answer was: <strong>you can't.</strong> Any class, anywhere in your codebase (or in someone else's code that imports yours), could write <code>class Pentagon extends Shape</code> and the compiler would happily accept it.</p>
+      <p>That sounds harmless until you remember <em>why</em> you modeled it as "only 3 shapes" in the first place — probably because some other piece of code processes every shape with an exhaustive list of cases, assuming there are only 3. A silent 4th subtype doesn't crash that code. It just quietly produces the wrong answer, because nobody told it Pentagon exists.</p>
+    </div>
+
+    <div class="refwrap">
+      <div class="refcap" id="gate-caption">Click through: watch what "permits" actually enforces.</div>
+      <div class="gate-stage" id="gate-stage"></div>
+      <div class="btnrow"><button class="primary" id="gate-next" type="button">Next &rarr;</button><button id="gate-reset" type="button">Reset</button></div>
+    </div>
+
+    <div class="note ok"><strong>Why should I care?</strong> This exact shape shows up constantly in interviews: "model a fixed set of payment methods," "model a fixed set of API result types," "model a fixed set of traffic-light states." Every one of those is really asking: can your type system <em>guarantee</em> there are only N cases? Before Java 17, the honest answer was no — you could only hope nobody added a surprise subclass. Sealed classes make it an enforced guarantee.</div>
+  </section>
+
+  <!-- ============ SECTION 2 ============ -->
+  <section id="s2">
+    <div class="part"><span class="no">2</span><span class="kicker">Why Java added it, and the basics</span></div>
+    <h2>The fix, and the three words it introduces</h2>
+    <p class="lead read">Java 17 (after two rounds as a preview feature in 15 and 16) added <code>sealed</code>, <code>permits</code>, and <code>non-sealed</code> specifically to let a class or interface declare a closed, known set of direct subtypes.</p>
+
+    <dl class="words">
+      <div><dt>sealed</dt><dd>Marks a class/interface as having a restricted, explicitly named set of direct subtypes.</dd></div>
+      <div><dt>permits A, B, C</dt><dd>The explicit list. Nothing outside this list is allowed to directly extend/implement the sealed type.</dd></div>
+      <div><dt>final</dt><dd>One of three required follow-ups for a permitted subtype: this one says "and this branch stops here — no further extending."</dd></div>
+      <div><dt>sealed (on the subtype)</dt><dd>Another required follow-up: "this branch continues, but it's ALSO a closed list of its own."</dd></div>
+      <div><dt>non-sealed</dt><dd>The third required follow-up: "this branch deliberately opens back up — anyone can extend from here."</dd></div>
+    </dl>
+
+    <div class="say"><b>Simple explanation</b>Think of <code>permits</code> as a literal guest list at a door. <code>sealed class Shape permits Circle, Square, Triangle</code> means: only these three names get past the door. Try to write a fourth class extending <code>Shape</code> anywhere in the codebase, and the compiler stops you before it even runs.</div>
+  </section>
+
+  <!-- ============ SECTION 3 ============ -->
+  <section id="s3">
+    <div class="part"><span class="no">3</span><span class="kicker">Without vs. with</span></div>
+    <h2>Watch the bug happen for real, then watch it become impossible</h2>
+    <p class="lead read">Both programs below were actually compiled and run. The first one doesn't crash — it just quietly gives a wrong answer, which is the more dangerous kind of bug.</p>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>OldWayNoSealed.java — a "fixed" set of shapes, with nothing enforcing it</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>abstract class ShapeOld {
+    abstract double area();
+}
+
+class CircleOld extends ShapeOld { /* ... */ }
+class SquareOld extends ShapeOld { /* ... */ }
+
+// Nobody told this calculator a 3rd shape exists. Java never forces anyone to.
+class PentagonOld extends ShapeOld { /* ... */ }
+
+public class OldWayNoSealed {
+    static String describe(ShapeOld s) {
+        if (s instanceof CircleOld) return "circle";
+        if (s instanceof SquareOld) return "square";
+        // Whoever wrote this thought these were the only two shapes.
+        return "unknown shape (silently wrong!)";
+    }
+}</code></pre>
+    </div>
+
+    <div class="outblock"><div class="ob-label">Actual console output</div><pre>CircleOld -> circle
+SquareOld -> square
+PentagonOld -> unknown shape (silently wrong!)</pre></div>
+
+    <div class="states"><b class="bad">Did it crash? No</b><span>— it ran fine and printed a wrong, misleading result. No exception, no warning, nothing to grep for in a log.</span></div>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>SealedBasic.java — the same idea, now enforced</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>sealed abstract class Shape permits Circle, Square, Triangle {
+    abstract double area();
+}
+
+final class Circle extends Shape { /* ... */ }
+final class Square extends Shape { /* ... */ }
+final class Triangle extends Shape { /* ... */ }
+
+public class SealedBasic {
+    static String describe(Shape s) {
+        // The compiler KNOWS these are the only 3 possible subtypes of Shape.
+        if (s instanceof Circle c) return "circle, area=" + c.area();
+        if (s instanceof Square sq) return "square, area=" + sq.area();
+        if (s instanceof Triangle t) return "triangle, area=" + t.area();
+        throw new IllegalStateException("impossible - sealed guarantees only 3 subtypes");
+    }
+}</code></pre>
+    </div>
+
+    <div class="outblock"><div class="ob-label">Actual console output</div><pre>Circle -> circle, area=12.566370614359172
+Square -> square, area=9.0
+Triangle -> triangle, area=10.0</pre></div>
+
+    <div class="note"><strong>What changed:</strong> nothing about <code>describe()</code> looks different at a glance — still a chain of <code>instanceof</code> checks. The difference is that anyone trying to add a <code>Pentagon</code> to this version gets a compile error the moment they try, instead of a silent wrong answer discovered in production. We'll make that exhaustiveness checking even stronger with <code>switch</code> in the next section.</div>
+  </section>
+
+  <!-- ============ SECTION 4 ============ -->
+  <section id="s4">
+    <div class="part"><span class="no">4</span><span class="kicker">More examples</span></div>
+    <h2>From a closed shape hierarchy to exhaustive switch</h2>
+    <p class="lead read">The real payoff of sealed classes shows up once you combine them with <code>switch</code>. (The full pattern-matching-switch syntax is covered in depth on the <a href="../pattern-matching/index.html">Pattern Matching</a> page — this section focuses on what sealed specifically buys you there.)</p>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>ExhaustiveSwitch.java — no default branch needed</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>sealed interface PaymentMethod permits CardPay, CashPay, UpiPay {}
+record CardPay(String last4) implements PaymentMethod {}
+record CashPay() implements PaymentMethod {}
+record UpiPay(String vpa) implements PaymentMethod {}
+
+public class ExhaustiveSwitch {
+    static String process(PaymentMethod m) {
+        // No default branch needed - the compiler checked all 3 permitted
+        // subtypes of PaymentMethod are covered, and proved nothing else can exist.
+        return switch (m) {
+            case CardPay c -> "charging card ending " + c.last4();
+            case CashPay c -> "collecting cash";
+            case UpiPay u -> "charging UPI id " + u.vpa();
+        };
+    }
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Actual console output</div><pre>charging card ending 4242
+collecting cash
+charging UPI id user@bank</pre></div>
+
+    <p class="lead read">Now watch what happens if a case is accidentally left out — this is a real compile error, not a guess:</p>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>NonExhaustive.java — UpiPay case missing, no default</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>static String process(PaymentMethod m) {
+    // Missing UpiPay case, and no default -> compile error: not exhaustive
+    return switch (m) {
+        case CardPay c -> "charging card ending " + c.last4();
+        case CashPay c -> "collecting cash";
+    };
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Actual javac output</div><pre>NonExhaustive.java:9: error: the switch expression does not cover all possible input values
+        return switch (m) {
+               ^
+1 error</pre></div>
+
+    <div class="say"><b>Simple explanation</b>Without sealed, every <code>switch</code> over an interface needs a <code>default</code> branch "just in case" — because the compiler has no way to know every possible implementation. With sealed, the compiler has the FULL list, so it can tell you, at compile time, "you forgot UpiPay" — the same kind of safety net you get from an exhaustive <code>switch</code> over an <code>enum</code>, but for a family of different classes/records instead of simple constants.</div>
+  </section>
+
+  <!-- ============ SECTION 5 ============ -->
+  <section id="s5">
+    <div class="part"><span class="no">5</span><span class="kicker">Real-world applications</span></div>
+    <h2>Where this shows up for real</h2>
+    <p class="lead read">Honest note: searching this repo (<code>grep -rln "sealed " --include=*.java .</code>) turns up zero existing uses — none of this repo's finished LLD problems use sealed classes yet. The two examples below are the kind of modeling this repo's own problems would benefit from, written fresh for this page.</p>
+
+    <div class="grid2">
+      <div class="card">
+        <h4>A fixed set of payment methods (splitwise / ATM-style problems)</h4>
+        <p>This repo's <code>splitwise</code> and <code>atm</code> problems model payments/transactions with plain classes and no enforced closed set. A <code>sealed interface PaymentMethod permits CardPay, CashPay, UpiPay</code> (shown above) would guarantee every place that handles payments is forced to handle all three — and a 4th payment type added later would immediately surface every <code>switch</code> that needs updating, as compile errors instead of silent gaps.</p>
+      </div>
+      <div class="card">
+        <h4>A fixed set of API result types</h4>
+        <p>A very common real pattern: <code>sealed interface ApiResult&lt;T&gt; permits Success, Failure, Loading</code>. Any code handling the result is forced by the compiler to deal with all three states — there's no way to "forget" the loading state the way you could with a plain boolean flag or a null check.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 6 ============ -->
+  <section id="s6">
+    <div class="part"><span class="no">6</span><span class="kicker">Common mistakes</span></div>
+    <h2>Where people trip over sealed classes</h2>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>BadPermit.java — a permitted subclass missing a required modifier</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>sealed abstract class Vehicle permits Car, Bike {
+    abstract String kind();
+}
+
+// MISSING final/sealed/non-sealed on a permitted subclass -> compile error
+class Car extends Vehicle {
+    String kind() { return "car"; }
+}
+
+final class Bike extends Vehicle {
+    String kind() { return "bike"; }
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Actual javac output</div><pre>BadPermit.java:6: error: sealed, non-sealed or final modifiers expected
+class Car extends Vehicle {
+^
+1 error</pre></div>
+    <p class="lead read"><strong>Mistake #1:</strong> every single class named in <code>permits</code> MUST itself be declared <code>final</code>, <code>sealed</code> (with its own <code>permits</code> list), or <code>non-sealed</code> — Java refuses to leave the "is this branch also closed?" question unanswered.</p>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>NotPermitted.java — extending a sealed class without being on the list</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>sealed abstract class Payment permits CardPayment, CashPayment {
+    abstract String describe();
+}
+
+final class CardPayment extends Payment { /* ... */ }
+final class CashPayment extends Payment { /* ... */ }
+
+// Not in the permits list -> compile error
+final class CryptoPayment extends Payment {
+    String describe() { return "crypto"; }
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Actual javac output</div><pre>NotPermitted.java:14: error: class is not allowed to extend sealed class: Payment (as it is not listed in its 'permits' clause)
+final class CryptoPayment extends Payment {
+      ^
+1 error</pre></div>
+
+    <div class="note"><strong>Mistake #2 (no demo needed, just know it):</strong> every class named in <code>permits</code> must be accessible to the sealed class at compile time — in practice that almost always means living in the same module, or at least the same package if there's no module system in play. You can't seal a class against subtypes that live in some unrelated, unrelated library.</div>
+  </section>
+
+  <!-- ============ SECTION 7 ============ -->
+  <section id="s7">
+    <div class="part"><span class="no">7</span><span class="kicker">How it works internally</span></div>
+    <h2>It's not just a compiler trick</h2>
+    <p class="lead read">Level 2 depth: this is enforced deeper than most "compile-time only" Java features.</p>
+    <div class="card">
+      <p>The list of permitted subtypes is written directly into the compiled <code>.class</code> file, as a real attribute (<code>PermittedSubclasses</code>) the JVM itself understands — not just information the compiler uses and then discards. That means even if someone tries to bypass the compiler (e.g. hand-crafting bytecode, or loading a rogue class at runtime pretending to extend your sealed type), the JVM's own class-loading and verification step rejects it. This is stronger than a purely compile-time-only guarantee.</p>
+      <p>This is also exactly why <code>switch</code> can skip the <code>default</code> branch: the compiler reads that same permitted-subtypes list to prove, mathematically, that your <code>case</code> labels cover every possibility. No default branch ever needed a "safety net" you forgot to write.</p>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 8 ============ -->
+  <section id="s8">
+    <div class="part"><span class="no">8</span><span class="kicker">Problems &amp; limitations</span></div>
+    <h2>Where sealed classes stop helping</h2>
+    <div class="grid2">
+      <div class="card"><h4><code>non-sealed</code> reopens the guarantee</h4><p>If any permitted subtype is declared <code>non-sealed</code>, that branch can be extended by absolutely anyone again — the closed-set guarantee only holds as deep as the sealing goes. Using <code>non-sealed</code> everywhere defeats the whole point.</p></div>
+      <div class="card"><h4>Same-module/package constraint</h4><p>All permitted subtypes generally need to live close to the sealed type (same module, or same package without modules). This makes sealed classes a poor fit for a genuinely open plugin-style architecture where third parties are expected to add new subtypes.</p></div>
+      <div class="card"><h4>Overuse</h4><p>Not every hierarchy is actually closed. If you genuinely expect new subtypes over time (e.g. a generic "Shape" used across many unrelated modules), sealing it just adds friction every time a legitimate new case needs to be added.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 9 ============ -->
+  <section id="s9">
+    <div class="part"><span class="no">9</span><span class="kicker">Interview prep</span></div>
+    <h2>Interview questions</h2>
+    <div class="faq">
+      <details><summary>sealed vs final vs abstract — how are they different, and how do they combine?</summary>
+        <div class="ans"><p><code>abstract</code> says "you can't instantiate this directly, subclasses must." <code>final</code> says "nobody can extend this at all." <code>sealed</code> sits between them: "a specific, named list of classes can extend this — nobody else." A sealed class is usually also abstract (it represents a family, not a concrete thing), and every class it permits must resolve the question further by being final, sealed, or non-sealed.</p></div>
+      </details>
+      <details><summary>Why does sealed help with exhaustiveness checking in switch?</summary>
+        <div class="ans"><p>Because the compiler can read the exact, finite list of permitted subtypes from the sealed type's declaration (and the JVM reinforces this via the <code>PermittedSubclasses</code> class-file attribute). That lets it mathematically verify a <code>switch</code>'s <code>case</code> labels cover every possibility, so no <code>default</code> branch is required — the same safety you'd get switching over an <code>enum</code>, extended to a family of different classes.</p></div>
+      </details>
+      <details><summary>What's required of every class named in a `permits` clause?</summary>
+        <div class="ans"><p>It must be one of <code>final</code>, <code>sealed</code> (with its own <code>permits</code> list), or <code>non-sealed</code>. Java won't let a permitted subtype leave the question "can THIS be extended further?" unanswered — that's a compile error.</p></div>
+      </details>
+      <details><summary>Can a sealed interface be implemented by a record?</summary>
+        <div class="ans"><p>Yes, and it's one of the most common real patterns — records are implicitly final, so they automatically satisfy the "must be final/sealed/non-sealed" requirement with no extra keyword. This repo's exhaustive-switch example (<code>CardPay</code>, <code>CashPay</code>, <code>UpiPay</code>) does exactly this.</p></div>
+      </details>
+      <details><summary>Why would you reach for sealed classes instead of a plain enum?</summary>
+        <div class="ans"><p>An enum constant can't carry different fields per case — every constant has the same shape. A sealed hierarchy of records lets each case carry its own, different data (e.g. <code>CardPay</code> carries a <code>last4</code> string, <code>CashPay</code> carries nothing, <code>UpiPay</code> carries a <code>vpa</code> string) while still getting the same exhaustiveness guarantee an enum gives you.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <div class="final">
+    <h2>That's Sealed Classes, start to finish.</h2>
+    <p>Next up: <a href="../pattern-matching/index.html">Pattern Matching</a>, which is where sealed classes and <code>switch</code> really come together.</p>
+  </div>
+
+  <footer>docs/java-features/sealed-classes &middot; every code snippet compiled with <code>javac 21</code> and run with <code>java 21</code> before being embedded. &middot; <a href="../index.html">&larr; Back to the Java Features Hub</a></footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------- theme ---------------- */
+var themeBtn = document.getElementById('theme-toggle');
+var THEME_KEY = 'sealed-classes-explainer-theme';
+function applyTheme(mode){
+  if(mode === 'dark' || mode === 'light'){ document.documentElement.setAttribute('data-theme', mode); }
+  else { document.documentElement.removeAttribute('data-theme'); }
+  themeBtn.textContent = 'Theme: ' + (mode || 'auto');
+}
+var savedTheme = null;
+try{ savedTheme = localStorage.getItem(THEME_KEY); }catch(e){}
+applyTheme(savedTheme);
+themeBtn.addEventListener('click', function(){
+  var cur = null;
+  try{ cur = localStorage.getItem(THEME_KEY); }catch(e){}
+  var next = cur === 'dark' ? 'light' : (cur === 'light' ? null : 'dark');
+  try{ if(next) localStorage.setItem(THEME_KEY, next); else localStorage.removeItem(THEME_KEY); }catch(e){}
+  applyTheme(next);
+});
+
+/* ---------------- syntax highlighter ---------------- */
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+var JAVA_KEYWORDS = ['public','private','protected','static','final','class','interface','enum','extends','implements',
+  'new','return','void','if','else','for','while','try','catch','throw','throws','this','super','synchronized',
+  'volatile','abstract','package','import','int','boolean','long','double','float','char','byte','short','null',
+  'true','false','instanceof','break','continue','default','switch','case','sealed','permits','non-sealed','record','yield'];
+function highlightJava(code){
+  var out = esc(code);
+  out = out.replace(/(\/\/.*$)/gm, '\u0001$1\u0002');
+  out = out.replace(/("(?:[^"\\]|\\.)*")/g, '\u0003$1\u0002');
+  out = out.replace(/\b(\d+)\b/g, '\u0004$1\u0002');
+  var kwPattern = new RegExp('\\b(' + JAVA_KEYWORDS.join('|') + ')\\b', 'g');
+  out = out.replace(kwPattern, '\u0005$1\u0002');
+  out = out.replace(/\b([A-Z][A-Za-z0-9_]*)\b/g, '\u0006$1\u0002');
+  out = out
+    .replace(/\u0001/g, '<span class="tok-com">').replace(/\u0002/g, '</span>')
+    .replace(/\u0003/g, '<span class="tok-str">').replace(/\u0004/g, '<span class="tok-num">')
+    .replace(/\u0005/g, '<span class="tok-kw">').replace(/\u0006/g, '<span class="tok-typ">');
+  return out;
+}
+document.querySelectorAll('.code-wrap pre code').forEach(function(el){
+  el.innerHTML = highlightJava(el.textContent);
+});
+document.querySelectorAll('.copy-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pre = btn.closest('.code-wrap').querySelector('pre');
+    var text = pre ? pre.textContent : '';
+    try{
+      navigator.clipboard.writeText(text).then(function(){
+        var old = btn.textContent; btn.textContent = 'Copied!';
+        setTimeout(function(){ btn.textContent = old; }, 1400);
+      });
+    }catch(e){}
+  });
+});
+
+/* ---------------- scroll spy ---------------- */
+var sections = Array.prototype.slice.call(document.querySelectorAll('main section[id^="s"]'));
+var tocLinks = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+function onScroll(){
+  var current = sections[0];
+  for(var i=0;i<sections.length;i++){
+    if(sections[i].getBoundingClientRect().top - 70 <= 0) current = sections[i];
+  }
+  if(!current) return;
+  tocLinks.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + current.id); });
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+
+/* ================= SECTION 1: the permits gate ================= */
+(function(){
+  var stage = document.getElementById('gate-stage');
+  var caption = document.getElementById('gate-caption');
+  var nextBtn = document.getElementById('gate-next');
+  var resetBtn = document.getElementById('gate-reset');
+  var frame = 0;
+  var frames = [
+    'Shape has no rules yet about who can extend it.',
+    'Circle, Square and Triangle show up - all 3 are on the permits list, so they pass through the gate.',
+    'A 4th class, Pentagon, tries to extend Shape - but it was never added to permits, so the compiler rejects it before the program can even run.'
+  ];
+  function render(){
+    stage.innerHTML = '';
+    var gate = document.createElement('div');
+    gate.className = 'gate';
+    gate.innerHTML = '<div>sealed Shape</div><div>permits Circle, Square, Triangle</div>';
+    stage.appendChild(gate);
+    var row = document.createElement('div');
+    row.className = 'gaterow';
+    if(frame >= 1){
+      ['Circle','Square','Triangle'].forEach(function(name){
+        var chip = document.createElement('div');
+        chip.className = 'shape-chip ok';
+        chip.textContent = name + ' ✓';
+        row.appendChild(chip);
+      });
+    }
+    if(frame >= 2){
+      var chip = document.createElement('div');
+      chip.className = 'shape-chip bad';
+      chip.textContent = 'Pentagon ✗';
+      row.appendChild(chip);
+    }
+    stage.appendChild(row);
+    if(frame >= 2){
+      var err = document.createElement('pre');
+      err.style.cssText = 'margin-top:.8rem; font-size:.78rem; background:var(--out-bg); border:1px solid var(--out-border); border-radius:10px; padding:.6rem .8rem; color:var(--bad); width:100%;';
+      err.textContent = "error: class Pentagon is not allowed to extend sealed class: Shape (as it is not listed in its 'permits' clause)";
+      stage.appendChild(err);
+    }
+    caption.textContent = frames[frame];
+    nextBtn.disabled = frame >= frames.length - 1;
+  }
+  nextBtn.addEventListener('click', function(){ if(frame < frames.length - 1){ frame++; render(); } });
+  resetBtn.addEventListener('click', function(){ frame = 0; render(); });
+  render();
+})();
+
+})();
+</script>
+
+</body>
+</html>

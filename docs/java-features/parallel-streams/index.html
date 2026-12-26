@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parallel Streams — Java 8+ Features Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f7f5fc; --surface: #ffffff; --surface-2: #efebf9; --fg: #1d1a2b; --muted: #615c78; --line: #e2dcf2;
+  --accent: #6d28d9; --accent-2: #c0267a;
+  --ok: #15803d; --ok-bg: #dcfce7; --bad: #be123c; --bad-bg: #ffe4ea; --warn: #92400e; --warn-bg: #fef3c7;
+  --info: #1d4ed8; --info-bg: #dbeafe;
+  --code-bg: #ffffff; --code-border: #d7d2e8; --code-fg: #24292e; --code-dim: #6a737d; --code-str:#22863a; --code-kw:#a626a4; --code-typ:#005cc5; --code-ann:#6f42c1;
+  --out-bg: #f6f8fa; --out-border: #d7d2e8; --out-fg: #1d1a2b;
+  --hero-a: #4c1d95; --hero-b: #9d174d; --hero-fg: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+    --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+    --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+    --hero-a: #3b0f7a; --hero-b: #7a1240;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+  --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+  --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+  --hero-a: #3b0f7a; --hero-b: #7a1240;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; margin: 0; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.65rem; } h3 { font-size: 1.12rem; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.2rem; }
+ul:not(.steps) li, ol:not(.steps) li { margin-bottom: .3rem; }
+ul:not(.steps) li:last-child, ol:not(.steps) li:last-child { margin-bottom: 0; }
+code { font-family: var(--mono); font-size: .86em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+
+.wrap { max-width: 1000px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+.read { max-width: 760px; }
+.muted { color: var(--muted); }
+.backlink { display:inline-block; font-family: var(--mono); font-size: .8rem; opacity: .85; margin-bottom: .6rem; }
+
+.hero { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); padding-top: 3rem; padding-bottom: 2.5rem; }
+.hero .wrap { display: grid; gap: 1rem; }
+.hero a.backlink { color: #fff; }
+.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); }
+.hero p { max-width: 680px; opacity: .92; font-size: 1.06rem; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pill { font-size: .8rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); }
+
+.toc { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.toc .wrap { display: flex; gap: .2rem; overflow-x: auto; padding-block: .55rem; scrollbar-width: thin; align-items:center; }
+.toc a { flex: 0 0 auto; font-size: .82rem; font-weight: 600; color: var(--muted); text-decoration: none; padding: 5px 11px; border-radius: 999px; }
+.toc a:hover, .toc a.on { background: var(--surface-2); color: var(--fg); }
+.toc .theme-btn { margin-left:auto; flex:0 0 auto; border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:999px; padding:5px 12px; font-size:.78rem; cursor:pointer; font-family:var(--body); }
+
+main { display: grid; gap: 3.5rem; padding-block: 2.5rem 4rem; }
+section { display: grid; gap: 1.1rem; scroll-margin-top: 54px; min-width: 0; }
+.part { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
+.part .no { font-family: var(--mono); font-weight: 600; font-size: .8rem; color: #fff; background: linear-gradient(120deg, var(--accent), var(--accent-2)); padding: 2px 9px; border-radius: 8px; }
+.part .kicker { font-family: var(--mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); }
+.lead { font-size: 1.04rem; color: var(--muted); }
+
+.say { border-left: 4px solid var(--accent); background: var(--surface); padding: .9rem 1.1rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: .97rem; }
+.say b { display: block; font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: .25rem; }
+.note { background: var(--warn-bg); color: var(--fg); padding: .9rem 1.1rem; border-radius: var(--radius); font-size: .95rem; }
+.note strong { color: var(--warn); }
+.note.ok { background: var(--ok-bg); } .note.ok strong { color: var(--ok); }
+.note.info { background: var(--info-bg); } .note.info strong { color: var(--info); }
+.note.bad { background: var(--bad-bg); } .note.bad strong { color: var(--bad); }
+
+.cheat { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .7rem; }
+.cheat div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem; display: grid; gap: .15rem; }
+.cheat dt { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cheat dd { margin: 0; font-weight: 600; font-size: .95rem; }
+dl { margin: 0; }
+.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .6rem; }
+.words div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem .9rem; }
+.words dt { font-weight: 700; font-family: var(--display); }
+.words dd { margin: .15rem 0 0; color: var(--muted); font-size: .92rem; }
+
+.big-idea { background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); padding: 1.1rem 1.2rem; display: grid; gap: .5rem; }
+.big-idea h3 { color: var(--accent); }
+
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .91rem; min-width: 480px; }
+th, td { text-align: left; vertical-align: top; padding: .65rem .9rem; border-bottom: 1px solid var(--line); }
+th { font-family: var(--display); font-weight: 700; background: var(--surface-2); font-size: .88rem; }
+tr:last-child td { border-bottom: 0; }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: .8rem; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .8rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; display: grid; gap: .45rem; align-content: start; min-width: 0; }
+.card h3 { font-size: 1.02rem; } .card h4 { font-size: .98rem; font-family: var(--display); }
+.card p, .card li { font-size: .93rem; color: var(--muted); }
+.card li strong, .card p strong { color: var(--fg); }
+.tag { justify-self: start; font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.tag.ok { background: var(--ok-bg); color: var(--ok); } .tag.bad { background: var(--bad-bg); color: var(--bad); } .tag.warn { background: var(--warn-bg); color: var(--warn); }
+.tagrow { display:flex; gap:.4rem; flex-wrap:wrap; }
+
+.steps { list-style: none; padding: 0; display: grid; gap: .5rem; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: .8rem; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; font-size: .94rem; }
+.steps li::before { content: counter(s); font-family: var(--mono); font-weight: 600; font-size: .8rem; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
+
+.states { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; font-family: var(--mono); font-size: .9rem; }
+.states b { padding: 5px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.states b.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+.states b.bad { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+.states span { color: var(--muted); }
+
+.code-label { font-family: var(--mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display:flex; justify-content:space-between; align-items:center; margin-bottom:.4rem; }
+.code-wrap{ display:grid; gap:0; }
+pre { margin: 0; background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--code-border); border-radius: var(--radius); padding: 1rem 1.1rem; overflow-x: auto; font-family: var(--mono); font-size: .82rem; line-height: 1.55; }
+pre code { white-space:pre; background:transparent; color:inherit; padding:0; border-radius:0; font-size:1em; }
+.tok-kw{color:var(--code-kw); font-weight:600;} .tok-str{color:var(--code-str);} .tok-com{color:var(--code-dim); font-style:italic;} .tok-typ{color:var(--code-typ);} .tok-num{color:var(--code-str);}
+.outblock{ margin-top:.5rem; border-radius:var(--radius); background:var(--out-bg); border:1px solid var(--out-border); padding:.8rem 1.1rem; }
+.outblock .ob-label{font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:.4rem; font-family:var(--mono);}
+.outblock pre{background:transparent; border:none; padding:0; color:var(--out-fg); font-size:.8rem;}
+.note-small{font-size:.85rem; color:var(--muted); margin-top:.4rem;}
+
+.grid2cols{ display:grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+@media (max-width: 720px){ .grid2cols{ grid-template-columns: 1fr; } }
+
+.refwrap{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.1rem;}
+.refcap{text-align:center; font-size:.9rem; color:var(--muted); margin-bottom:.6rem; min-height:1.2rem;}
+.btnrow{display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; margin-top:.8rem;}
+
+.frame-count{font-size:.76rem; color:var(--muted);}
+
+/* Lane animation */
+.lanes{ display:grid; gap:.5rem; padding:.5rem; }
+.lane{ display:flex; align-items:center; gap:.5rem; background:var(--surface-2); border:1px solid var(--line); border-radius:10px; padding:.5rem .7rem; }
+.lane .ltitle{ font-family:var(--mono); font-size:.72rem; color:var(--muted); width:90px; flex:0 0 auto; }
+.lane .ltrack{ flex:1; display:flex; gap:.3rem; flex-wrap:wrap; min-height:30px; align-items:center; }
+.chip{ font-family:var(--mono); font-size:.78rem; font-weight:700; padding:3px 8px; border-radius:7px; background:var(--surface); border:1px solid var(--line); transition:all .4s ease; }
+.chip.busy{ background:var(--warn-bg); color:var(--warn); border-color:transparent; }
+.chip.done{ background:var(--ok-bg); color:var(--ok); border-color:transparent; }
+.timebar{ height:18px; border-radius:9px; background:linear-gradient(120deg, var(--accent), var(--accent-2)); transition:width .5s ease; }
+.timewrap{ background:var(--surface-2); border-radius:9px; overflow:hidden; border:1px solid var(--line); }
+
+button{font-family:var(--body); font-weight:600; font-size:.9rem; border-radius:10px; padding:.55rem 1rem; cursor:pointer; border:1px solid var(--line); background:var(--surface-2); color:var(--fg);}
+button.primary{background:linear-gradient(120deg, var(--accent), var(--accent-2)); color:#fff; border-color:transparent;}
+button:hover:not(:disabled){filter:brightness(1.07);}
+button:disabled{opacity:.45; cursor:not-allowed;}
+
+details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.faq { display: grid; gap: .55rem; }
+summary { cursor: pointer; padding: .8rem 1rem; font-weight: 600; list-style: none; display: flex; gap: .7rem; align-items: baseline; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; font-family: var(--mono); color: var(--accent); font-weight: 700; }
+details[open] summary::before { content: "\2212"; }
+details .ans { padding: 0 1rem 1rem 2.2rem; color: var(--muted); font-size: .95rem; display: grid; gap: .5rem; }
+details .ans strong { color: var(--fg); }
+
+.final { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); border-radius: var(--radius); padding: 1.4rem 1.5rem; display: grid; gap: .7rem; }
+.final h2 { color: var(--hero-fg); } .final p { opacity: .94; } .final a{color:#fff; text-decoration:underline;}
+footer { color: var(--muted); font-size: .85rem; padding-bottom: 3rem; }
+
+@media (max-width: 560px) { h2 { font-size: 1.4rem; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="backlink" href="../index.html">&larr; Java Features Hub</a>
+    <span class="eyebrow">Java 8 · Working with Collections</span>
+    <h1>Parallel Streams — the same pipeline, split across CPU cores</h1>
+    <p>Add one word, <code>.parallel()</code>, and a stream can process chunks of data on multiple CPU cores at once. That's the appeal. The catch: it's not free, it's not always faster, and it can silently corrupt your results if you're not careful. We'll prove all three with real runs.</p>
+    <div class="hero-meta">
+      <span class="pill">One word: .parallelStream()</span>
+      <span class="pill">Uses the common ForkJoinPool</span>
+      <span class="pill">Can make things slower</span>
+      <span class="pill">Can corrupt shared state — shown live</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <div class="wrap" id="toc">
+    <a href="#s1">1 Problem</a>
+    <a href="#s2">2 Vocabulary</a>
+    <a href="#s3">3 Old vs new</a>
+    <a href="#s4">4 Lane animation</a>
+    <a href="#s5">5 When it helps / hurts</a>
+    <a href="#s6">6 Real usage</a>
+    <a href="#s7">7 Mistakes</a>
+    <a href="#s8">8 Internals</a>
+    <a href="#s9">9 Interview Q&amp;A</a>
+    <button class="theme-btn" id="theme-toggle" type="button">Theme: auto</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- ============ SECTION 1 ============ -->
+  <section id="s1">
+    <div class="part"><span class="no">1</span><span class="kicker">The real-world problem</span></div>
+    <h2>One cashier vs four cashiers</h2>
+    <p class="lead read">Imagine 8 customers in a queue, and each one takes a while to serve. With <strong>one cashier</strong>, the queue finishes only after all 8 are served, one after another. With <strong>four cashiers</strong>, each handles 2 customers, and all four work <em>at the same time</em> — the whole queue can finish roughly 4x faster.</p>
+    <div class="card">
+      <p>A normal (sequential) stream is the one-cashier version: every element is processed by a single thread, one at a time, in order. A <strong>parallel stream</strong> is the four-cashiers version: Java splits the data into chunks and hands each chunk to a different CPU core, all running at once.</p>
+      <p>Sounds like a free win. It isn't always — see Section 5.</p>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 2 ============ -->
+  <section id="s2">
+    <div class="part"><span class="no">2</span><span class="kicker">Vocabulary</span></div>
+    <h2>Two words before any code</h2>
+    <dl class="words">
+      <div><dt>CPU core</dt><dd>A physical unit inside your processor that can run instructions. More cores means more things can truly happen "at the same time," not just quickly switched between.</dd></div>
+      <div><dt>ForkJoinPool</dt><dd>A shared pool of worker threads, built into the JDK, that parallel streams use automatically to split work across cores and combine the results back together.</dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ SECTION 3 ============ -->
+  <section id="s3">
+    <div class="part"><span class="no">3</span><span class="kicker">Old Java vs new Java</span></div>
+    <h2>Sequential vs parallel, timed for real</h2>
+    <p class="lead read">8 numbers, each needing a deliberately slow CPU-bound calculation (2 million loop iterations each). Same logic, run two ways, on this machine (4 available processors):</p>
+    <div class="code-label"><span>ParallelVsSequential.java</span></div>
+    <pre><code class="java">List&lt;Integer&gt; data = IntStream.rangeClosed(1, 8).boxed().toList();
+
+long sum1 = data.stream()
+        .mapToLong(ParallelVsSequential::slowWork)
+        .sum();
+
+long sum2 = data.parallelStream()
+        .mapToLong(ParallelVsSequential::slowWork)
+        .sum();</code></pre>
+    <div class="outblock">
+      <div class="ob-label">Actual output</div>
+      <pre>Sequential stream: sum=41999980, took 63 ms
+Parallel stream:   sum=41999980, took 29 ms
+Available processors: 4</pre>
+    </div>
+    <div class="note-small">Same result, roughly 2x faster here — not a full 4x, because splitting the work and combining results back also costs time. That overhead is exactly why Section 5 matters.</div>
+  </section>
+
+  <!-- ============ SECTION 4 ============ -->
+  <section id="s4">
+    <div class="part"><span class="no">4</span><span class="kicker">Watch it happen</span></div>
+    <h2>One lane vs four lanes</h2>
+    <p class="lead read">8 tasks, each taking "1 tick" of work. Watch a single sequential lane process them one by one, versus four parallel lanes processing 2 each, at the same time.</p>
+    <div class="refwrap">
+      <div class="refcap" id="lane-caption">Step 0: 8 tasks waiting.</div>
+      <div class="lanes" id="lane-stage"></div>
+      <div class="btnrow">
+        <button id="lane-prev" type="button">&larr; Prev</button>
+        <button id="lane-play" class="primary" type="button">Play</button>
+        <button id="lane-next" type="button">Next &rarr;</button>
+        <button id="lane-reset" type="button">Reset</button>
+      </div>
+      <p class="frame-count" style="text-align:center; margin-top:.4rem;" id="lane-count">Step 1 of 6</p>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 5 ============ -->
+  <section id="s5">
+    <div class="part"><span class="no">5</span><span class="kicker">When it actually helps</span></div>
+    <h2>Parallel streams are not a free performance button</h2>
+    <div class="grid2">
+      <div class="card">
+        <h4 class="tag ok">Good fit</h4>
+        <ul>
+          <li><strong>Large datasets</strong> — enough elements that splitting the work outweighs the splitting cost.</li>
+          <li><strong>CPU-bound work</strong> — real computation per element (math, comparisons), not waiting on something external.</li>
+          <li><strong>Independent elements</strong> — processing one element never depends on another, and nothing shared gets mutated.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4 class="tag bad">Bad fit</h4>
+        <ul>
+          <li><strong>Small lists</strong> — splitting 8 elements across 4 threads can cost more than it saves (we saw only ~2x, not 4x, above).</li>
+          <li><strong>I/O-bound work</strong> — a network call or disk read mostly <em>waits</em>; parallel streams don't fix waiting, they just burn threads waiting too.</li>
+          <li><strong>Shared mutable state</strong> — writing into one shared, non-thread-safe collection from multiple threads at once. This is a real bug, not a theoretical one — proven in Section 7.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 6 ============ -->
+  <section id="s6">
+    <div class="part"><span class="no">6</span><span class="kicker">Real-world usage</span></div>
+    <h2>Where would this fit in this repo?</h2>
+    <div class="note info"><strong>Honest note:</strong> a grep across this repo's <code>*.java</code> files for <code>parallelStream</code> or <code>.parallel()</code> found zero usages — none of the finished LLD problems need it, because none of them process large enough datasets to benefit. That's realistic: most line-of-business and interview-style code never needs parallel streams.</div>
+    <div class="grid2">
+      <div class="card">
+        <h3>A realistic fit: batch report generation</h3>
+        <p><strong>Scenario in plain words:</strong> imagine <code>stock-broker</code> needed to re-price 2 million open positions overnight using a CPU-heavy valuation formula. That's large enough data and real-enough computation per item that <code>parallelStream()</code> could meaningfully cut the batch job's runtime.</p>
+      </div>
+      <div class="card">
+        <h3>A realistic non-fit: parking-lot's spot counting</h3>
+        <p><strong>Scenario in plain words:</strong> <code>ParkingFloor.countAvailable()</code> (seen on the Stream API page) runs over maybe a few dozen spots per floor. Making that parallel would add thread-coordination overhead to count a handful of booleans — strictly slower, never worth it.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 7 ============ -->
+  <section id="s7">
+    <div class="part"><span class="no">7</span><span class="kicker">Common mistakes</span></div>
+    <h2>The mistake that actually corrupts data</h2>
+    <div class="card">
+      <h3>Writing into a shared, non-thread-safe list from a parallel stream</h3>
+      <p><code>ArrayList.add()</code> is not thread-safe. When multiple threads call it on the <em>same</em> list at the same time, their internal bookkeeping collides. This is a real run, not a hypothetical:</p>
+      <div class="code-label"><span>ParallelRaceDemo.java</span></div>
+      <pre><code class="java">List&lt;Integer&gt; sharedUnsafeList = new ArrayList&lt;&gt;();
+IntStream.rangeClosed(1, 50_000).parallel().forEach(sharedUnsafeList::add);
+System.out.println("Expected size: 50000, actual size: " + sharedUnsafeList.size());</code></pre>
+      <div class="outblock">
+        <div class="ob-label">Actual output (will vary run to run — that's the point)</div>
+        <pre>Expected size: 50000, actual size (unsafe shared ArrayList): 43077
+(This size is often wrong/corrupted because ArrayList.add is not thread-safe.)
+Safe collect() size: 50000</pre>
+      </div>
+      <p class="note-small"><strong>The fix:</strong> never call a mutating method on a shared collection from inside a parallel stream's lambda. Instead, let the stream's own <code>collect()</code> (or <code>toList()</code>) build the result — those are specifically designed to combine per-thread partial results safely at the end.</p>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 8 ============ -->
+  <section id="s8">
+    <div class="part"><span class="no">8</span><span class="kicker">How it works internally</span></div>
+    <h2>Where do the extra threads come from?</h2>
+    <div class="steps">
+      <li><span>By default, <code>.parallelStream()</code> and <code>.parallel()</code> use the JVM's shared <strong>common <code>ForkJoinPool</code></strong> — the same pool every parallel stream in your whole application uses, sized to roughly <code>(number of CPU cores - 1)</code> worker threads.</span></li>
+      <li><span>The source data is recursively split into smaller chunks ("fork"), each chunk processed independently, and the partial results are combined back together ("join") — hence the name.</span></li>
+      <li><span>Because it's a <em>shared</em> pool, one part of your app doing heavy parallel-stream work can starve another, unrelated part that also wanted to use parallel streams at the same time — a subtle production gotcha.</span></li>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 9 ============ -->
+  <section id="s9">
+    <div class="part"><span class="no">9</span><span class="kicker">Interview Q&amp;A</span></div>
+    <h2>What you'll actually get asked</h2>
+    <div class="faq">
+      <details>
+        <summary>When should you avoid parallel streams?</summary>
+        <div class="ans"><p>Small collections (splitting overhead exceeds the gain), I/O-bound operations (waiting on a network/disk doesn't get faster by adding threads), and anywhere the lambda mutates shared state that isn't thread-safe (causes real, often silent, data corruption — as shown in Section 7).</p></div>
+      </details>
+      <details>
+        <summary>What thread pool do parallel streams use?</summary>
+        <div class="ans"><p>By default, the JVM-wide common <code>ForkJoinPool</code>, shared across the entire application — not a dedicated pool per stream.</p></div>
+      </details>
+      <details>
+        <summary>Does <code>.parallel()</code> guarantee a speedup?</summary>
+        <div class="ans"><p>No. It guarantees an <em>attempt</em> to split work across threads. Whether that's actually faster depends on dataset size, how expensive the per-element work is, and whether splitting/merging overhead outweighs the parallelism gained — our own timing test only got ~2x on 4 cores, not 4x.</p></div>
+      </details>
+      <details>
+        <summary>Is parallel stream output always in the same order?</summary>
+        <div class="ans"><p>For operations like <code>forEach</code>, no — elements can be processed in any order across threads. If order matters, use <code>forEachOrdered</code>, though that reduces the parallelism benefit since it has to wait to produce results in sequence.</p></div>
+      </details>
+      <details>
+        <summary>Why did writing into a shared ArrayList from a parallel stream corrupt the data?</summary>
+        <div class="ans"><p><code>ArrayList</code> isn't thread-safe — its internal size counter and backing array aren't protected against simultaneous writes. Two threads calling <code>add()</code> at the same moment can overwrite each other's bookkeeping, silently dropping elements. The fix is to let a proper <code>Collector</code> (via <code>collect()</code>/<code>toList()</code>) merge per-thread results safely, instead of mutating one shared list directly.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <div class="final">
+    <h2>Next up</h2>
+    <p>Once a stream has produced the data you want, you usually need to turn it back into a list, map, or summary — that's exactly what <a href="../collectors/index.html">Collectors</a> are for.</p>
+  </div>
+
+  <footer>Part of the <a href="../index.html">Java 8+ Features Learning Hub</a>.</footer>
+
+</main>
+
+<script>
+(function(){
+  var btn = document.getElementById('theme-toggle');
+  var order = ['auto','light','dark'];
+  var saved = localStorage.getItem('java-features-theme') || 'auto';
+  function apply(mode){
+    if (mode === 'auto') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', mode);
+    btn.textContent = 'Theme: ' + mode;
+  }
+  apply(saved);
+  btn.addEventListener('click', function(){
+    var next = order[(order.indexOf(saved) + 1) % order.length];
+    saved = next;
+    localStorage.setItem('java-features-theme', next);
+    apply(next);
+  });
+
+  var links = Array.from(document.querySelectorAll('#toc a[href^="#"]'));
+  var sections = links.map(function(a){ return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  function onScroll(){
+    var pos = window.scrollY + 90;
+    var current = sections[0];
+    sections.forEach(function(sec){ if (sec.offsetTop <= pos) current = sec; });
+    links.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + current.id); });
+  }
+  document.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  function highlightJava(code){
+    var placeholders = [];
+    function marker(i){ return '\u0000' + String.fromCharCode(0xE000 + i) + '\u0001'; }
+    function stash(html){ placeholders.push(html); return marker(placeholders.length - 1); }
+    code = code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    code = code.replace(/\/\/.*$/gm, function(m){ return stash('<span class="tok-com">'+m+'</span>'); });
+    code = code.replace(/"(?:[^"\\]|\\.)*"/g, function(m){ return stash('<span class="tok-str">'+m+'</span>'); });
+    var kw = /\b(public|private|protected|static|final|void|class|interface|extends|implements|new|return|if|else|for|while|try|catch|throw|throws|import|package|this|super|enum|record|switch|case|default|break|continue|var|null|true|false|abstract|synchronized|volatile|instanceof)\b/g;
+    code = code.replace(kw, function(m){ return stash('<span class="tok-kw">'+m+'</span>'); });
+    var typ = /\b([A-Z][A-Za-z0-9_]*)\b/g;
+    code = code.replace(typ, function(m){ return stash('<span class="tok-typ">'+m+'</span>'); });
+    code = code.replace(/\b(\d+(\.\d+)?[Lf]?)\b/g, function(m){ return stash('<span class="tok-num">'+m+'</span>'); });
+    for (var i = placeholders.length - 1; i >= 0; i--){
+      code = code.split(marker(i)).join(placeholders[i]);
+    }
+    return code;
+  }
+  document.querySelectorAll('pre code.java').forEach(function(el){
+    el.innerHTML = highlightJava(el.textContent);
+  });
+
+  // ===== Lane animation (Section 4) =====
+  var total = 8;
+  function chip(label, cls){ return '<span class="chip' + (cls?(' '+cls):'') + '">' + label + '</span>'; }
+  function seqLaneHtml(tasksDoneCount){
+    var html = '<div class="lane"><span class="ltitle">1 cashier</span><div class="ltrack">';
+    for (var i=1;i<=total;i++){
+      var cls = i <= tasksDoneCount ? 'done' : (i === tasksDoneCount+1 ? 'busy' : '');
+      html += chip('T'+i, cls);
+    }
+    html += '</div></div>';
+    return html;
+  }
+  function parLanesHtml(ticksElapsed){
+    var perLane = total/4;
+    var html = '';
+    for (var lane=0; lane<4; lane++){
+      html += '<div class="lane"><span class="ltitle">Cashier '+(lane+1)+'</span><div class="ltrack">';
+      for (var j=0;j<perLane;j++){
+        var taskNum = lane*perLane + j + 1;
+        var cls = ticksElapsed > j ? 'done' : (ticksElapsed === j ? 'busy' : '');
+        html += chip('T'+taskNum, cls);
+      }
+      html += '</div></div>';
+    }
+    return html;
+  }
+  var laneSteps = [
+    { caption: 'Step 0: 8 tasks waiting. Top block = 1 cashier (sequential). Bottom block = 4 cashiers (parallel).',
+      render: function(){ return '<div><div class="ltitle muted" style="margin-bottom:.3rem;">SEQUENTIAL</div>'+seqLaneHtml(0)+'</div><div style="margin-top:.6rem;"><div class="ltitle muted" style="margin-bottom:.3rem;">PARALLEL (4 lanes)</div>'+parLanesHtml(0)+'</div>'; } },
+    { caption: 'Tick 1: the single cashier finishes task 1. All four parallel cashiers finish their first task too — at the same moment.',
+      render: function(){ return '<div><div class="ltitle muted" style="margin-bottom:.3rem;">SEQUENTIAL</div>'+seqLaneHtml(1)+'</div><div style="margin-top:.6rem;"><div class="ltitle muted" style="margin-bottom:.3rem;">PARALLEL (4 lanes)</div>'+parLanesHtml(1)+'</div>'; } },
+    { caption: 'Tick 2: the single cashier is only on task 2 of 8. The parallel cashiers have ALREADY finished all 8 (2 each).',
+      render: function(){ return '<div><div class="ltitle muted" style="margin-bottom:.3rem;">SEQUENTIAL</div>'+seqLaneHtml(2)+'</div><div style="margin-top:.6rem;"><div class="ltitle muted" style="margin-bottom:.3rem;">PARALLEL (4 lanes) — DONE</div>'+parLanesHtml(2)+'</div>'; } },
+    { caption: 'Tick 4: sequential is now at task 4 of 8 — still far behind the parallel lanes, which finished long ago.',
+      render: function(){ return '<div><div class="ltitle muted" style="margin-bottom:.3rem;">SEQUENTIAL</div>'+seqLaneHtml(4)+'</div><div style="margin-top:.6rem;"><div class="ltitle muted" style="margin-bottom:.3rem;">PARALLEL (4 lanes) — DONE since tick 2</div>'+parLanesHtml(2)+'</div>'; } },
+    { caption: 'Tick 6: sequential at task 6 of 8.',
+      render: function(){ return '<div><div class="ltitle muted" style="margin-bottom:.3rem;">SEQUENTIAL</div>'+seqLaneHtml(6)+'</div><div style="margin-top:.6rem;"><div class="ltitle muted" style="margin-bottom:.3rem;">PARALLEL (4 lanes) — DONE since tick 2</div>'+parLanesHtml(2)+'</div>'; } },
+    { caption: 'Tick 8: sequential finally finishes all 8 — four ticks after parallel already did. That gap is the whole appeal of parallel streams, minus the splitting/merging cost we measured in Section 3.',
+      render: function(){ return '<div><div class="ltitle muted" style="margin-bottom:.3rem;">SEQUENTIAL — DONE</div>'+seqLaneHtml(8)+'</div><div style="margin-top:.6rem;"><div class="ltitle muted" style="margin-bottom:.3rem;">PARALLEL (4 lanes) — DONE since tick 2</div>'+parLanesHtml(2)+'</div>'; } }
+  ];
+
+  initStepper({
+    steps: laneSteps,
+    stageEl: document.getElementById('lane-stage'),
+    captionEl: document.getElementById('lane-caption'),
+    countEl: document.getElementById('lane-count'),
+    prevBtn: document.getElementById('lane-prev'),
+    nextBtn: document.getElementById('lane-next'),
+    resetBtn: document.getElementById('lane-reset'),
+    playBtn: document.getElementById('lane-play')
+  });
+
+  function initStepper(cfg){
+    var idx = 0;
+    var timer = null;
+    function renderAt(i){
+      idx = i;
+      cfg.stageEl.innerHTML = cfg.steps[i].render();
+      cfg.captionEl.textContent = cfg.steps[i].caption;
+      cfg.countEl.textContent = 'Step ' + (i+1) + ' of ' + cfg.steps.length;
+      cfg.prevBtn.disabled = i === 0;
+      cfg.nextBtn.disabled = i === cfg.steps.length - 1;
+    }
+    function stopPlay(){ if (timer){ clearInterval(timer); timer = null; cfg.playBtn.textContent = 'Play'; } }
+    cfg.prevBtn.addEventListener('click', function(){ stopPlay(); if (idx > 0) renderAt(idx-1); });
+    cfg.nextBtn.addEventListener('click', function(){ stopPlay(); if (idx < cfg.steps.length-1) renderAt(idx+1); });
+    cfg.resetBtn.addEventListener('click', function(){ stopPlay(); renderAt(0); });
+    cfg.playBtn.addEventListener('click', function(){
+      if (timer){ stopPlay(); return; }
+      cfg.playBtn.textContent = 'Pause';
+      timer = setInterval(function(){
+        if (idx >= cfg.steps.length - 1){ stopPlay(); return; }
+        renderAt(idx+1);
+      }, 1400);
+    });
+    renderAt(0);
+  }
+})();
+</script>
+
+</body>
+</html>

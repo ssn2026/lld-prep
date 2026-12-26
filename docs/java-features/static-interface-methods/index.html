@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Static Methods in Interfaces — Java 8+ Features Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f7f5fc; --surface: #ffffff; --surface-2: #efebf9; --fg: #1d1a2b; --muted: #615c78; --line: #e2dcf2;
+  --accent: #6d28d9; --accent-2: #c0267a;
+  --ok: #15803d; --ok-bg: #dcfce7; --bad: #be123c; --bad-bg: #ffe4ea; --warn: #92400e; --warn-bg: #fef3c7;
+  --info: #1d4ed8; --info-bg: #dbeafe;
+  --code-bg: #ffffff; --code-border: #d7d2e8; --code-fg: #24292e; --code-dim: #6a737d; --code-str:#22863a; --code-kw:#a626a4; --code-typ:#005cc5; --code-ann:#6f42c1;
+  --out-bg: #f6f8fa; --out-border: #d7d2e8; --out-fg: #1d1a2b;
+  --hero-a: #4c1d95; --hero-b: #9d174d; --hero-fg: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+    --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+    --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+    --hero-a: #3b0f7a; --hero-b: #7a1240;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+  --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+  --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+  --hero-a: #3b0f7a; --hero-b: #7a1240;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; margin: 0; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.65rem; } h3 { font-size: 1.12rem; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.2rem; }
+ul:not(.steps) li, ol:not(.steps) li { margin-bottom: .3rem; }
+ul:not(.steps) li:last-child, ol:not(.steps) li:last-child { margin-bottom: 0; }
+code { font-family: var(--mono); font-size: .86em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+
+.wrap { max-width: 1000px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.read { max-width: 760px; }
+.muted { color: var(--muted); }
+.backlink { display: inline-block; font-size: .85rem; font-weight: 600; margin-bottom: .6rem; text-decoration: none; }
+
+.hero { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg);
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 3rem); padding-bottom: 2.5rem; }
+.hero .wrap { display: grid; gap: 1rem; }
+.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); }
+.hero p { max-width: 680px; opacity: .92; font-size: 1.06rem; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pill { font-size: .8rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); }
+.hero .backlink { color: #fff; opacity: .85; }
+
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.toc .wrap { display: flex; gap: .2rem; overflow-x: auto; padding-block: .55rem; scrollbar-width: thin; align-items:center; }
+.toc a { flex: 0 0 auto; font-size: .82rem; font-weight: 600; color: var(--muted); text-decoration: none; padding: 5px 11px; border-radius: 999px; }
+.toc a:hover, .toc a.on { background: var(--surface-2); color: var(--fg); }
+.toc .theme-btn { margin-left:auto; flex:0 0 auto; border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:999px; padding:5px 12px; font-size:.78rem; cursor:pointer; font-family:var(--body); }
+
+main { display: grid; gap: 3.5rem; padding-block: 2.5rem 4rem; }
+section { display: grid; gap: 1.1rem; scroll-margin-top: 54px; min-width: 0; }
+.part { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
+.part .no { font-family: var(--mono); font-weight: 600; font-size: .8rem; color: #fff; background: linear-gradient(120deg, var(--accent), var(--accent-2)); padding: 2px 9px; border-radius: 8px; }
+.part .kicker { font-family: var(--mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); }
+.lead { font-size: 1.04rem; color: var(--muted); }
+
+.say { border-left: 4px solid var(--accent); background: var(--surface); padding: .9rem 1.1rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: .97rem; }
+.say b { display: block; font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: .25rem; }
+.note { background: var(--warn-bg); color: var(--fg); padding: .9rem 1.1rem; border-radius: var(--radius); font-size: .95rem; }
+.note strong { color: var(--warn); }
+.note.ok { background: var(--ok-bg); } .note.ok strong { color: var(--ok); }
+.note.info { background: var(--info-bg); } .note.info strong { color: var(--info); }
+.note.bad { background: var(--bad-bg); } .note.bad strong { color: var(--bad); }
+
+.cheat { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .7rem; }
+.cheat div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem; display: grid; gap: .15rem; }
+.cheat dt { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cheat dd { margin: 0; font-weight: 600; font-size: .95rem; }
+dl { margin: 0; }
+
+.big-idea { background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); padding: 1.1rem 1.2rem; display: grid; gap: .5rem; }
+.big-idea h3 { color: var(--accent); }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; display: grid; gap: .45rem; align-content: start; min-width: 0; }
+.card h3 { font-size: 1.02rem; } .card h4 { font-size: .98rem; font-family: var(--display); }
+.card p, .card li { font-size: .93rem; color: var(--muted); }
+.card li strong, .card p strong { color: var(--fg); }
+
+.steps { list-style: none; padding: 0; display: grid; gap: .5rem; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: .8rem; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; font-size: .94rem; }
+.steps li::before { content: counter(s); font-family: var(--mono); font-weight: 600; font-size: .8rem; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
+
+.code-label { font-family: var(--mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display:flex; justify-content:space-between; align-items:center; margin-bottom:.4rem; }
+pre { margin: 0; background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--code-border); border-radius: var(--radius); padding: 1rem 1.1rem; overflow-x: auto; font-family: var(--mono); font-size: .82rem; line-height: 1.55; }
+pre code { white-space:pre; background:transparent; color:inherit; padding:0; border-radius:0; font-size:1em; }
+.tok-kw{color:var(--code-kw); font-weight:600;} .tok-str{color:var(--code-str);} .tok-com{color:var(--code-dim); font-style:italic;} .tok-typ{color:var(--code-typ);} .tok-num{color:var(--code-str);}
+.outblock{ margin-top:.5rem; border-radius:var(--radius); background:var(--out-bg); border:1px solid var(--out-border); padding:.8rem 1.1rem; }
+.outblock .ob-label{font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:.4rem; font-family:var(--mono);}
+.outblock pre{background:transparent; border:none; padding:0; color:var(--out-fg); font-size:.8rem;}
+.outblock.err pre{color:var(--bad);}
+.note-small{font-size:.85rem; color:var(--muted); margin-top:.4rem;}
+
+.refwrap{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.1rem;}
+.refcap{text-align:center; font-size:.9rem; color:var(--muted); margin-bottom:.6rem; min-height:1.2rem;}
+.btnrow{display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; margin-top:.8rem;}
+
+.diagram{display:flex; justify-content:center; align-items:center; gap:1.4rem; flex-wrap:wrap; min-height:150px; padding:.5rem;}
+.box{border:2px solid var(--line); border-radius:10px; padding:.7rem 1rem; background:var(--surface); font-family:var(--mono); font-size:.8rem; font-weight:700; text-align:center; min-width:150px; transition:all .4s ease;}
+.box.iface{border-color:var(--accent); background:var(--surface-2);}
+.box.util{border-color:var(--warn); background:var(--warn-bg); color:var(--warn);}
+.box.merged{border-color:var(--ok); background:var(--ok-bg); color:var(--ok); min-width:260px;}
+.mergearrow{font-size:1.6rem; color:var(--muted);}
+
+button{font-family:var(--body); font-weight:600; font-size:.9rem; border-radius:10px; padding:.55rem 1rem; cursor:pointer; border:1px solid var(--line); background:var(--surface-2); color:var(--fg);}
+button.primary{background:linear-gradient(120deg, var(--accent), var(--accent-2)); color:#fff; border-color:transparent;}
+button:hover:not(:disabled){filter:brightness(1.07);}
+button:disabled{opacity:.45; cursor:not-allowed;}
+
+details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.faq { display: grid; gap: .55rem; }
+summary { cursor: pointer; padding: .8rem 1rem; font-weight: 600; list-style: none; display: flex; gap: .7rem; align-items: baseline; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; font-family: var(--mono); color: var(--accent); font-weight: 700; }
+details[open] summary::before { content: "\2212"; }
+details .ans { padding: 0 1rem 1rem 2.2rem; color: var(--muted); font-size: .95rem; display: grid; gap: .5rem; }
+details .ans strong { color: var(--fg); }
+
+.final { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); border-radius: var(--radius); padding: 1.4rem 1.5rem; display: grid; gap: .7rem; }
+.final h2 { color: var(--hero-fg); } .final p { opacity: .94; } .final a{color:#fff; text-decoration:underline;}
+footer { color: var(--muted); font-size: .85rem; padding-bottom: 3rem; }
+
+@media (max-width: 560px) { h2 { font-size: 1.4rem; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="backlink" href="../index.html">&larr; Java Features Hub</a>
+    <span class="eyebrow">Java 8 · Interface Improvements</span>
+    <h1>Static Methods in Interfaces: giving helper logic a proper home</h1>
+    <p>Before Java 8, a helper method related to an interface couldn't live ON that interface — it got exiled to an awkward companion class instead. Static interface methods end that split.</p>
+    <div class="hero-meta">
+      <span class="pill">Real companion-class pattern, before and after</span>
+      <span class="pill">"Not inherited" mistake, proven with a real compiler error</span>
+      <span class="pill">This repo's own GameState.evaluate()</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <div class="wrap" id="toc">
+    <a href="#s1">1 Problem</a>
+    <a href="#s2">2 The fix</a>
+    <a href="#s3">3 Reading the code</a>
+    <a href="#s4">4 More examples</a>
+    <a href="#s5">5 Real usage</a>
+    <a href="#s6">6 Common mistakes</a>
+    <a href="#s7">7 How it works</a>
+    <a href="#s8">8 Interview Q&amp;A</a>
+    <button class="theme-btn" id="theme-toggle" type="button">Theme: auto</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="glance">
+    <div class="part"><span class="kicker">Read this first</span></div>
+    <h2>The whole idea at a glance</h2>
+    <div class="big-idea read">
+      <h3>The one idea to remember</h3>
+      <p><strong>A static method on an interface belongs to the interface itself, not to any object that implements it</strong> — same as a static method on a class belongs to the class, not to its instances. It replaces the old pattern of a separate "Utils" class sitting next to an interface.</p>
+    </div>
+    <dl class="cheat">
+      <div><dt>Keyword</dt><dd><code>static</code> on an interface method, with a body</dd></div>
+      <div><dt>Introduced in</dt><dd>Java 8</dd></div>
+      <div><dt>Replaces</dt><dd>Companion "Utils" classes — <code>Collections</code>, <code>Paths</code>, <code>Executors</code></dd></div>
+      <div><dt>Real example in this repo</dt><dd><code>chess/src/state/GameState.evaluate()</code></dd></div>
+      <div><dt>Biggest gotcha</dt><dd>NOT inherited by implementing classes</dd></div>
+      <div><dt>Called via</dt><dd><code>InterfaceName.method(...)</code>, never through an instance</dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ SECTION 1 ============ -->
+  <section id="s1">
+    <div class="part"><span class="no">1</span><span class="kicker">The real-world problem</span></div>
+    <h2>Why did helper methods end up in a separate class?</h2>
+    <p class="lead read">Think about <code>Collection</code> and <code>Collections</code> — two names, one letter apart, and genuinely confusing the first time you see them. Why do they even exist separately?</p>
+
+    <div class="card">
+      <p>Before Java 8, an interface could only declare method signatures — it could not carry a method with a runnable body of its own (not even a static one). So if the Java team wanted a helper like "give me an unmodifiable view of this collection" or "sort this list," that logic had nowhere to live ON the <code>Collection</code> or <code>List</code> interface.</p>
+      <p>The workaround was a separate, plain class full of static methods, named almost identically to the interface it helps: <code>Collections</code> (next to <code>Collection</code>), <code>Paths</code> (next to <code>Path</code>), <code>Executors</code> (next to <code>Executor</code>). You had to know this companion class existed and remember to import it separately — the connection between the two was only a naming convention, not something the language enforced.</p>
+    </div>
+
+    <div class="refwrap">
+      <div class="refcap" id="sm-caption">Click to see the helper method move from its awkward companion class onto the interface itself.</div>
+      <div class="diagram" id="sm-stage"></div>
+      <div class="btnrow">
+        <button class="primary" id="sm-toggle" type="button">Move the helper onto the interface &rarr;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 2 ============ -->
+  <section id="s2">
+    <div class="part"><span class="no">2</span><span class="kicker">Old Java vs new Java</span></div>
+    <h2>The same program, two ways — both really compiled</h2>
+
+    <div class="card">
+      <h3>Old way — a <code>Shape</code> interface plus a separate <code>ShapeUtils</code> class</h3>
+      <div class="code-label"><span>Shape.java / ShapeUtils.java / Main.java</span></div>
+      <pre><code>public interface Shape {
+    double area();
+}
+
+<span class="tok-com">// Helper logic can't live on Shape itself (pre-Java 8), so it's bolted
+// onto an awkward companion class instead.</span>
+public class ShapeUtils {
+    public static double totalArea(List&lt;Shape&gt; shapes) {
+        double total = 0;
+        for (Shape s : shapes) total += s.area();
+        return total;
+    }
+}
+
+<span class="tok-typ">List</span>&lt;Shape&gt; shapes = List.of(new Circle(2), new Square(3));
+System.out.println("Total area: " + ShapeUtils.totalArea(shapes));</code></pre>
+      <div class="outblock"><div class="ob-label">Real output</div><pre>Total area: 21.566370614359172</pre></div>
+      <p class="note-small">Works fine — but notice you had to know <code>ShapeUtils</code> exists at all, and import it separately from <code>Shape</code>.</p>
+    </div>
+
+    <div class="card">
+      <h3>New way — the static helper lives right on <code>Shape</code></h3>
+      <div class="code-label"><span>Shape.java (now includes the helper) / Main.java</span></div>
+      <pre><code>public interface Shape {
+    double area();
+
+    <span class="tok-com">// Java 8+: no companion class needed — the helper lives exactly
+    // where you'd look for it first.</span>
+    static double totalArea(List&lt;Shape&gt; shapes) {
+        double total = 0;
+        for (Shape s : shapes) total += s.area();
+        return total;
+    }
+}
+
+<span class="tok-typ">List</span>&lt;Shape&gt; shapes = List.of(new Circle(2), new Square(3));
+System.out.println("Total area: " + Shape.totalArea(shapes));</code></pre>
+      <div class="outblock"><div class="ob-label">Real output (identical result)</div><pre>Total area: 21.566370614359172</pre></div>
+      <div class="note ok"><strong>Same behavior, one fewer class to know about.</strong> <code>Circle.java</code> and <code>Square.java</code> were not touched at all in either version — this change is entirely about where the helper method lives.</div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 3 ============ -->
+  <section id="s3">
+    <div class="part"><span class="no">3</span><span class="kicker">Reading the code, line by line</span></div>
+    <h2>What exactly makes a method "static" on an interface?</h2>
+    <ol class="steps">
+      <li><span>Write <code>static</code> before the return type, inside the interface, exactly like a static method on a class.</span></li>
+      <li><span>Give it a full body — it must have one; it can never be abstract (there'd be nothing to dispatch it to).</span></li>
+      <li><span>Call it through the interface's own name: <code>Shape.totalArea(...)</code> — never through an instance like <code>myCircle.totalArea(...)</code>.</span></li>
+      <li><span>It cannot be overridden by implementing classes, because it was never inherited by them in the first place (see Section 6).</span></li>
+    </ol>
+    <div class="say"><b>How to say it in an interview</b>A static interface method is a utility method that logically belongs with an interface, but isn't inherited by implementers — it's called directly on the interface, the same way you'd call a static method on a class. It replaced the old "Utils" companion-class pattern like `Collections` next to `Collection`.</div>
+  </section>
+
+  <!-- ============ SECTION 4 ============ -->
+  <section id="s4">
+    <div class="part"><span class="no">4</span><span class="kicker">Basic to advanced</span></div>
+    <h2>A few more examples, each a bit more advanced</h2>
+
+    <div class="card">
+      <h3>Basic — <code>Comparator.naturalOrder()</code> (real JDK method)</h3>
+      <div class="code-label"><span>Using a static interface method</span></div>
+      <pre><code><span class="tok-typ">Comparator</span>&lt;String&gt; natural = Comparator.naturalOrder();
+List&lt;String&gt; names = new ArrayList&lt;&gt;(List.of("Bob", "amy", "Zoe"));
+names.sort(natural);</code></pre>
+    </div>
+
+    <div class="card">
+      <h3>Intermediate — <code>Comparator.comparing()</code>, a static factory that builds an object</h3>
+      <p>This is a very common real-world shape: a static interface method that doesn't just compute a value, it <em>builds and returns</em> an instance of the interface itself, pre-configured.</p>
+      <div class="code-label"><span>Static method returning an instance of the interface</span></div>
+      <pre><code><span class="tok-typ">Comparator</span>&lt;Employee&gt; byName = Comparator.comparing(Employee::getName);
+employees.sort(byName);</code></pre>
+    </div>
+
+    <div class="card">
+      <h3>Advanced — <code>Stream.of()</code> / <code>Stream.empty()</code>, static factories for an entire pipeline</h3>
+      <div class="code-label"><span>Starting a Stream pipeline via a static interface method</span></div>
+      <pre><code><span class="tok-typ">Stream</span>&lt;String&gt; s = Stream.of("a", "b", "c");
+long count = s.filter(x -&gt; !x.equals("b")).count();
+System.out.println(count); <span class="tok-com">// 2</span></code></pre>
+      <p class="note-small"><code>Stream</code> itself is an interface — <code>of()</code> and <code>empty()</code> are static methods on it that construct a concrete implementation behind the scenes, without you ever needing to know or care what that concrete class is called.</p>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 5 ============ -->
+  <section id="s5">
+    <div class="part"><span class="no">5</span><span class="kicker">Real usage</span></div>
+    <h2>Where this shows up for real</h2>
+
+    <div class="card">
+      <h3>This repo — <code>chess/src/state/GameState.java</code></h3>
+      <p><strong>Plain-English scenario:</strong> after every half-move in chess, something has to figure out which of 4 states the game is now in (InProgress / Check / Checkmate / Stalemate) by looking at the board. That transition logic doesn't belong to any ONE of those 4 states — it's shared, upfront logic that decides which state comes next. So it lives as a <code>static</code> method directly on the <code>GameState</code> interface instead of being duplicated across all 4 implementations.</p>
+      <div class="code-label"><span>chess/src/state/GameState.java (real file, unmodified)</span></div>
+      <pre><code>public interface GameState {
+
+    GameStatus getStatus();
+    boolean allowsMove();
+
+    static GameState evaluate(Board board, Color colorToMove) {
+        boolean inCheck = board.isSquareAttacked(board.findKing(colorToMove), colorToMove.opposite());
+        boolean hasLegalMove = board.hasAnyLegalMove(colorToMove);
+        if (!hasLegalMove) {
+            return inCheck ? CheckmateState.INSTANCE : StalemateState.INSTANCE;
+        }
+        return inCheck ? CheckState.INSTANCE : InProgressState.INSTANCE;
+    }
+}</code></pre>
+      <div class="note info"><strong>Why static, not default:</strong> this method doesn't act ON an existing state instance — it computes and returns a brand new one from scratch, based on the board. There's no sensible "this" for it to be an instance method of. That's the tell for reaching for <code>static</code> instead of <code>default</code>.</div>
+    </div>
+
+    <div class="card">
+      <h3>Industry example — <code>Comparator.comparing(...)</code> family</h3>
+      <p><strong>Plain-English scenario:</strong> you need to build a <code>Comparator</code> from scratch (not modify an existing one), by telling it which field to compare on. <code>comparing()</code>, <code>comparingInt()</code>, and <code>comparingDouble()</code> are all static factory methods living directly on <code>Comparator</code> for exactly this.</p>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 6 ============ -->
+  <section id="s6">
+    <div class="part"><span class="no">6</span><span class="kicker">Common mistakes</span></div>
+    <h2>Where this trips people up</h2>
+
+    <div class="card">
+      <h3>Mistake — assuming a static interface method is inherited, like a default method is</h3>
+      <p>It is NOT. A class that implements an interface does not "get" that interface's static methods the way it gets default methods. Trying to call one unqualified, from inside the implementer, fails to even compile.</p>
+      <div class="code-label"><span>Circle.java (implements Shape, tries to call totalArea() unqualified)</span></div>
+      <pre><code>public class Circle implements Shape {
+    public double area() { return Math.PI * radius * radius; }
+
+    public double areaPlusOther(List&lt;Shape&gt; others) {
+        <span class="tok-com">// MISTAKE: static interface methods are NOT inherited.</span>
+        return area() + totalArea(others);
+    }
+}</code></pre>
+      <div class="outblock err"><div class="ob-label">Real javac output</div><pre>Circle.java:11: error: cannot find symbol
+        return area() + totalArea(others);
+                        ^
+  symbol:   method totalArea(List&lt;Shape&gt;)
+  location: class Circle
+1 error</pre></div>
+      <div class="note bad"><strong>The fix:</strong> qualify it explicitly — <code>Shape.totalArea(others)</code>. The compiler error itself is the proof that this method was never inherited in the first place; it has to be reached through the interface's own name.</div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 7 ============ -->
+  <section id="s7">
+    <div class="part"><span class="no">7</span><span class="kicker">How it works internally</span></div>
+    <h2>Why "not inherited" is actually the whole point</h2>
+    <ol class="steps">
+      <li><span>A static method, on a class or an interface, has never been part of instance-level inheritance in Java — it belongs to the type itself, resolved at compile time by the exact name you write before the dot.</span></li>
+      <li><span>If static interface methods WERE inherited, implementing two interfaces that both had a static method with the same name could create ambiguity exactly like the default-method diamond problem — Java's designers avoided this entire class of conflict by simply not inheriting them at all.</span></li>
+      <li><span>This is also why a static interface method can never be overridden — overriding is a concept tied to dynamic dispatch on instances, and static methods don't participate in that mechanism.</span></li>
+    </ol>
+  </section>
+
+  <!-- ============ SECTION 8 ============ -->
+  <section id="s8">
+    <div class="part"><span class="no">8</span><span class="kicker">Interview Q&amp;A</span></div>
+    <h2>Questions you might actually get asked</h2>
+    <div class="faq">
+      <details>
+        <summary>Are static interface methods inherited by implementing classes?</summary>
+        <div class="ans"><p>No. Unlike default methods, static methods on an interface are not inherited. You must call them through the interface name, e.g. <code>Shape.totalArea(...)</code>, never through an instance or unqualified from inside an implementing class.</p></div>
+      </details>
+      <details>
+        <summary>Why add static methods to interfaces at all — what did people do before Java 8?</summary>
+        <div class="ans"><p>Helper logic related to an interface lived in a separate "Utils"-style companion class, e.g. <code>Collections</code> next to <code>Collection</code>, <code>Paths</code> next to <code>Path</code>, <code>Executors</code> next to <code>Executor</code>. Static interface methods let that logic move onto the interface itself, which is both more discoverable and removes an entire extra public class from the API surface.</p></div>
+      </details>
+      <details>
+        <summary>Can a static interface method be overridden?</summary>
+        <div class="ans"><p>No — overriding requires inheritance and dynamic dispatch on an instance, and static methods participate in neither. An implementing class can define its own static method with the same name, but that's a completely separate, unrelated method, not an override.</p></div>
+      </details>
+      <details>
+        <summary>What's the difference between a static method and a default method on an interface?</summary>
+        <div class="ans"><p>A default method is inherited by implementing classes, called through an instance, and can be overridden. A static method belongs only to the interface, is called through the interface's name, is never inherited, and can never be overridden. Rule of thumb: if the logic needs to act on "this" implementer, it's a default method; if it's a standalone helper or factory, it's static.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <div class="final">
+    <h2>Next up</h2>
+    <p>Once interfaces could have several default methods, those methods often needed to share logic — but any helper had to be public. Java 9's <strong>private interface methods</strong> fixed that.</p>
+    <p><a href="../private-interface-methods/index.html">Continue to Private Methods in Interfaces &rarr;</a></p>
+  </div>
+
+</main>
+
+<footer class="wrap">
+  <a href="../index.html">&larr; Back to Java Features Hub</a>
+</footer>
+
+<script>
+(function(){
+  var btn = document.getElementById('theme-toggle');
+  var order = ['auto','light','dark'];
+  var saved = localStorage.getItem('static-methods-theme') || 'auto';
+  function apply(mode){
+    if (mode === 'auto') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', mode);
+    btn.textContent = 'Theme: ' + mode;
+  }
+  apply(saved);
+  btn.addEventListener('click', function(){
+    var next = order[(order.indexOf(saved) + 1) % order.length];
+    saved = next;
+    localStorage.setItem('static-methods-theme', next);
+    apply(next);
+  });
+})();
+
+(function(){
+  var stage = document.getElementById('sm-stage');
+  var caption = document.getElementById('sm-caption');
+  var toggleBtn = document.getElementById('sm-toggle');
+  var merged = false;
+
+  function render(){
+    if (!merged) {
+      stage.innerHTML =
+        '<div class="box iface">interface Shape { area(); }</div>' +
+        '<div class="mergearrow">+</div>' +
+        '<div class="box util">class ShapeUtils { static totalArea() }</div>';
+      caption.textContent = 'Old way: the helper lives in a separate companion class you have to know exists.';
+      toggleBtn.textContent = 'Move the helper onto the interface \u2192';
+    } else {
+      stage.innerHTML = '<div class="box merged">interface Shape { area();  static totalArea() }</div>';
+      caption.textContent = 'New way: one type, the helper lives exactly where you would look for it first.';
+      toggleBtn.textContent = '\u2190 Back to the old companion-class way';
+    }
+  }
+  toggleBtn.addEventListener('click', function(){ merged = !merged; render(); });
+  render();
+})();
+</script>
+
+</body>
+</html>

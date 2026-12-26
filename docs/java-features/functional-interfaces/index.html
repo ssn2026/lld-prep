@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Functional Interfaces — Java 8+ Features Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f7f5fc; --surface: #ffffff; --surface-2: #efebf9; --fg: #1d1a2b; --muted: #615c78; --line: #e2dcf2;
+  --accent: #6d28d9; --accent-2: #c0267a;
+  --ok: #15803d; --ok-bg: #dcfce7; --bad: #be123c; --bad-bg: #ffe4ea; --warn: #92400e; --warn-bg: #fef3c7;
+  --info: #1d4ed8; --info-bg: #dbeafe;
+  --code-bg: #ffffff; --code-border: #d7d2e8; --code-fg: #24292e; --code-dim: #6a737d; --code-str:#22863a; --code-kw:#a626a4; --code-typ:#005cc5; --code-ann:#6f42c1;
+  --out-bg: #f6f8fa; --out-border: #d7d2e8; --out-fg: #1d1a2b;
+  --hero-a: #4c1d95; --hero-b: #9d174d; --hero-fg: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+    --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+    --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+    --hero-a: #3b0f7a; --hero-b: #7a1240;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+  --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+  --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+  --hero-a: #3b0f7a; --hero-b: #7a1240;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; margin: 0; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.65rem; } h3 { font-size: 1.12rem; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.2rem; }
+ul:not(.steps) li, ol:not(.steps) li { margin-bottom: .3rem; }
+ul:not(.steps) li:last-child, ol:not(.steps) li:last-child { margin-bottom: 0; }
+code { font-family: var(--mono); font-size: .86em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+
+.wrap { max-width: 1000px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+.read { max-width: 760px; }
+.muted { color: var(--muted); }
+.backlink { display:inline-block; font-family: var(--mono); font-size: .8rem; opacity: .85; margin-bottom: .6rem; color: var(--hero-fg); text-decoration: none; }
+.backlink:hover { text-decoration: underline; }
+
+.hero { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); padding-top: 3rem; padding-bottom: 2.5rem; }
+.hero .wrap { display: grid; gap: 1rem; }
+.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); }
+.hero p { max-width: 680px; opacity: .92; font-size: 1.06rem; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pill { font-size: .8rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); }
+
+.toc { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.toc .wrap { display: flex; gap: .2rem; overflow-x: auto; padding-block: .55rem; align-items:center; }
+.toc a { flex: 0 0 auto; font-size: .82rem; font-weight: 600; color: var(--muted); text-decoration: none; padding: 5px 11px; border-radius: 999px; }
+.toc a:hover, .toc a.on { background: var(--surface-2); color: var(--fg); }
+.toc .theme-btn { margin-left:auto; flex:0 0 auto; border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:999px; padding:5px 12px; font-size:.78rem; cursor:pointer; font-family:var(--body); }
+
+main { display: grid; gap: 3.5rem; padding-block: 2.5rem 4rem; }
+section { display: grid; gap: 1.1rem; scroll-margin-top: 54px; min-width: 0; }
+.part { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
+.part .no { font-family: var(--mono); font-weight: 600; font-size: .8rem; color: #fff; background: linear-gradient(120deg, var(--accent), var(--accent-2)); padding: 2px 9px; border-radius: 8px; }
+.part .kicker { font-family: var(--mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); }
+.lead { font-size: 1.04rem; color: var(--muted); }
+
+.say { border-left: 4px solid var(--accent); background: var(--surface); padding: .9rem 1.1rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: .97rem; }
+.say b { display: block; font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: .25rem; }
+.note { background: var(--warn-bg); color: var(--fg); padding: .9rem 1.1rem; border-radius: var(--radius); font-size: .95rem; }
+.note strong { color: var(--warn); }
+.note.ok { background: var(--ok-bg); } .note.ok strong { color: var(--ok); }
+.note.info { background: var(--info-bg); } .note.info strong { color: var(--info); }
+.note.bad { background: var(--bad-bg); } .note.bad strong { color: var(--bad); }
+
+.cheat { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .7rem; }
+.cheat div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem; display: grid; gap: .15rem; }
+.cheat dt { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cheat dd { margin: 0; font-weight: 600; font-size: .95rem; }
+dl { margin: 0; }
+
+.big-idea { background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); padding: 1.1rem 1.2rem; display: grid; gap: .5rem; }
+.big-idea h3 { color: var(--accent); }
+
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .91rem; min-width: 480px; }
+th, td { text-align: left; vertical-align: top; padding: .65rem .9rem; border-bottom: 1px solid var(--line); }
+th { font-family: var(--display); font-weight: 700; background: var(--surface-2); font-size: .88rem; }
+tr:last-child td { border-bottom: 0; }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: .8rem; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .8rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; display: grid; gap: .45rem; align-content: start; min-width: 0; }
+.card h3 { font-size: 1.02rem; } .card h4 { font-size: .98rem; font-family: var(--display); }
+.card p, .card li { font-size: .93rem; color: var(--muted); }
+.card li strong, .card p strong { color: var(--fg); }
+.tag { justify-self: start; font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.tag.ok { background: var(--ok-bg); color: var(--ok); } .tag.bad { background: var(--bad-bg); color: var(--bad); } .tag.warn { background: var(--warn-bg); color: var(--warn); }
+
+.steps { list-style: none; padding: 0; display: grid; gap: .5rem; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: .8rem; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; font-size: .94rem; }
+.steps li::before { content: counter(s); font-family: var(--mono); font-weight: 600; font-size: .8rem; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
+
+.code-label { font-family: var(--mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display:flex; justify-content:space-between; align-items:center; margin-bottom:.4rem; }
+.code-label button { font-family: var(--body); font-size: .72rem; font-weight:600; padding:2px 9px; border-radius:7px; border:1px solid var(--line); background:var(--surface); color:var(--muted); cursor:pointer; }
+.code-wrap{ display:grid; gap:0; }
+pre { margin: 0; background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--code-border); border-radius: var(--radius); padding: 1rem 1.1rem; overflow-x: auto; font-family: var(--mono); font-size: .82rem; line-height: 1.55; }
+pre code { white-space:pre; background:transparent; color:inherit; padding:0; border-radius:0; font-size:1em; }
+.tok-kw{color:var(--code-kw); font-weight:600;} .tok-str{color:var(--code-str);} .tok-com{color:var(--code-dim); font-style:italic;} .tok-typ{color:var(--code-typ);} .tok-num{color:var(--code-str);}
+.outblock{ margin-top:.5rem; border-radius:var(--radius); background:var(--out-bg); border:1px solid var(--out-border); padding:.8rem 1.1rem; }
+.outblock .ob-label{font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:.4rem; font-family:var(--mono);}
+.outblock pre{background:transparent; border:none; padding:0; color:var(--out-fg); font-size:.8rem;}
+.note-small{font-size:.85rem; color:var(--muted); margin-top:.4rem;}
+
+.refwrap{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.1rem;}
+.refcap{text-align:center; font-size:.9rem; color:var(--muted); margin-bottom:.6rem; min-height:1.2rem;}
+.btnrow{display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; margin-top:.8rem;}
+
+.fi-stage{display:flex; align-items:center; justify-content:center; gap:2rem; flex-wrap:wrap; min-height:200px;}
+.fi-interface{border:2px dashed var(--line); border-radius:14px; padding:1rem; width:220px; display:grid; gap:.5rem; text-align:center; font-family:var(--mono); font-size:.8rem;}
+.fi-slot{border:2px dashed var(--accent); border-radius:10px; padding:.7rem; color:var(--muted); transition:all .5s ease;}
+.fi-slot.filled{border-style:solid; background:var(--ok-bg); color:var(--ok); border-color:var(--ok);}
+.fi-extra{border-radius:8px; padding:.4rem; background:var(--surface-2); color:var(--muted); font-size:.74rem;}
+.fi-lambda{border:2px solid var(--accent); background:var(--surface); color:var(--accent); border-radius:12px; padding:.8rem 1rem; font-family:var(--mono); font-size:.8rem; transition:all .5s ease;}
+.fi-lambda.moved{transform:translateY(40px); opacity:0;}
+.fi-arrow{font-size:1.6rem; color:var(--accent);}
+
+button{font-family:var(--body); font-weight:600; font-size:.9rem; border-radius:10px; padding:.55rem 1rem; cursor:pointer; border:1px solid var(--line); background:var(--surface-2); color:var(--fg);}
+button.primary{background:linear-gradient(120deg, var(--accent), var(--accent-2)); color:#fff; border-color:transparent;}
+button:hover:not(:disabled){filter:brightness(1.07);}
+button:disabled{opacity:.45; cursor:not-allowed;}
+
+details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.faq { display: grid; gap: .55rem; }
+summary { cursor: pointer; padding: .8rem 1rem; font-weight: 600; list-style: none; display: flex; gap: .7rem; align-items: baseline; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; font-family: var(--mono); color: var(--accent); font-weight: 700; }
+details[open] summary::before { content: "\2212"; }
+details .ans { padding: 0 1rem 1rem 2.2rem; color: var(--muted); font-size: .95rem; display: grid; gap: .5rem; }
+details .ans strong { color: var(--fg); }
+
+.final { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); border-radius: var(--radius); padding: 1.4rem 1.5rem; display: grid; gap: .7rem; }
+.final h2 { color: var(--hero-fg); } .final p { opacity: .94; } .final a{color:#fff; text-decoration:underline;}
+footer { color: var(--muted); font-size: .85rem; padding-bottom: 3rem; }
+
+@media (max-width: 560px) { h2 { font-size: 1.4rem; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="backlink" href="../index.html">&larr; Java Features Hub</a>
+    <span class="eyebrow">Functional Programming · Java 8</span>
+    <h1>Functional Interfaces: the contract that makes a lambda legal</h1>
+    <p>A lambda can't just be plugged into any interface. It needs an interface with exactly one empty "slot" to fill. That rule is called a functional interface, and it's the whole reason lambdas work at all.</p>
+    <div class="hero-meta">
+      <span class="pill">Introduced in Java 8</span>
+      <span class="pill">Exactly one abstract method</span>
+      <span class="pill">Every snippet compiled &amp; run</span>
+      <span class="pill">Function, Supplier, Consumer, Predicate</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <div class="wrap" id="toc">
+    <a href="#s1">1 Problem</a>
+    <a href="#s2">2 Why Java added it</a>
+    <a href="#s3">3 Old vs new</a>
+    <a href="#s4">4 One slot</a>
+    <a href="#s5">5 Built-in ones</a>
+    <a href="#s6">6 Real usage</a>
+    <a href="#s7">7 Mistakes</a>
+    <a href="#s8">8 Internals</a>
+    <a href="#s9">9 Interview Q&amp;A</a>
+    <button class="theme-btn" id="theme-toggle" type="button">Theme: auto</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="glance">
+    <div class="part"><span class="kicker">Read this first</span></div>
+    <h2>The whole idea at a glance</h2>
+    <div class="big-idea read">
+      <h3>The one idea to remember</h3>
+      <p><strong>A functional interface is an interface with exactly one unimplemented (abstract) method.</strong> That single empty slot is exactly what a lambda fills in. Any interface with more than one abstract method, or zero, cannot accept a lambda.</p>
+    </div>
+    <dl class="cheat">
+      <div><dt>Rule</dt><dd>Exactly one abstract method</dd></div>
+      <div><dt>Marker</dt><dd><code>@FunctionalInterface</code> (optional, but catches mistakes)</dd></div>
+      <div><dt>Default/static methods</dt><dd>Allowed — don't count against the rule</dd></div>
+      <div><dt>Examples</dt><dd><code>Runnable</code>, <code>Comparator</code>, <code>Function&lt;T,R&gt;</code></dd></div>
+      <div><dt>Relationship to lambdas</dt><dd>A lambda's "shape" (type) IS its target functional interface</dd></div>
+      <div><dt>Biggest gotcha</dt><dd>Adding a second abstract method silently breaks it</dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ SECTION 1 ============ -->
+  <section id="s1">
+    <div class="part"><span class="no">1</span><span class="kicker">The real-world problem</span></div>
+    <h2>If a lambda has no name, how does Java know what type it is?</h2>
+    <p class="lead read">Think about a plain object first: <code>String s = "hi"</code> — the compiler knows <code>s</code> is a <code>String</code> because the constructor you called told it so. But a lambda like <code>x -&gt; x * 2</code> has no constructor, no class name anywhere in it. So what determines its type?</p>
+    <div class="card">
+      <p>Imagine a job posting that says "Needed: someone who can do exactly one task — proofread a document." That's a precise, single-purpose role. A lambda works the same way: it is only legal where there is exactly <strong>one</strong> precisely-shaped task slot to fill.</p>
+      <p>If the job posting instead said "Needed: someone who can proofread a document AND also manage payroll," a single lambda (the proofreader) genuinely couldn't fill it — which task would it even do? That's exactly why an interface with two abstract methods can't accept a lambda: Java has no way to know which method the lambda's body is supposed to implement.</p>
+    </div>
+    <div class="say"><b>Say it simply</b>A functional interface is a job posting with exactly one task on it. A lambda is a worker who can only do one task. They fit each other perfectly, and only each other.</div>
+  </section>
+
+  <!-- ============ SECTION 2 ============ -->
+  <section id="s2">
+    <div class="part"><span class="no">2</span><span class="kicker">Why Java actually added it</span></div>
+    <h2>This "rule" already existed — Java 8 just gave it a name and a spotlight</h2>
+    <p class="lead read">Interfaces with a single abstract method already existed for years before Java 8 — <code>Runnable</code>, <code>Comparator</code>, <code>ActionListener</code> are all older than lambdas. People even had an informal nickname for them: "SAM types" (Single Abstract Method).</p>
+    <div class="grid2">
+      <div class="card">
+        <h4>What Java 8 added</h4>
+        <p>Official vocabulary ("functional interface"), an optional <code>@FunctionalInterface</code> annotation that makes the compiler enforce the rule, and — critically — lambda syntax that can target any interface shaped this way, old or new.</p>
+      </div>
+      <div class="card">
+        <h4>Why this mattered</h4>
+        <p>Without this formal rule, lambda syntax would have been ambiguous: <code>x -&gt; x * 2</code> could theoretically mean different things depending on which interface it's assigned to. Pinning down "exactly one abstract method" removes all the ambiguity.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 3 ============ -->
+  <section id="s3">
+    <div class="part"><span class="no">3</span><span class="kicker">Old Java vs new Java</span></div>
+    <h2>The same program, two ways</h2>
+    <p class="lead read">Both versions below were actually compiled and run.</p>
+
+    <h3>Old way: anonymous class implementing a custom interface</h3>
+    <div class="code-wrap">
+      <div class="code-label"><span>OldWay.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>// Pre-Java-8: you had to hand-write an interface AND an anonymous class
+// every time you wanted to pass around a "rule" like this.
+interface PriceRule {
+    double apply(double price);
+}
+
+public static double checkout(double price, PriceRule rule) {
+    return rule.apply(price);
+}
+
+public static void main(String[] args) {
+    PriceRule tenPercentOff = new PriceRule() {
+        @Override
+        public double apply(double price) {
+            return price * 0.9;
+        }
+    };
+    System.out.println("Final price: " + checkout(100.0, tenPercentOff));
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Real output</div><pre>Final price: 90.0</pre></div>
+
+    <h3>New way: the SAME interface, now with the @FunctionalInterface marker, plus default/static methods</h3>
+    <div class="code-wrap">
+      <div class="code-label"><span>NewWay.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>@FunctionalInterface
+interface PriceRule {
+    double apply(double price); // the ONE abstract method
+
+    // Default methods are allowed - they don't count against the "one abstract method" rule.
+    default PriceRule andThen(PriceRule next) {
+        return price -> next.apply(this.apply(price));
+    }
+
+    // Static methods are allowed too - they belong to the interface itself.
+    static PriceRule noDiscount() {
+        return price -> price;
+    }
+}
+
+public static double checkout(double price, PriceRule rule) {
+    return rule.apply(price);
+}
+
+public static void main(String[] args) {
+    PriceRule tenPercentOff = price -> price * 0.9;
+    System.out.println("Final price: " + checkout(100.0, tenPercentOff));
+
+    PriceRule tenOffThenFiveFlatFee = tenPercentOff.andThen(price -> price + 5);
+    System.out.println("Ten percent off, then +5 flat fee: " + checkout(100.0, tenOffThenFiveFlatFee));
+
+    System.out.println("No discount: " + checkout(100.0, PriceRule.noDiscount()));
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Real output</div><pre>Final price: 90.0
+Ten percent off, then +5 flat fee: 95.0
+No discount: 100.0</pre></div>
+    <div class="say"><b>What actually changed</b>The interface itself barely changed — we just added <code>@FunctionalInterface</code>, a default method, and a static method. The real power is that the SAME interface now accepts lambdas directly, and can carry reusable helper logic (<code>andThen</code>) without forcing every implementer to write it themselves.</div>
+  </section>
+
+  <!-- ============ SECTION 4 ============ -->
+  <section id="s4">
+    <div class="part"><span class="no">4</span><span class="kicker">Watch it happen</span></div>
+    <h2>One empty slot, one lambda</h2>
+    <p class="lead read">Click to see a lambda fill an interface's single abstract method — and see why default/static methods don't block this.</p>
+    <div class="refwrap">
+      <div class="refcap" id="fi-caption">Click "Fill the slot" to begin.</div>
+      <div class="fi-stage" id="fi-stage"></div>
+      <div class="btnrow">
+        <button class="primary" type="button" id="fi-next">Fill the slot &rarr;</button>
+        <button type="button" id="fi-reset">Reset</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 5 ============ -->
+  <section id="s5">
+    <div class="part"><span class="no">5</span><span class="kicker">The built-in ones you'll use constantly</span></div>
+    <h2>You rarely need to write your own functional interface</h2>
+    <p class="lead read"><code>java.util.function</code> ships a whole library of common shapes, so you almost never have to declare a custom one like <code>PriceRule</code> above — in real code you'd just use <code>Function&lt;Double, Double&gt;</code> instead.</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Interface</th><th>Abstract method</th><th>Shape</th><th>Typical use</th></tr></thead>
+        <tbody>
+          <tr><td><code>Supplier&lt;T&gt;</code></td><td><code>T get()</code></td><td>nothing &rarr; value</td><td>Lazily produce a value</td></tr>
+          <tr><td><code>Consumer&lt;T&gt;</code></td><td><code>void accept(T t)</code></td><td>value &rarr; nothing</td><td>Do something with a value (e.g. print it)</td></tr>
+          <tr><td><code>Function&lt;T,R&gt;</code></td><td><code>R apply(T t)</code></td><td>value &rarr; different value</td><td>Transform one type into another</td></tr>
+          <tr><td><code>Predicate&lt;T&gt;</code></td><td><code>boolean test(T t)</code></td><td>value &rarr; true/false</td><td>A yes/no check, e.g. filtering</td></tr>
+          <tr><td><code>BiFunction&lt;T,U,R&gt;</code></td><td><code>R apply(T t, U u)</code></td><td>two values &rarr; a result</td><td>Combine two values into one</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="code-wrap">
+      <div class="code-label"><span>BuiltIns.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Supplier&lt;String&gt; supplier = () -&gt; "I make a value out of nothing";
+System.out.println("Supplier: " + supplier.get());
+
+Consumer&lt;String&gt; consumer = s -&gt; System.out.println("Consumer received: " + s);
+consumer.accept("a log line");
+
+Function&lt;String, Integer&gt; function = s -&gt; s.length();
+System.out.println("Function: length of \"hello\" = " + function.apply("hello"));
+
+Predicate&lt;Integer&gt; predicate = n -&gt; n % 2 == 0;
+System.out.println("Predicate: is 7 even? " + predicate.test(7));
+
+BiFunction&lt;Integer, Integer, Integer&gt; biFunction = (a, b) -&gt; a + b;
+System.out.println("BiFunction: 3 + 4 = " + biFunction.apply(3, 4));</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Real output</div><pre>Supplier: I make a value out of nothing
+Consumer received: a log line
+Function: length of "hello" = 5
+Predicate: is 7 even? false
+BiFunction: 3 + 4 = 7</pre></div>
+  </section>
+
+  <!-- ============ SECTION 6 ============ -->
+  <section id="s6">
+    <div class="part"><span class="no">6</span><span class="kicker">Real-world usage</span></div>
+    <h2>Where this shows up</h2>
+    <div class="grid2">
+      <div class="card">
+        <h4>Any method that takes a lambda</h4>
+        <p>Every lambda example you've seen so far — <code>Comparator</code>, <code>Runnable</code>, <code>Supplier</code> — works <em>because</em> it's a functional interface. There's no separate mechanism; this rule is the mechanism.</p>
+      </div>
+      <div class="card">
+        <h4>Strategy-pattern-style code in this repo</h4>
+        <p>Look at <code>docs/design-patterns/solid/index.html</code> Section 6 (OCP) — a <code>PriceRule</code>-shaped interface is exactly how OCP-friendly code is written: new behavior is a new lambda, not a new <code>if</code> branch.</p>
+      </div>
+      <div class="card">
+        <h4>Event-driven UI code</h4>
+        <p>Swing's <code>ActionListener</code> and JavaFX's various handler interfaces are functional interfaces — that's why modern Java UI code can register a click handler as a one-line lambda instead of a named class.</p>
+      </div>
+      <div class="card">
+        <h4>Stream pipeline stages</h4>
+        <p><code>Predicate</code> for <code>filter(...)</code>, <code>Function</code> for <code>map(...)</code>, <code>Consumer</code> for <code>forEach(...)</code> — the entire Stream API (its own page in this hub) is built on functional interfaces as its vocabulary.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 7 ============ -->
+  <section id="s7">
+    <div class="part"><span class="no">7</span><span class="kicker">Common mistakes</span></div>
+    <h2>What trips people up</h2>
+    <div class="grid2">
+      <div class="card">
+        <h4>Accidentally adding a second abstract method</h4>
+        <p>If you add a new method to an interface that already has lambdas targeting it, and forget to mark it <code>default</code>, you silently break every lambda using that interface — with a compile error, not a runtime surprise. <code>@FunctionalInterface</code> catches this the moment you add the second method, instead of discovering it later.</p>
+        <span class="tag bad">Compile error</span>
+      </div>
+      <div class="card">
+        <h4>Thinking <code>@FunctionalInterface</code> is required</h4>
+        <p>It's not. Any interface with exactly one abstract method already works with lambdas, annotation or not. The annotation only adds a compiler safety check — it has no runtime effect at all.</p>
+      </div>
+      <div class="card">
+        <h4>Forgetting that <code>Object</code>'s methods don't count</h4>
+        <p>An interface can re-declare a method from <code>Object</code> (like <code>equals(Object)</code> or <code>toString()</code>) without that counting as a second abstract method — every class already provides those from <code>Object</code>.</p>
+      </div>
+      <div class="card">
+        <h4>Picking the wrong built-in shape</h4>
+        <p>Using <code>Function&lt;T, Boolean&gt;</code> where <code>Predicate&lt;T&gt;</code> was meant is a common early mistake — it compiles fine but reads worse and loses access to <code>Predicate</code>'s helper methods like <code>negate()</code> and <code>and()</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 8 ============ -->
+  <section id="s8">
+    <div class="part"><span class="no">8</span><span class="kicker">How it works internally</span></div>
+    <h2>Type inference: how the compiler picks the lambda's real type</h2>
+    <ol class="steps">
+      <li><span>A lambda has no type of its own written anywhere in its syntax — it's called a <strong>poly expression</strong>, meaning its type depends entirely on the context it's used in.</span></li>
+      <li><span>When you write <code>PriceRule r = price -&gt; price * 0.9;</code>, the compiler looks at the declared type on the left (<code>PriceRule</code>), confirms it's a functional interface, and reads off its one abstract method's signature.</span></li>
+      <li><span>The lambda's parameters and return value are then checked against that single method's signature — parameter types, return type, and any <code>throws</code> clause all have to line up.</span></li>
+      <li><span>If the target type is NOT a functional interface (zero or 2+ abstract methods), there's no single method signature to check against, so the compiler rejects the lambda outright.</span></li>
+    </ol>
+  </section>
+
+  <!-- ============ SECTION 9 ============ -->
+  <section id="s9">
+    <div class="part"><span class="no">9</span><span class="kicker">Interview preparation</span></div>
+    <h2>Questions that actually come up</h2>
+    <div class="faq">
+      <details>
+        <summary>What is a functional interface?</summary>
+        <div class="ans"><p>An interface with exactly one abstract method. It can have any number of default methods, static methods, and it can redeclare methods already provided by <code>Object</code> — none of those count toward the "one abstract method" rule.</p></div>
+      </details>
+      <details>
+        <summary>Is <code>@FunctionalInterface</code> mandatory?</summary>
+        <div class="ans"><p>No. It's purely a compile-time safety net — if you add a second abstract method to an interface marked with it, the compiler flags the error immediately instead of letting it slip through and break lambdas elsewhere in the codebase.</p></div>
+      </details>
+      <details>
+        <summary>Difference between <code>Function</code>, <code>Supplier</code>, <code>Consumer</code>, and <code>Predicate</code>?</summary>
+        <div class="ans"><p><code>Supplier&lt;T&gt;</code> takes nothing and returns a value. <code>Consumer&lt;T&gt;</code> takes a value and returns nothing. <code>Function&lt;T,R&gt;</code> takes a value and returns a (possibly different-typed) value. <code>Predicate&lt;T&gt;</code> takes a value and returns a boolean. They're really the same general idea with different input/output shapes.</p></div>
+      </details>
+      <details>
+        <summary>Can a functional interface extend another interface?</summary>
+        <div class="ans"><p>Yes, as long as the total number of abstract methods across the hierarchy still comes out to exactly one. This is actually how <code>UnaryOperator&lt;T&gt;</code> works — it extends <code>Function&lt;T,T&gt;</code> without adding a new abstract method, just specializing the generic types.</p></div>
+      </details>
+      <details>
+        <summary>Can a functional interface have generic type parameters?</summary>
+        <div class="ans"><p>Yes — nearly all the built-in ones do (<code>Function&lt;T,R&gt;</code>, <code>Predicate&lt;T&gt;</code>). Generics describe the input/output types; the "one abstract method" rule is unrelated to generics and still applies.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <div class="final">
+    <h2>Next: the shortcut for simple lambdas</h2>
+    <p>When a lambda's entire body is just calling one existing method, Java lets you skip writing the lambda altogether.</p>
+    <p><a href="../method-references/index.html">Continue to Method References &rarr;</a></p>
+  </div>
+
+  <footer>Part of the <a href="../index.html">Java 8+ Features Learning Hub</a>.</footer>
+
+</main>
+
+<script>
+(function(){
+"use strict";
+
+var themeBtn = document.getElementById('theme-toggle');
+var THEME_KEY = 'fi-explainer-theme';
+function applyTheme(mode){
+  if(mode === 'dark' || mode === 'light'){ document.documentElement.setAttribute('data-theme', mode); }
+  else { document.documentElement.removeAttribute('data-theme'); }
+  themeBtn.textContent = 'Theme: ' + (mode || 'auto');
+}
+var savedTheme = null;
+try{ savedTheme = localStorage.getItem(THEME_KEY); }catch(e){}
+applyTheme(savedTheme);
+themeBtn.addEventListener('click', function(){
+  var cur = null;
+  try{ cur = localStorage.getItem(THEME_KEY); }catch(e){}
+  var next = cur === 'dark' ? 'light' : (cur === 'light' ? null : 'dark');
+  try{ if(next) localStorage.setItem(THEME_KEY, next); else localStorage.removeItem(THEME_KEY); }catch(e){}
+  applyTheme(next);
+});
+
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+var JAVA_KEYWORDS = ['public','private','protected','static','final','class','interface','enum','extends','implements',
+  'new','return','void','if','else','for','while','try','catch','throw','throws','this','super','synchronized',
+  'volatile','abstract','package','import','int','boolean','long','double','float','char','byte','short','null',
+  'true','false','instanceof','break','continue','default','switch','case'];
+function highlightJava(code){
+  var out = esc(code);
+  out = out.replace(/(\/\/.*$)/gm, '\u0001$1\u0002');
+  out = out.replace(/("(?:[^"\\]|\\.)*")/g, '\u0003$1\u0002');
+  out = out.replace(/\b(\d+)\b/g, '\u0004$1\u0002');
+  var kwPattern = new RegExp('\\b(' + JAVA_KEYWORDS.join('|') + ')\\b', 'g');
+  out = out.replace(kwPattern, '\u0005$1\u0002');
+  out = out.replace(/\b([A-Z][A-Za-z0-9_]*)\b/g, '\u0006$1\u0002');
+  out = out
+    .replace(/\u0001/g, '<span class="tok-com">').replace(/\u0002/g, '</span>')
+    .replace(/\u0003/g, '<span class="tok-str">').replace(/\u0004/g, '<span class="tok-num">')
+    .replace(/\u0005/g, '<span class="tok-kw">').replace(/\u0006/g, '<span class="tok-typ">');
+  return out;
+}
+document.querySelectorAll('.code-wrap pre code').forEach(function(el){
+  el.innerHTML = highlightJava(el.textContent);
+});
+document.querySelectorAll('.copy-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pre = btn.closest('.code-wrap').querySelector('pre');
+    var text = pre ? pre.textContent : '';
+    try{
+      navigator.clipboard.writeText(text).then(function(){
+        var old = btn.textContent; btn.textContent = 'Copied!';
+        setTimeout(function(){ btn.textContent = old; }, 1400);
+      });
+    }catch(e){}
+  });
+});
+
+var sections = Array.prototype.slice.call(document.querySelectorAll('main section[id^="s"]'));
+var tocLinks = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+function onScroll(){
+  var current = sections[0];
+  for(var i=0;i<sections.length;i++){
+    if(sections[i].getBoundingClientRect().top - 70 <= 0) current = sections[i];
+  }
+  if(!current) return;
+  tocLinks.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + current.id); });
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+
+/* ===== Section 4: one slot, one lambda ===== */
+(function(){
+  var stage = document.getElementById('fi-stage');
+  var caption = document.getElementById('fi-caption');
+  var nextBtn = document.getElementById('fi-next');
+  var resetBtn = document.getElementById('fi-reset');
+  var filled = false;
+  function render(){
+    stage.innerHTML = '';
+    var box = document.createElement('div');
+    box.className = 'fi-interface';
+    box.innerHTML = '<div><strong>interface PriceRule</strong></div>' +
+      '<div class="fi-slot' + (filled ? ' filled' : '') + '">apply(double price)' + (filled ? '\n&larr; FILLED by the lambda' : '\n(the one abstract method - EMPTY)') + '</div>' +
+      '<div class="fi-extra">default andThen(...)  - does not count</div>' +
+      '<div class="fi-extra">static noDiscount()  - does not count</div>';
+    stage.appendChild(box);
+    if(!filled){
+      var arrow = document.createElement('div');
+      arrow.className = 'fi-arrow';
+      arrow.textContent = '\u2190';
+      stage.appendChild(arrow);
+      var lambda = document.createElement('div');
+      lambda.className = 'fi-lambda';
+      lambda.textContent = 'price -> price * 0.9';
+      stage.appendChild(lambda);
+    }
+    caption.textContent = filled
+      ? 'The lambda became the implementation of apply(double). The default and static methods were never in question - they already have bodies.'
+      : 'PriceRule has one empty slot (apply) and two methods that already have bodies (andThen, noDiscount). Only the empty slot needs filling.';
+    nextBtn.textContent = filled ? 'Filled!' : 'Fill the slot \u2192';
+    nextBtn.disabled = filled;
+  }
+  nextBtn.addEventListener('click', function(){ filled = true; render(); });
+  resetBtn.addEventListener('click', function(){ filled = false; render(); });
+  render();
+})();
+
+})();
+</script>
+
+</body>
+</html>

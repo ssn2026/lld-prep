@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stream API — Java 8+ Features Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f7f5fc; --surface: #ffffff; --surface-2: #efebf9; --fg: #1d1a2b; --muted: #615c78; --line: #e2dcf2;
+  --accent: #6d28d9; --accent-2: #c0267a;
+  --ok: #15803d; --ok-bg: #dcfce7; --bad: #be123c; --bad-bg: #ffe4ea; --warn: #92400e; --warn-bg: #fef3c7;
+  --info: #1d4ed8; --info-bg: #dbeafe;
+  --code-bg: #ffffff; --code-border: #d7d2e8; --code-fg: #24292e; --code-dim: #6a737d; --code-str:#22863a; --code-kw:#a626a4; --code-typ:#005cc5; --code-ann:#6f42c1;
+  --out-bg: #f6f8fa; --out-border: #d7d2e8; --out-fg: #1d1a2b;
+  --hero-a: #4c1d95; --hero-b: #9d174d; --hero-fg: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+    --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+    --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+    --hero-a: #3b0f7a; --hero-b: #7a1240;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+  --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+  --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+  --hero-a: #3b0f7a; --hero-b: #7a1240;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; margin: 0; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.65rem; } h3 { font-size: 1.12rem; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.2rem; }
+ul:not(.steps) li, ol:not(.steps) li { margin-bottom: .3rem; }
+ul:not(.steps) li:last-child, ol:not(.steps) li:last-child { margin-bottom: 0; }
+code { font-family: var(--mono); font-size: .86em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+
+.wrap { max-width: 1000px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+.read { max-width: 760px; }
+.muted { color: var(--muted); }
+.backlink { display:inline-block; font-family: var(--mono); font-size: .8rem; opacity: .85; margin-bottom: .6rem; }
+
+.hero { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); padding-top: 3rem; padding-bottom: 2.5rem; }
+.hero .wrap { display: grid; gap: 1rem; }
+.hero a.backlink { color: #fff; }
+.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); }
+.hero p { max-width: 680px; opacity: .92; font-size: 1.06rem; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pill { font-size: .8rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); }
+
+.toc { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.toc .wrap { display: flex; gap: .2rem; overflow-x: auto; padding-block: .55rem; scrollbar-width: thin; align-items:center; }
+.toc a { flex: 0 0 auto; font-size: .82rem; font-weight: 600; color: var(--muted); text-decoration: none; padding: 5px 11px; border-radius: 999px; }
+.toc a:hover, .toc a.on { background: var(--surface-2); color: var(--fg); }
+.toc .theme-btn { margin-left:auto; flex:0 0 auto; border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:999px; padding:5px 12px; font-size:.78rem; cursor:pointer; font-family:var(--body); }
+
+main { display: grid; gap: 3.5rem; padding-block: 2.5rem 4rem; }
+section { display: grid; gap: 1.1rem; scroll-margin-top: 54px; min-width: 0; }
+.part { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
+.part .no { font-family: var(--mono); font-weight: 600; font-size: .8rem; color: #fff; background: linear-gradient(120deg, var(--accent), var(--accent-2)); padding: 2px 9px; border-radius: 8px; }
+.part .kicker { font-family: var(--mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); }
+.lead { font-size: 1.04rem; color: var(--muted); }
+
+.say { border-left: 4px solid var(--accent); background: var(--surface); padding: .9rem 1.1rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: .97rem; }
+.say b { display: block; font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: .25rem; }
+.note { background: var(--warn-bg); color: var(--fg); padding: .9rem 1.1rem; border-radius: var(--radius); font-size: .95rem; }
+.note strong { color: var(--warn); }
+.note.ok { background: var(--ok-bg); } .note.ok strong { color: var(--ok); }
+.note.info { background: var(--info-bg); } .note.info strong { color: var(--info); }
+.note.bad { background: var(--bad-bg); } .note.bad strong { color: var(--bad); }
+
+.cheat { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .7rem; }
+.cheat div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem; display: grid; gap: .15rem; }
+.cheat dt { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cheat dd { margin: 0; font-weight: 600; font-size: .95rem; }
+dl { margin: 0; }
+.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .6rem; }
+.words div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem .9rem; }
+.words dt { font-weight: 700; font-family: var(--display); }
+.words dd { margin: .15rem 0 0; color: var(--muted); font-size: .92rem; }
+
+.big-idea { background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); padding: 1.1rem 1.2rem; display: grid; gap: .5rem; }
+.big-idea h3 { color: var(--accent); }
+
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .91rem; min-width: 480px; }
+th, td { text-align: left; vertical-align: top; padding: .65rem .9rem; border-bottom: 1px solid var(--line); }
+th { font-family: var(--display); font-weight: 700; background: var(--surface-2); font-size: .88rem; }
+tr:last-child td { border-bottom: 0; }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: .8rem; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .8rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; display: grid; gap: .45rem; align-content: start; min-width: 0; }
+.card h3 { font-size: 1.02rem; } .card h4 { font-size: .98rem; font-family: var(--display); }
+.card p, .card li { font-size: .93rem; color: var(--muted); }
+.card li strong, .card p strong { color: var(--fg); }
+.tag { justify-self: start; font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.tag.ok { background: var(--ok-bg); color: var(--ok); } .tag.bad { background: var(--bad-bg); color: var(--bad); } .tag.warn { background: var(--warn-bg); color: var(--warn); }
+.tagrow { display:flex; gap:.4rem; flex-wrap:wrap; }
+
+.steps { list-style: none; padding: 0; display: grid; gap: .5rem; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: .8rem; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; font-size: .94rem; }
+.steps li::before { content: counter(s); font-family: var(--mono); font-weight: 600; font-size: .8rem; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
+
+.states { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; font-family: var(--mono); font-size: .9rem; }
+.states b { padding: 5px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.states b.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+.states b.bad { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+.states span { color: var(--muted); }
+
+.code-label { font-family: var(--mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display:flex; justify-content:space-between; align-items:center; margin-bottom:.4rem; }
+.code-label button { font-family: var(--body); font-size: .72rem; font-weight:600; padding:2px 9px; border-radius:7px; border:1px solid var(--line); background:var(--surface); color:var(--muted); cursor:pointer; }
+.code-wrap{ display:grid; gap:0; }
+pre { margin: 0; background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--code-border); border-radius: var(--radius); padding: 1rem 1.1rem; overflow-x: auto; font-family: var(--mono); font-size: .82rem; line-height: 1.55; }
+pre code { white-space:pre; background:transparent; color:inherit; padding:0; border-radius:0; font-size:1em; }
+.tok-kw{color:var(--code-kw); font-weight:600;} .tok-str{color:var(--code-str);} .tok-com{color:var(--code-dim); font-style:italic;} .tok-typ{color:var(--code-typ);} .tok-num{color:var(--code-str);}
+.outblock{ margin-top:.5rem; border-radius:var(--radius); background:var(--out-bg); border:1px solid var(--out-border); padding:.8rem 1.1rem; }
+.outblock .ob-label{font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:.4rem; font-family:var(--mono);}
+.outblock pre{background:transparent; border:none; padding:0; color:var(--out-fg); font-size:.8rem;}
+.note-small{font-size:.85rem; color:var(--muted); margin-top:.4rem;}
+
+.grid2cols{ display:grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+@media (max-width: 720px){ .grid2cols{ grid-template-columns: 1fr; } }
+
+.refwrap{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.1rem;}
+.refcap{text-align:center; font-size:.9rem; color:var(--muted); margin-bottom:.6rem; min-height:1.2rem;}
+.btnrow{display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; margin-top:.8rem;}
+
+.stepper-head{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem;}
+.dots{display:flex; gap:.4rem;}
+.dots button{width:9px; height:9px; border-radius:50%; border:none; background:var(--line); cursor:pointer; padding:0;}
+.dots button.on{background:var(--accent); width:22px; border-radius:5px;}
+.variant-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.3rem;}
+.variant-card .vtitle{display:flex; align-items:center; gap:.6rem; flex-wrap:wrap;}
+.variant-card .vtitle h3{font-size:1.2rem;}
+.vtag{color:var(--muted); margin:.4rem 0 .9rem; font-size:.94rem;}
+.frame-count{font-size:.76rem; color:var(--muted);}
+
+/* Pipeline animation */
+.pipeline{ display:flex; align-items:center; justify-content:space-between; gap:.5rem; flex-wrap:wrap; min-height:170px; padding:.5rem; }
+.pstage{ flex:1 1 140px; min-width:120px; background:var(--surface-2); border:2px dashed var(--line); border-radius:var(--radius); padding:.8rem .6rem; text-align:center; display:grid; gap:.5rem; align-content:start; transition:border-color .3s, background .3s; }
+.pstage.active{ border-style:solid; border-color:var(--accent); background:var(--surface); }
+.pstage h4{ font-family:var(--mono); font-size:.78rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+.pstage.active h4{ color:var(--accent); }
+.pchips{ display:flex; flex-wrap:wrap; gap:.3rem; justify-content:center; min-height:34px; }
+.chip{ font-family:var(--mono); font-size:.8rem; font-weight:700; padding:4px 9px; border-radius:8px; background:var(--surface); border:1px solid var(--line); transition:all .4s ease; }
+.chip.gone{ opacity:0; transform:scale(.4); background:var(--bad-bg); color:var(--bad); border-color:transparent; }
+.chip.kept{ background:var(--ok-bg); color:var(--ok); border-color:transparent; }
+.chip.mapped{ background:var(--info-bg); color:var(--info); border-color:transparent; }
+.chip.result{ background:linear-gradient(120deg, var(--accent), var(--accent-2)); color:#fff; border-color:transparent; }
+.parrow{ font-size:1.3rem; color:var(--muted); flex: 0 0 auto; }
+
+button{font-family:var(--body); font-weight:600; font-size:.9rem; border-radius:10px; padding:.55rem 1rem; cursor:pointer; border:1px solid var(--line); background:var(--surface-2); color:var(--fg);}
+button.primary{background:linear-gradient(120deg, var(--accent), var(--accent-2)); color:#fff; border-color:transparent;}
+button:hover:not(:disabled){filter:brightness(1.07);}
+button:disabled{opacity:.45; cursor:not-allowed;}
+
+details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.faq { display: grid; gap: .55rem; }
+summary { cursor: pointer; padding: .8rem 1rem; font-weight: 600; list-style: none; display: flex; gap: .7rem; align-items: baseline; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; font-family: var(--mono); color: var(--accent); font-weight: 700; }
+details[open] summary::before { content: "\2212"; }
+details .ans { padding: 0 1rem 1rem 2.2rem; color: var(--muted); font-size: .95rem; display: grid; gap: .5rem; }
+details .ans strong { color: var(--fg); }
+
+.final { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); border-radius: var(--radius); padding: 1.4rem 1.5rem; display: grid; gap: .7rem; }
+.final h2 { color: var(--hero-fg); } .final p { opacity: .94; } .final a{color:#fff; text-decoration:underline;}
+footer { color: var(--muted); font-size: .85rem; padding-bottom: 3rem; }
+
+@media (max-width: 560px) { h2 { font-size: 1.4rem; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="backlink" href="../index.html">&larr; Java Features Hub</a>
+    <span class="eyebrow">Java 8 · Working with Collections</span>
+    <h1>Stream API — describing data pipelines instead of writing loops</h1>
+    <p>Before Java 8, turning "give me the paid orders, uppercase their names" into code meant a loop, an empty list, and an <code>if</code> inside the loop. The Stream API lets you say that sentence almost as directly in code. We'll build the old way first, feel why it's clunky, then fix it.</p>
+    <div class="hero-meta">
+      <span class="pill">filter → map → collect</span>
+      <span class="pill">Lazy by design</span>
+      <span class="pill">Every snippet compiled &amp; run</span>
+      <span class="pill">Real bugs you'll actually hit</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <div class="wrap" id="toc">
+    <a href="#s1">1 Problem</a>
+    <a href="#s2">2 Vocabulary</a>
+    <a href="#s3">3 Old vs new</a>
+    <a href="#s4">4 Pipeline animation</a>
+    <a href="#s5">5 Basic → advanced</a>
+    <a href="#s6">6 Real usage</a>
+    <a href="#s7">7 Mistakes</a>
+    <a href="#s8">8 Internals</a>
+    <a href="#s9">9 Interview Q&amp;A</a>
+    <button class="theme-btn" id="theme-toggle" type="button">Theme: auto</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- ============ SECTION 1 ============ -->
+  <section id="s1">
+    <div class="part"><span class="no">1</span><span class="kicker">The real-world problem</span></div>
+    <h2>What were we doing before streams?</h2>
+    <p class="lead read">Imagine a shop assistant handed a stack of order slips and told: "Pull out the paid ones, write their item names in capital letters, and hand me the new list." That's it. No loop, no counting — just a clear instruction.</p>
+    <div class="card">
+      <p>In old Java, you couldn't say that instruction directly. You had to build a helper list yourself, walk through every order one at a time, check a condition, and manually add to that helper list. The <em>intent</em> ("give me paid items, uppercased") gets buried inside loop machinery (a counter-free <code>for</code> loop here, but still: an index variable conceptually, an <code>if</code>, a mutable <code>ArrayList</code> you have to remember to create first).</p>
+      <p>The Stream API, added in Java 8, lets the code read almost exactly like the shop-assistant instruction: <code>filter</code> the paid ones, <code>map</code> them to uppercase names, <code>collect</code> the result.</p>
+    </div>
+    <div class="say"><b>Why this matters</b>Loops mix two things together: <strong>what</strong> you want and <strong>how</strong> to get it. Streams let you write only the "what" — the "how" (iterating, checking, accumulating) is handled for you.</div>
+  </section>
+
+  <!-- ============ SECTION 2 ============ -->
+  <section id="s2">
+    <div class="part"><span class="no">2</span><span class="kicker">Vocabulary</span></div>
+    <h2>Three words you need before any code</h2>
+    <dl class="words">
+      <div><dt>Stream</dt><dd>Not a data structure — it doesn't store anything. It's a one-time-use pipeline for processing a sequence of data, built on top of a real collection like a <code>List</code>.</dd></div>
+      <div><dt>Intermediate operation</dt><dd>A step like <code>filter</code> or <code>map</code> that describes a transformation but doesn't run anything yet. It just returns a new stream description.</dd></div>
+      <div><dt>Terminal operation</dt><dd>A step like <code>collect</code>, <code>count</code>, or <code>forEach</code> that actually triggers the whole pipeline to run, start to finish, and produces a real result.</dd></div>
+    </dl>
+    <div class="note info"><strong>Key idea:</strong> nothing happens until a terminal operation is called. A stream with only <code>filter</code> and <code>map</code> and no terminal op is just a recipe sitting on a shelf — see Section 7 for proof.</div>
+  </section>
+
+  <!-- ============ SECTION 3 ============ -->
+  <section id="s3">
+    <div class="part"><span class="no">3</span><span class="kicker">Old Java vs new Java</span></div>
+    <h2>The same task, two ways</h2>
+    <p class="lead read">Task: from a list of orders, get the uppercase names of paid items, and separately the total amount paid. Both versions below were actually compiled and run.</p>
+
+    <div class="grid2cols">
+      <div>
+        <div class="code-label"><span>OldLoopDemo.java — the old way</span></div>
+        <pre><code class="java">List&lt;Order&gt; orders = List.of(
+    new Order("Laptop", 1200.0, true),
+    new Order("Mouse", 25.0, true),
+    new Order("Monitor", 300.0, false),
+    new Order("Keyboard", 75.0, true)
+);
+
+// manual loop + mutable accumulator list
+List&lt;String&gt; paidItemNamesUpper = new ArrayList&lt;&gt;();
+for (Order o : orders) {
+    if (o.paid()) {
+        paidItemNamesUpper.add(o.item().toUpperCase());
+    }
+}
+
+double total = 0;
+for (Order o : orders) {
+    if (o.paid()) {
+        total += o.price();
+    }
+}</code></pre>
+      </div>
+      <div>
+        <div class="code-label"><span>NewStreamDemo.java — the stream way</span></div>
+        <pre><code class="java">List&lt;String&gt; paidItemNamesUpper = orders.stream()
+        .filter(Order::paid)
+        .map(o -&gt; o.item().toUpperCase())
+        .collect(Collectors.toList());
+
+double total = orders.stream()
+        .filter(Order::paid)
+        .mapToDouble(Order::price)
+        .sum();</code></pre>
+      </div>
+    </div>
+    <div class="outblock">
+      <div class="ob-label">Actual output (both versions, same result)</div>
+      <pre>Paid items: [LAPTOP, MOUSE, KEYBOARD]
+Total paid amount: 1300.0</pre>
+    </div>
+    <div class="note-small">Same result, but the stream version has zero mutable variables and reads top-to-bottom as "filter, then transform, then total up" — exactly the shop-assistant instruction from Section 1.</div>
+  </section>
+
+  <!-- ============ SECTION 4 ============ -->
+  <section id="s4">
+    <div class="part"><span class="no">4</span><span class="kicker">Watch it happen</span></div>
+    <h2>The pipeline, one stage at a time</h2>
+    <p class="lead read">Six numbers go in: <code>1,2,3,4,5,6</code>. The pipeline is <code>filter(n % 2 == 0)</code> → <code>map(n -&gt; n * n)</code> → <code>collect</code>. Step through it.</p>
+
+    <div class="refwrap">
+      <div class="refcap" id="pipe-caption">Step 0: six numbers waiting to enter the pipeline.</div>
+      <div class="pipeline" id="pipe-stage"></div>
+      <div class="btnrow">
+        <button id="pipe-prev" type="button">&larr; Prev</button>
+        <button id="pipe-play" class="primary" type="button">Play</button>
+        <button id="pipe-next" type="button">Next &rarr;</button>
+        <button id="pipe-reset" type="button">Reset</button>
+      </div>
+      <p class="frame-count" style="text-align:center; margin-top:.4rem;" id="pipe-count">Step 1 of 4</p>
+    </div>
+    <div class="note-small">Nothing in this animation is simplified unfairly — this is genuinely how a stream pipeline conceptually processes items, though real Java actually pushes <em>each item</em> through <em>all</em> stages before moving to the next item (see Section 8), rather than finishing one stage for every item first. The stage-by-stage view here is for clarity.</div>
+  </section>
+
+  <!-- ============ SECTION 5 ============ -->
+  <section id="s5">
+    <div class="part"><span class="no">5</span><span class="kicker">Examples, basic to advanced</span></div>
+    <h2>Six things you'll use constantly</h2>
+
+    <div class="code-label"><span>StreamBasicToAdvanced.java</span></div>
+    <pre><code class="java">List&lt;Integer&gt; nums = List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
+
+// Basic: filter + collect
+List&lt;Integer&gt; evens = nums.stream().filter(n -&gt; n % 2 == 0).toList();
+
+// Basic: map
+List&lt;Integer&gt; squares = nums.stream().map(n -&gt; n * n).toList();
+
+// Intermediate: sorted + limit (limit short-circuits once it has enough)
+List&lt;Integer&gt; top3Desc = nums.stream().sorted((a, b) -&gt; b - a).limit(3).toList();
+
+// Intermediate: findFirst short-circuits — stops as soon as it finds a match
+var firstOver5 = nums.stream().filter(n -&gt; { System.out.println("  checking " + n); return n &gt; 5; }).findFirst();
+
+// Advanced: flatMap — flattening a list of lists into one list
+List&lt;List&lt;Integer&gt;&gt; nested = List.of(List.of(1, 2), List.of(3, 4), List.of(5));
+List&lt;Integer&gt; flat = nested.stream().flatMap(List::stream).toList();
+
+// Advanced: reduce — combine everything into one value
+int sum = nums.stream().reduce(0, Integer::sum);</code></pre>
+    <div class="outblock">
+      <div class="ob-label">Actual output</div>
+      <pre>Evens: [2, 4, 6, 8, 10]
+Squares: [1, 4, 9, 16, 25, 36, 49, 64, 81, 100]
+Top 3 descending: [10, 9, 8]
+  checking 1
+  checking 2
+  checking 3
+  checking 4
+  checking 5
+  checking 6
+First over 5: 6
+Flattened: [1, 2, 3, 4, 5]
+Sum via reduce: 55</pre>
+    </div>
+    <div class="note info"><strong>Notice:</strong> <code>findFirst</code> checked numbers 1 through 6, then stopped — it never checked 7 through 10, because it already found what it needed. That's short-circuiting, and it only works because streams are lazy (Section 8).</div>
+  </section>
+
+  <!-- ============ SECTION 6 ============ -->
+  <section id="s6">
+    <div class="part"><span class="no">6</span><span class="kicker">Real-world usage</span></div>
+    <h2>Where this repo already uses streams</h2>
+    <p class="lead read">These are genuine lines from this repo's own LLD problems — not invented for this page.</p>
+    <div class="grid2">
+      <div class="card">
+        <h3>parking-lot — counting free spots</h3>
+        <p><strong>Scenario in plain words:</strong> a parking floor needs to answer "how many spots of this type are still free?" without looping by hand every time someone asks.</p>
+        <div class="code-label"><span>parking-lot/src/model/ParkingFloor.java:27-30</span></div>
+        <pre><code class="java">public long countAvailable(SpotType type) {
+    return spots.stream()
+            .filter(s -&gt; s.getSpotType() == type &amp;&amp; !s.isOccupied())
+            .count();
+}</code></pre>
+      </div>
+      <div class="card">
+        <h3>facebook — chronological news feed</h3>
+        <p><strong>Scenario in plain words:</strong> a social feed needs posts newest-first. Instead of a manual sort loop, it declares the ordering and lets <code>stream()</code> do it.</p>
+        <div class="code-label"><span>facebook/src/strategy/ChronologicalFeedStrategy.java:9-12</span></div>
+        <pre><code class="java">public List&lt;Post&gt; rank(List&lt;Post&gt; posts) {
+    return posts.stream()
+            .sorted(Comparator.comparingInt(Post::getSequence).reversed())
+            .toList();
+}</code></pre>
+      </div>
+      <div class="card">
+        <h3>todo-list — sorting tasks by priority</h3>
+        <p><strong>Scenario in plain words:</strong> a to-do list needs HIGH-priority tasks shown before LOW ones. A <code>Comparator</code> plus <code>stream().sorted()</code> expresses that rule directly.</p>
+        <div class="code-label"><span>todo-list/src/strategy/PrioritySortStrategy.java:10-13</span></div>
+        <pre><code class="java">public List&lt;Task&gt; sort(List&lt;Task&gt; tasks) {
+    return tasks.stream()
+            .sorted(Comparator.comparingInt((Task t) -&gt; rank(t.getPriority())))
+            .toList();
+}</code></pre>
+      </div>
+      <div class="card">
+        <h3>parking-lot — finding a floor by number</h3>
+        <p><strong>Scenario in plain words:</strong> given a floor number, find the matching <code>ParkingFloor</code> object, or fail loudly if it doesn't exist — <code>findFirst</code> + <code>orElseThrow</code> does both in one expression.</p>
+        <div class="code-label"><span>parking-lot/src/services/ParkingLotService.java:140-144</span></div>
+        <pre><code class="java">private ParkingFloor findFloor(int floorNumber) {
+    return floors.stream()
+            .filter(f -&gt; f.getFloorNumber() == floorNumber)
+            .findFirst()
+            .orElseThrow(() -&gt; new IllegalArgumentException("No such floor: " + floorNumber));
+}</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 7 ============ -->
+  <section id="s7">
+    <div class="part"><span class="no">7</span><span class="kicker">Common mistakes</span></div>
+    <h2>Two traps almost everyone hits once</h2>
+
+    <div class="card">
+      <h3>Mistake 1 — a stream is single-use</h3>
+      <p>A stream is a pipeline description that gets "used up" the moment a terminal operation runs on it. Calling a second terminal operation on the same stream object throws, for real:</p>
+      <div class="code-label"><span>StreamMistakes.java</span></div>
+      <pre><code class="java">Stream&lt;Integer&gt; s = List.of(1, 2, 3).stream();
+s.forEach(System.out::println);
+s.forEach(System.out::println); // stream already consumed — throws</code></pre>
+      <div class="outblock">
+        <div class="ob-label">Actual output</div>
+        <pre>1
+2
+3
+Caught expected exception: java.lang.IllegalStateException: stream has already been operated upon or closed</pre>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Mistake 2 — forgetting a stream is lazy</h3>
+      <p>Building a stream with <code>map</code> doesn't run anything. The <code>map</code> lambda's side effect (a <code>println</code> here) only fires once a terminal operation (<code>toList()</code>) actually pulls data through the pipeline:</p>
+      <div class="outblock">
+        <div class="ob-label">Actual output</div>
+        <pre>Building a stream with map()... (notice nothing prints yet)
+Stream built, but map() side-effects have NOT run yet.
+Now calling a terminal operation (toList):
+  mapping 1
+  mapping 2
+  mapping 3
+Result: [2, 4, 6]</pre>
+      </div>
+      <p class="note-small">This surprises people who expect <code>map</code> to "do" something the moment it's written — it doesn't. It only describes what should happen once something actually asks for the data.</p>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 8 ============ -->
+  <section id="s8">
+    <div class="part"><span class="no">8</span><span class="kicker">How it works internally</span></div>
+    <h2>Why streams are lazy, and why that enables short-circuiting</h2>
+    <div class="steps">
+      <li><span>Calling <code>.stream()</code> just wraps your collection — no processing happens yet.</span></li>
+      <li><span>Each intermediate operation (<code>filter</code>, <code>map</code>, <code>sorted</code>...) just records "do this later" and hands back a new stream description — still nothing runs.</span></li>
+      <li><span>Only when a <strong>terminal operation</strong> is called does Java walk the source data, pushing each element through the <em>entire</em> chain of recorded steps one element at a time, before moving to the next element.</span></li>
+      <li><span>Because of that element-by-element design, an operation like <code>findFirst</code> or <code>limit</code> can tell the whole pipeline "stop, I have enough" — that's short-circuiting, and it's only possible because nothing ran early.</span></li>
+    </div>
+    <div class="note-small">This is also why Section 4's "process every item, one full stage at a time" animation is a simplification for clarity — real Java actually drags one element at a time through the whole chain, not one stage through all elements. The end result looks the same; the internal order is different.</div>
+  </section>
+
+  <!-- ============ SECTION 9 ============ -->
+  <section id="s9">
+    <div class="part"><span class="no">9</span><span class="kicker">Interview Q&amp;A</span></div>
+    <h2>What you'll actually get asked</h2>
+    <div class="faq">
+      <details>
+        <summary>What's the difference between an intermediate and a terminal stream operation?</summary>
+        <div class="ans"><p>An intermediate operation (<code>filter</code>, <code>map</code>, <code>sorted</code>, <code>distinct</code>) returns another stream and doesn't run anything by itself — it's lazy. A terminal operation (<code>collect</code>, <code>forEach</code>, <code>count</code>, <code>reduce</code>) actually triggers the pipeline to execute and produces a real, non-stream result. A stream with only intermediate operations and no terminal op never runs at all.</p></div>
+      </details>
+      <details>
+        <summary>Why can't you reuse a stream?</summary>
+        <div class="ans"><p>A stream models a single pass over a source, not a reusable data structure. Once a terminal operation consumes it, Java marks it closed — calling another operation on it throws <code>IllegalStateException</code>. If you need to run the pipeline again, you call <code>.stream()</code> again on the original collection to get a fresh stream.</p></div>
+      </details>
+      <details>
+        <summary>What's the difference between <code>map</code> and <code>flatMap</code>?</summary>
+        <div class="ans"><p><code>map</code> transforms each element into exactly one new element — a stream stays "flat." <code>flatMap</code> is for when each element turns into its <em>own</em> stream (e.g. each element is a <code>List</code>) and you want all of those inner elements merged into a single flat stream, instead of ending up with a stream of streams.</p></div>
+      </details>
+      <details>
+        <summary>Does calling <code>.stream()</code> run anything immediately?</summary>
+        <div class="ans"><p>No. It only happens once a terminal operation is reached. This is exactly why a <code>map</code> with a <code>println</code> inside it prints nothing until something like <code>.toList()</code> or <code>.forEach()</code> is called afterward.</p></div>
+      </details>
+      <details>
+        <summary>Is a <code>Stream</code> a collection?</summary>
+        <div class="ans"><p>No — it doesn't store elements. It's a view over a source (often a collection) that describes a sequence of computations to run on that source's data, on demand.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <div class="final">
+    <h2>Next up</h2>
+    <p>Streams can also run across multiple CPU cores with <code>.parallelStream()</code> — and that's not a free performance upgrade. See <a href="../parallel-streams/index.html">Parallel Streams</a> for when it helps and when it quietly makes things worse.</p>
+  </div>
+
+  <footer>Part of the <a href="../index.html">Java 8+ Features Learning Hub</a>.</footer>
+
+</main>
+
+<script>
+(function(){
+  var btn = document.getElementById('theme-toggle');
+  var order = ['auto','light','dark'];
+  var saved = localStorage.getItem('java-features-theme') || 'auto';
+  function apply(mode){
+    if (mode === 'auto') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', mode);
+    btn.textContent = 'Theme: ' + mode;
+  }
+  apply(saved);
+  btn.addEventListener('click', function(){
+    var next = order[(order.indexOf(saved) + 1) % order.length];
+    saved = next;
+    localStorage.setItem('java-features-theme', next);
+    apply(next);
+  });
+
+  // scroll-spy
+  var links = Array.from(document.querySelectorAll('#toc a[href^="#"]'));
+  var sections = links.map(function(a){ return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  function onScroll(){
+    var pos = window.scrollY + 90;
+    var current = sections[0];
+    sections.forEach(function(sec){ if (sec.offsetTop <= pos) current = sec; });
+    links.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + current.id); });
+  }
+  document.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  // simple java syntax highlighter
+  function highlightJava(code){
+    var placeholders = [];
+    function marker(i){ return '\u0000' + String.fromCharCode(0xE000 + i) + '\u0001'; }
+    function stash(html){ placeholders.push(html); return marker(placeholders.length - 1); }
+    code = code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    code = code.replace(/\/\/.*$/gm, function(m){ return stash('<span class="tok-com">'+m+'</span>'); });
+    code = code.replace(/"(?:[^"\\]|\\.)*"/g, function(m){ return stash('<span class="tok-str">'+m+'</span>'); });
+    var kw = /\b(public|private|protected|static|final|void|class|interface|extends|implements|new|return|if|else|for|while|try|catch|throw|throws|import|package|this|super|enum|record|switch|case|default|break|continue|var|null|true|false|abstract|synchronized|volatile|instanceof)\b/g;
+    code = code.replace(kw, function(m){ return stash('<span class="tok-kw">'+m+'</span>'); });
+    var typ = /\b([A-Z][A-Za-z0-9_]*)\b/g;
+    code = code.replace(typ, function(m){ return stash('<span class="tok-typ">'+m+'</span>'); });
+    code = code.replace(/\b(\d+(\.\d+)?[Lf]?)\b/g, function(m){ return stash('<span class="tok-num">'+m+'</span>'); });
+    for (var i = placeholders.length - 1; i >= 0; i--){
+      code = code.split(marker(i)).join(placeholders[i]);
+    }
+    return code;
+  }
+  document.querySelectorAll('pre code.java').forEach(function(el){
+    el.innerHTML = highlightJava(el.textContent);
+  });
+
+  // ===== Pipeline animation (Section 4) =====
+  var input = [1,2,3,4,5,6];
+  var pipeSteps = [
+    {
+      caption: 'Step 0: six numbers waiting to enter the pipeline.',
+      render: function(){
+        return stageHtml(['INPUT','FILTER n%2==0','MAP n*n','COLLECT'], [
+          input.map(function(n){ return chip(n); }),
+          [], [], []
+        ], 0);
+      }
+    },
+    {
+      caption: 'Step 1: filter keeps even numbers, odd ones fade away.',
+      render: function(){
+        var kept = input.filter(function(n){ return n % 2 === 0; });
+        var inputChips = input.map(function(n){ return n % 2 === 0 ? chip(n,'kept') : chip(n,'gone'); });
+        return stageHtml(['INPUT','FILTER n%2==0','MAP n*n','COLLECT'], [
+          inputChips, kept.map(function(n){ return chip(n,'kept'); }), [], []
+        ], 1);
+      }
+    },
+    {
+      caption: 'Step 2: map transforms each surviving number into its square.',
+      render: function(){
+        var kept = input.filter(function(n){ return n % 2 === 0; });
+        var mapped = kept.map(function(n){ return n*n; });
+        return stageHtml(['INPUT','FILTER n%2==0','MAP n*n','COLLECT'], [
+          [], kept.map(function(n){ return chip(n,'kept'); }), mapped.map(function(n){ return chip(n,'mapped'); }), []
+        ], 2);
+      }
+    },
+    {
+      caption: 'Step 3: collect gathers the results into the final list — [4, 16, 36].',
+      render: function(){
+        var kept = input.filter(function(n){ return n % 2 === 0; });
+        var mapped = kept.map(function(n){ return n*n; });
+        return stageHtml(['INPUT','FILTER n%2==0','MAP n*n','COLLECT'], [
+          [], [], mapped.map(function(n){ return chip(n,'mapped'); }), mapped.map(function(n){ return chip(n,'result'); })
+        ], 3);
+      }
+    }
+  ];
+
+  function chip(v, cls){ return '<span class="chip' + (cls ? ' '+cls : '') + '">' + v + '</span>'; }
+  function stageHtml(titles, chipsPerStage, activeIdx){
+    var html = '';
+    for (var i = 0; i < titles.length; i++){
+      if (i > 0) html += '<span class="parrow">&rarr;</span>';
+      html += '<div class="pstage' + (i === activeIdx ? ' active' : '') + '"><h4>' + titles[i] + '</h4><div class="pchips">' + chipsPerStage[i].join('') + '</div></div>';
+    }
+    return html;
+  }
+
+  initStepper({
+    steps: pipeSteps,
+    stageEl: document.getElementById('pipe-stage'),
+    captionEl: document.getElementById('pipe-caption'),
+    countEl: document.getElementById('pipe-count'),
+    prevBtn: document.getElementById('pipe-prev'),
+    nextBtn: document.getElementById('pipe-next'),
+    resetBtn: document.getElementById('pipe-reset'),
+    playBtn: document.getElementById('pipe-play')
+  });
+
+  function initStepper(cfg){
+    var idx = 0;
+    var timer = null;
+    function renderAt(i){
+      idx = i;
+      cfg.stageEl.innerHTML = cfg.steps[i].render();
+      cfg.captionEl.textContent = cfg.steps[i].caption;
+      cfg.countEl.textContent = 'Step ' + (i+1) + ' of ' + cfg.steps.length;
+      cfg.prevBtn.disabled = i === 0;
+      cfg.nextBtn.disabled = i === cfg.steps.length - 1;
+    }
+    function stopPlay(){ if (timer){ clearInterval(timer); timer = null; cfg.playBtn.textContent = 'Play'; } }
+    cfg.prevBtn.addEventListener('click', function(){ stopPlay(); if (idx > 0) renderAt(idx-1); });
+    cfg.nextBtn.addEventListener('click', function(){ stopPlay(); if (idx < cfg.steps.length-1) renderAt(idx+1); });
+    cfg.resetBtn.addEventListener('click', function(){ stopPlay(); renderAt(0); });
+    cfg.playBtn.addEventListener('click', function(){
+      if (timer){ stopPlay(); return; }
+      cfg.playBtn.textContent = 'Pause';
+      timer = setInterval(function(){
+        if (idx >= cfg.steps.length - 1){ stopPlay(); return; }
+        renderAt(idx+1);
+      }, 1400);
+    });
+    renderAt(0);
+  }
+})();
+</script>
+
+</body>
+</html>

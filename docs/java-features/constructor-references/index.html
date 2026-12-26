@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Constructor References — Java 8+ Features Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f7f5fc; --surface: #ffffff; --surface-2: #efebf9; --fg: #1d1a2b; --muted: #615c78; --line: #e2dcf2;
+  --accent: #6d28d9; --accent-2: #c0267a;
+  --ok: #15803d; --ok-bg: #dcfce7; --bad: #be123c; --bad-bg: #ffe4ea; --warn: #92400e; --warn-bg: #fef3c7;
+  --info: #1d4ed8; --info-bg: #dbeafe;
+  --code-bg: #ffffff; --code-border: #d7d2e8; --code-fg: #24292e; --code-dim: #6a737d; --code-str:#22863a; --code-kw:#a626a4; --code-typ:#005cc5; --code-ann:#6f42c1;
+  --out-bg: #f6f8fa; --out-border: #d7d2e8; --out-fg: #1d1a2b;
+  --hero-a: #4c1d95; --hero-b: #9d174d; --hero-fg: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+    --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+    --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+    --hero-a: #3b0f7a; --hero-b: #7a1240;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+  --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+  --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+  --hero-a: #3b0f7a; --hero-b: #7a1240;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; margin: 0; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.65rem; } h3 { font-size: 1.12rem; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.2rem; }
+ul:not(.steps) li, ol:not(.steps) li { margin-bottom: .3rem; }
+ul:not(.steps) li:last-child, ol:not(.steps) li:last-child { margin-bottom: 0; }
+code { font-family: var(--mono); font-size: .86em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+
+.wrap { max-width: 1000px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+.read { max-width: 760px; }
+.muted { color: var(--muted); }
+.backlink { display:inline-block; font-family: var(--mono); font-size: .8rem; opacity: .85; margin-bottom: .6rem; color: var(--hero-fg); text-decoration: none; }
+.backlink:hover { text-decoration: underline; }
+
+.hero { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); padding-top: 3rem; padding-bottom: 2.5rem; }
+.hero .wrap { display: grid; gap: 1rem; }
+.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); }
+.hero p { max-width: 680px; opacity: .92; font-size: 1.06rem; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pill { font-size: .8rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); }
+
+.toc { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.toc .wrap { display: flex; gap: .2rem; overflow-x: auto; padding-block: .55rem; align-items:center; }
+.toc a { flex: 0 0 auto; font-size: .82rem; font-weight: 600; color: var(--muted); text-decoration: none; padding: 5px 11px; border-radius: 999px; }
+.toc a:hover, .toc a.on { background: var(--surface-2); color: var(--fg); }
+.toc .theme-btn { margin-left:auto; flex:0 0 auto; border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:999px; padding:5px 12px; font-size:.78rem; cursor:pointer; font-family:var(--body); }
+
+main { display: grid; gap: 3.5rem; padding-block: 2.5rem 4rem; }
+section { display: grid; gap: 1.1rem; scroll-margin-top: 54px; min-width: 0; }
+.part { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
+.part .no { font-family: var(--mono); font-weight: 600; font-size: .8rem; color: #fff; background: linear-gradient(120deg, var(--accent), var(--accent-2)); padding: 2px 9px; border-radius: 8px; }
+.part .kicker { font-family: var(--mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); }
+.lead { font-size: 1.04rem; color: var(--muted); }
+
+.say { border-left: 4px solid var(--accent); background: var(--surface); padding: .9rem 1.1rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: .97rem; }
+.say b { display: block; font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: .25rem; }
+.note { background: var(--warn-bg); color: var(--fg); padding: .9rem 1.1rem; border-radius: var(--radius); font-size: .95rem; }
+.note strong { color: var(--warn); }
+.note.ok { background: var(--ok-bg); } .note.ok strong { color: var(--ok); }
+.note.info { background: var(--info-bg); } .note.info strong { color: var(--info); }
+.note.bad { background: var(--bad-bg); } .note.bad strong { color: var(--bad); }
+
+.cheat { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .7rem; }
+.cheat div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem; display: grid; gap: .15rem; }
+.cheat dt { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cheat dd { margin: 0; font-weight: 600; font-size: .95rem; }
+dl { margin: 0; }
+
+.big-idea { background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); padding: 1.1rem 1.2rem; display: grid; gap: .5rem; }
+.big-idea h3 { color: var(--accent); }
+
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .91rem; min-width: 480px; }
+th, td { text-align: left; vertical-align: top; padding: .65rem .9rem; border-bottom: 1px solid var(--line); }
+th { font-family: var(--display); font-weight: 700; background: var(--surface-2); font-size: .88rem; }
+tr:last-child td { border-bottom: 0; }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: .8rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; display: grid; gap: .45rem; align-content: start; min-width: 0; }
+.card h3 { font-size: 1.02rem; } .card h4 { font-size: .98rem; font-family: var(--display); }
+.card p, .card li { font-size: .93rem; color: var(--muted); }
+.card li strong, .card p strong { color: var(--fg); }
+.tag { justify-self: start; font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.tag.ok { background: var(--ok-bg); color: var(--ok); } .tag.bad { background: var(--bad-bg); color: var(--bad); } .tag.warn { background: var(--warn-bg); color: var(--warn); }
+
+.steps { list-style: none; padding: 0; display: grid; gap: .5rem; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: .8rem; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; font-size: .94rem; }
+.steps li::before { content: counter(s); font-family: var(--mono); font-weight: 600; font-size: .8rem; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
+
+.code-label { font-family: var(--mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display:flex; justify-content:space-between; align-items:center; margin-bottom:.4rem; }
+.code-label button { font-family: var(--body); font-size: .72rem; font-weight:600; padding:2px 9px; border-radius:7px; border:1px solid var(--line); background:var(--surface); color:var(--muted); cursor:pointer; }
+.code-wrap{ display:grid; gap:0; }
+pre { margin: 0; background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--code-border); border-radius: var(--radius); padding: 1rem 1.1rem; overflow-x: auto; font-family: var(--mono); font-size: .82rem; line-height: 1.55; }
+pre code { white-space:pre; background:transparent; color:inherit; padding:0; border-radius:0; font-size:1em; }
+.tok-kw{color:var(--code-kw); font-weight:600;} .tok-str{color:var(--code-str);} .tok-com{color:var(--code-dim); font-style:italic;} .tok-typ{color:var(--code-typ);} .tok-num{color:var(--code-str);}
+.outblock{ margin-top:.5rem; border-radius:var(--radius); background:var(--out-bg); border:1px solid var(--out-border); padding:.8rem 1.1rem; }
+.outblock .ob-label{font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:.4rem; font-family:var(--mono);}
+.outblock pre{background:transparent; border:none; padding:0; color:var(--out-fg); font-size:.8rem;}
+.note-small{font-size:.85rem; color:var(--muted); margin-top:.4rem;}
+
+.refwrap{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.1rem;}
+.refcap{text-align:center; font-size:.9rem; color:var(--muted); margin-bottom:.6rem; min-height:1.2rem;}
+.btnrow{display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; margin-top:.8rem;}
+
+.collapse-stage{display:flex; align-items:center; justify-content:center; min-height:120px;}
+.collapse-box{font-family:var(--mono); font-size:1.1rem; padding:1rem 1.6rem; border-radius:14px; border:2px solid var(--accent); background:var(--surface); color:var(--accent); transition:all .6s ease;}
+.collapse-box.short{background:var(--ok-bg); border-color:var(--ok); color:var(--ok);}
+
+button{font-family:var(--body); font-weight:600; font-size:.9rem; border-radius:10px; padding:.55rem 1rem; cursor:pointer; border:1px solid var(--line); background:var(--surface-2); color:var(--fg);}
+button.primary{background:linear-gradient(120deg, var(--accent), var(--accent-2)); color:#fff; border-color:transparent;}
+button:hover:not(:disabled){filter:brightness(1.07);}
+button:disabled{opacity:.45; cursor:not-allowed;}
+
+details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.faq { display: grid; gap: .55rem; }
+summary { cursor: pointer; padding: .8rem 1rem; font-weight: 600; list-style: none; display: flex; gap: .7rem; align-items: baseline; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; font-family: var(--mono); color: var(--accent); font-weight: 700; }
+details[open] summary::before { content: "\2212"; }
+details .ans { padding: 0 1rem 1rem 2.2rem; color: var(--muted); font-size: .95rem; display: grid; gap: .5rem; }
+details .ans strong { color: var(--fg); }
+
+.final { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); border-radius: var(--radius); padding: 1.4rem 1.5rem; display: grid; gap: .7rem; }
+.final h2 { color: var(--hero-fg); } .final p { opacity: .94; } .final a{color:#fff; text-decoration:underline;}
+footer { color: var(--muted); font-size: .85rem; padding-bottom: 3rem; }
+
+@media (max-width: 560px) { h2 { font-size: 1.4rem; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="backlink" href="../index.html">&larr; Java Features Hub</a>
+    <span class="eyebrow">Functional Programming · Java 8</span>
+    <h1>Constructor References: pointing at "new" instead of a method</h1>
+    <p>Just like a lambda that only forwards to an existing method can become a method reference, a lambda that only builds a new object can become a constructor reference — <code>x -&gt; new Thing(x)</code> becomes <code>Thing::new</code>.</p>
+    <div class="hero-meta">
+      <span class="pill">Introduced in Java 8</span>
+      <span class="pill">Factories without factory classes</span>
+      <span class="pill">Every snippet compiled &amp; run</span>
+      <span class="pill">A fifth shape: array constructors</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <div class="wrap" id="toc">
+    <a href="#s1">1 Problem</a>
+    <a href="#s2">2 Why Java added it</a>
+    <a href="#s3">3 Old vs new</a>
+    <a href="#s4">4 Collapsing</a>
+    <a href="#s5">5 More examples</a>
+    <a href="#s6">6 Real usage</a>
+    <a href="#s7">7 Mistakes</a>
+    <a href="#s8">8 Internals</a>
+    <a href="#s9">9 Interview Q&amp;A</a>
+    <button class="theme-btn" id="theme-toggle" type="button">Theme: auto</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="glance">
+    <div class="part"><span class="kicker">Read this first</span></div>
+    <h2>The whole idea at a glance</h2>
+    <div class="big-idea read">
+      <h3>The one idea to remember</h3>
+      <p><strong>A constructor reference is a method reference where the "method" is <code>new</code>.</strong> Anywhere you'd write a lambda that does nothing but call a constructor and return the result, <code>ClassName::new</code> says the same thing more directly.</p>
+    </div>
+    <dl class="cheat">
+      <div><dt>Syntax</dt><dd><code>ClassName::new</code></dd></div>
+      <div><dt>Equivalent lambda</dt><dd><code>args -&gt; new ClassName(args)</code></dd></div>
+      <div><dt>No-arg form</dt><dd>Fits a <code>Supplier&lt;T&gt;</code></dd></div>
+      <div><dt>One-arg form</dt><dd>Fits a <code>Function&lt;A,T&gt;</code></dd></div>
+      <div><dt>Array form</dt><dd><code>String[]::new</code> fits <code>IntFunction&lt;String[]&gt;</code></dd></div>
+      <div><dt>Overload resolution</dt><dd>Picked by the target functional interface's parameter count/types</dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ SECTION 1 ============ -->
+  <section id="s1">
+    <div class="part"><span class="no">1</span><span class="kicker">The real-world problem</span></div>
+    <h2>Turning values into objects, over and over</h2>
+    <p class="lead read">Imagine you have a list of ID strings — <code>"A1", "A2", "A3"</code> — and you need to turn each one into an actual <code>Order</code> object. That's an extremely common shape of work: "given this raw value, build me the real object."</p>
+    <div class="card">
+      <p>Think of an assembly line worker whose only job is "take this part, put it in a box, hand me the box." They don't inspect the part or make any decision — they just wrap it. A lambda like <code>id -&gt; new Order(id)</code> is exactly that: a worker whose only job is wrapping a value in a constructor call.</p>
+    </div>
+    <div class="say"><b>Say it simply</b>If a lambda's only job is "take this value and build a new object from it," point straight at the constructor instead of writing the wrapping lambda.</div>
+  </section>
+
+  <!-- ============ SECTION 2 ============ -->
+  <section id="s2">
+    <div class="part"><span class="no">2</span><span class="kicker">Why Java actually added it</span></div>
+    <h2>The same readability win as method references, applied to object creation</h2>
+    <p class="lead read">Before this, turning a stream of raw values into a stream of real objects meant writing <code>.map(id -&gt; new Order(id))</code> every single time, even though "new Order" is the entire idea. Constructor references remove that repeated wrapping syntax, exactly the way method references removed it for plain method calls.</p>
+    <div class="note info"><strong>Why it matters in practice:</strong> this pattern shows up constantly with <code>Stream.map(...)</code> and factory-style code — any place that converts "raw data" into "domain objects," one value at a time.</div>
+  </section>
+
+  <!-- ============ SECTION 3 ============ -->
+  <section id="s3">
+    <div class="part"><span class="no">3</span><span class="kicker">Old Java vs new Java</span></div>
+    <h2>The same program, two ways</h2>
+    <p class="lead read">Both versions below were actually compiled and run.</p>
+
+    <h3>Old way: a lambda that only calls a constructor</h3>
+    <div class="code-wrap">
+      <div class="code-label"><span>OldWay.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>static class Order {
+    final String id;
+    Order(String id) { this.id = id; }
+    public String toString() { return "Order#" + id; }
+}
+
+public static void main(String[] args) {
+    // Old way: a lambda whose entire job is "go call new X(...)".
+    Function&lt;String, Order&gt; orderFactory = id -&gt; new Order(id);
+    Order o = orderFactory.apply("A100");
+    System.out.println("Built: " + o);
+
+    List&lt;String&gt; ids = Arrays.asList("A1", "A2", "A3");
+    List&lt;Order&gt; orders = new ArrayList&lt;&gt;();
+    for (String id : ids) {
+        orders.add(orderFactory.apply(id));
+    }
+    System.out.println("Built list (old way): " + orders);
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Real output</div><pre>Built: Order#A100
+Built list (old way): [Order#A1, Order#A2, Order#A3]</pre></div>
+
+    <h3>New way: a constructor reference</h3>
+    <div class="code-wrap">
+      <div class="code-label"><span>NewWay.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>static class Order {
+    final String id;
+    Order(String id) { this.id = id; }
+    public String toString() { return "Order#" + id; }
+}
+
+public static void main(String[] args) {
+    // New way: point straight at the constructor. "new" becomes the method name.
+    Function&lt;String, Order&gt; orderFactory = Order::new;
+    Order o = orderFactory.apply("A100");
+    System.out.println("Built: " + o);
+
+    List&lt;String&gt; ids = Arrays.asList("A1", "A2", "A3");
+    List&lt;Order&gt; orders = ids.stream().map(Order::new).collect(Collectors.toList());
+    System.out.println("Built list (new way): " + orders);
+
+    // A no-arg constructor reference, used as a Supplier
+    Supplier&lt;ArrayList&lt;String&gt;&gt; listFactory = ArrayList::new;
+    ArrayList&lt;String&gt; freshList = listFactory.get();
+    freshList.add("first item in a brand new list");
+    System.out.println(freshList);
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Real output</div><pre>Built: Order#A100
+Built list (new way): [Order#A1, Order#A2, Order#A3]
+[first item in a brand new list]</pre></div>
+  </section>
+
+  <!-- ============ SECTION 4 ============ -->
+  <section id="s4">
+    <div class="part"><span class="no">4</span><span class="kicker">Watch it happen</span></div>
+    <h2>Watch a lambda collapse into a constructor reference</h2>
+    <div class="refwrap">
+      <div class="refcap" id="collapse-caption">This is a lambda that forwards its argument into a new Order(...) call.</div>
+      <div class="collapse-stage"><div class="collapse-box" id="collapse-box">id -&gt; new Order(id)</div></div>
+      <div class="btnrow">
+        <button class="primary" type="button" id="collapse-btn">Collapse it &rarr;</button>
+        <button type="button" id="collapse-reset">Reset</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 5 ============ -->
+  <section id="s5">
+    <div class="part"><span class="no">5</span><span class="kicker">More examples, basic to advanced</span></div>
+    <h2>From one constructor to a lesser-known fifth shape</h2>
+
+    <h3>Basic: a one-argument constructor reference</h3>
+    <p class="lead read">Already shown above: <code>Order::new</code> fits <code>Function&lt;String, Order&gt;</code>.</p>
+
+    <h3>Intermediate: a no-argument constructor reference as a Supplier</h3>
+    <p class="lead read">Also shown above: <code>ArrayList::new</code> fits <code>Supplier&lt;ArrayList&lt;String&gt;&gt;</code> — zero inputs, one object out.</p>
+
+    <h3>Advanced: array constructor references</h3>
+    <p class="lead read">There's a fifth, lesser-known shape: a constructor reference for building an <strong>array</strong>, which is genuinely useful with <code>Stream.toArray(generator)</code>.</p>
+    <div class="code-wrap">
+      <div class="code-label"><span>ArrayCtorRef.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>// Array constructor reference - a lesser-known 5th shape of constructor reference.
+IntFunction&lt;String[]&gt; arrayFactory = String[]::new;
+String[] arr = arrayFactory.apply(3);
+System.out.println("Array length: " + arr.length);
+
+// Common real use: toArray(generator) on a stream
+String[] fromStream = Stream.of("x", "y", "z").toArray(String[]::new);
+System.out.println("From stream: " + java.util.Arrays.toString(fromStream));</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Real output</div><pre>Array length: 3
+From stream: [x, y, z]</pre></div>
+    <p class="note-small"><code>String[]::new</code> isn't calling a normal constructor at all (arrays don't have constructors) — the compiler special-cases this syntax to mean "allocate an array of this type with the given length," matching <code>IntFunction&lt;String[]&gt;</code>'s shape (an <code>int</code> in, an array out).</p>
+  </section>
+
+  <!-- ============ SECTION 6 ============ -->
+  <section id="s6">
+    <div class="part"><span class="no">6</span><span class="kicker">Real-world usage</span></div>
+    <h2>Where this shows up</h2>
+    <div class="grid2">
+      <div class="card">
+        <h4>Converting a stream of raw data into domain objects</h4>
+        <p><code>rows.stream().map(Order::new).collect(...)</code> — the exact pattern shown in Section 3. Extremely common when loading data from a file or database row into real objects.</p>
+      </div>
+      <div class="card">
+        <h4>Lightweight factories</h4>
+        <p>In this repo, factory classes like <code>chess/src/factory/PieceFactory.java</code> or <code>blackjack/src/factory/DeckFactory.java</code> (see <code>docs/design-patterns/factory/index.html</code>) sometimes have branches whose entire job is "call this one constructor" — those specific branches are exactly what a constructor reference could replace directly.</p>
+      </div>
+      <div class="card">
+        <h4><code>Collectors.toCollection(...)</code></h4>
+        <p><code>stream.collect(Collectors.toCollection(TreeSet::new))</code> — telling a collector exactly which collection type to build, via a no-arg constructor reference.</p>
+      </div>
+      <div class="card">
+        <h4><code>stream.toArray(generator)</code></h4>
+        <p>The array constructor reference from Section 5 is the standard, idiomatic way to convert a <code>Stream&lt;T&gt;</code> into a <code>T[]</code> with the correct runtime type.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 7 ============ -->
+  <section id="s7">
+    <div class="part"><span class="no">7</span><span class="kicker">Common mistakes</span></div>
+    <h2>What trips people up</h2>
+    <div class="grid2">
+      <div class="card">
+        <h4>Wrong constructor overload gets picked unexpectedly</h4>
+        <p>If a class has multiple constructors, <code>ClassName::new</code> is resolved based on the target functional interface's parameter types — picking the wrong functional interface target silently selects a different overload than you intended.</p>
+      </div>
+      <div class="card">
+        <h4>Forgetting array constructors aren't "real" constructors</h4>
+        <p><code>String[]::new</code> looks like calling a constructor, but arrays don't have constructors at all — it's special compiler syntax. Treating it like a normal constructor reference when reasoning about it can be confusing at first.</p>
+      </div>
+      <div class="card">
+        <h4>Using it where a Builder is actually needed</h4>
+        <p>Constructor references work great for simple, single-step construction. If building an object genuinely needs multiple optional steps, forcing a constructor reference just to avoid a small lambda loses clarity — a Builder is the better tool there.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 8 ============ -->
+  <section id="s8">
+    <div class="part"><span class="no">8</span><span class="kicker">How it works internally</span></div>
+    <h2>Resolved like any other method reference</h2>
+    <p class="lead read">A constructor reference goes through the exact same compile-time resolution as a method reference (see the Method References page): the compiler looks at the target functional interface's abstract method signature, then searches the class's constructors for one matching that parameter list. Once found, it's wired through the same <code>invokedynamic</code> + lambda-metafactory mechanism at runtime — there is no special "constructor reference" bytecode instruction; it's method references all the way down, with <code>&lt;init&gt;</code> (the constructor's internal name in bytecode) as the target.</p>
+  </section>
+
+  <!-- ============ SECTION 9 ============ -->
+  <section id="s9">
+    <div class="part"><span class="no">9</span><span class="kicker">Interview preparation</span></div>
+    <h2>Questions that actually come up</h2>
+    <div class="faq">
+      <details>
+        <summary>What's the difference between a constructor reference and a method reference?</summary>
+        <div class="ans"><p>None, mechanically — a constructor reference is just a method reference where the target is a constructor (internally named <code>&lt;init&gt;</code>) instead of a regular method. They're resolved and compiled the same way.</p></div>
+      </details>
+      <details>
+        <summary>How does Java pick which overloaded constructor to use?</summary>
+        <div class="ans"><p>By matching the target functional interface's abstract method parameter types and count against the class's available constructors — same overload-resolution process used for method references in general.</p></div>
+      </details>
+      <details>
+        <summary>Can you use a constructor reference for an abstract class or interface?</summary>
+        <div class="ans"><p>No — you can't construct an abstract class or interface at all, with or without a constructor reference, since there's no concrete constructor to point to.</p></div>
+      </details>
+      <details>
+        <summary>What functional interface does an array constructor reference satisfy?</summary>
+        <div class="ans"><p>Typically <code>IntFunction&lt;T[]&gt;</code> — it takes one <code>int</code> (the desired length) and returns a new array of that type and length. This is exactly the shape <code>Stream.toArray(IntFunction)</code> expects.</p></div>
+      </details>
+      <details>
+        <summary>Is there a performance difference between <code>new ClassName(...)</code> directly and a constructor reference?</summary>
+        <div class="ans"><p>Not in any way that matters in practice. The constructor reference still ultimately calls the real constructor; the only overhead is the same one-time lambda-metafactory setup that any lambda or method reference pays the first time it's used at a given call site.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <div class="final">
+    <h2>That wraps up Functional Programming</h2>
+    <p>Lambdas, functional interfaces, method references, and constructor references are really one connected idea: behavior and object-creation as values you can pass around.</p>
+    <p><a href="../index.html">Back to the Java Features Hub &rarr;</a></p>
+  </div>
+
+  <footer>Part of the <a href="../index.html">Java 8+ Features Learning Hub</a>.</footer>
+
+</main>
+
+<script>
+(function(){
+"use strict";
+
+var themeBtn = document.getElementById('theme-toggle');
+var THEME_KEY = 'ctorref-explainer-theme';
+function applyTheme(mode){
+  if(mode === 'dark' || mode === 'light'){ document.documentElement.setAttribute('data-theme', mode); }
+  else { document.documentElement.removeAttribute('data-theme'); }
+  themeBtn.textContent = 'Theme: ' + (mode || 'auto');
+}
+var savedTheme = null;
+try{ savedTheme = localStorage.getItem(THEME_KEY); }catch(e){}
+applyTheme(savedTheme);
+themeBtn.addEventListener('click', function(){
+  var cur = null;
+  try{ cur = localStorage.getItem(THEME_KEY); }catch(e){}
+  var next = cur === 'dark' ? 'light' : (cur === 'light' ? null : 'dark');
+  try{ if(next) localStorage.setItem(THEME_KEY, next); else localStorage.removeItem(THEME_KEY); }catch(e){}
+  applyTheme(next);
+});
+
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+var JAVA_KEYWORDS = ['public','private','protected','static','final','class','interface','enum','extends','implements',
+  'new','return','void','if','else','for','while','try','catch','throw','throws','this','super','synchronized',
+  'volatile','abstract','package','import','int','boolean','long','double','float','char','byte','short','null',
+  'true','false','instanceof','break','continue','default','switch','case'];
+function highlightJava(code){
+  var out = esc(code);
+  out = out.replace(/(\/\/.*$)/gm, '\u0001$1\u0002');
+  out = out.replace(/("(?:[^"\\]|\\.)*")/g, '\u0003$1\u0002');
+  out = out.replace(/\b(\d+)\b/g, '\u0004$1\u0002');
+  var kwPattern = new RegExp('\\b(' + JAVA_KEYWORDS.join('|') + ')\\b', 'g');
+  out = out.replace(kwPattern, '\u0005$1\u0002');
+  out = out.replace(/\b([A-Z][A-Za-z0-9_]*)\b/g, '\u0006$1\u0002');
+  out = out
+    .replace(/\u0001/g, '<span class="tok-com">').replace(/\u0002/g, '</span>')
+    .replace(/\u0003/g, '<span class="tok-str">').replace(/\u0004/g, '<span class="tok-num">')
+    .replace(/\u0005/g, '<span class="tok-kw">').replace(/\u0006/g, '<span class="tok-typ">');
+  return out;
+}
+document.querySelectorAll('.code-wrap pre code').forEach(function(el){
+  el.innerHTML = highlightJava(el.textContent);
+});
+document.querySelectorAll('.copy-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pre = btn.closest('.code-wrap').querySelector('pre');
+    var text = pre ? pre.textContent : '';
+    try{
+      navigator.clipboard.writeText(text).then(function(){
+        var old = btn.textContent; btn.textContent = 'Copied!';
+        setTimeout(function(){ btn.textContent = old; }, 1400);
+      });
+    }catch(e){}
+  });
+});
+
+var sections = Array.prototype.slice.call(document.querySelectorAll('main section[id^="s"]'));
+var tocLinks = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+function onScroll(){
+  var current = sections[0];
+  for(var i=0;i<sections.length;i++){
+    if(sections[i].getBoundingClientRect().top - 70 <= 0) current = sections[i];
+  }
+  if(!current) return;
+  tocLinks.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + current.id); });
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+
+/* ===== Section 4: collapse animation ===== */
+(function(){
+  var box = document.getElementById('collapse-box');
+  var caption = document.getElementById('collapse-caption');
+  var btn = document.getElementById('collapse-btn');
+  var reset = document.getElementById('collapse-reset');
+  var collapsed = false;
+  function render(){
+    if(collapsed){
+      box.textContent = 'Order::new';
+      box.classList.add('short');
+      caption.textContent = 'Same behavior, shorter syntax. "new" became the method name on the right of ::.';
+      btn.disabled = true;
+    } else {
+      box.textContent = 'id -> new Order(id)';
+      box.classList.remove('short');
+      caption.textContent = 'This is a lambda that forwards its argument into a new Order(...) call.';
+      btn.disabled = false;
+    }
+  }
+  btn.addEventListener('click', function(){ collapsed = true; render(); });
+  reset.addEventListener('click', function(){ collapsed = false; render(); });
+  render();
+})();
+
+})();
+</script>
+
+</body>
+</html>

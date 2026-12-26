@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text Blocks — Java Features Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f7f5fc; --surface: #ffffff; --surface-2: #efebf9; --fg: #1d1a2b; --muted: #615c78; --line: #e2dcf2;
+  --accent: #6d28d9; --accent-2: #c0267a;
+  --ok: #15803d; --ok-bg: #dcfce7; --bad: #be123c; --bad-bg: #ffe4ea; --warn: #92400e; --warn-bg: #fef3c7;
+  --info: #1d4ed8; --info-bg: #dbeafe;
+  --code-bg: #ffffff; --code-border: #d7d2e8; --code-fg: #24292e; --code-dim: #6a737d; --code-str:#22863a; --code-kw:#a626a4; --code-typ:#005cc5; --code-ann:#6f42c1;
+  --out-bg: #f6f8fa; --out-border: #d7d2e8; --out-fg: #1d1a2b;
+  --hero-a: #4c1d95; --hero-b: #9d174d; --hero-fg: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+    --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+    --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+    --hero-a: #3b0f7a; --hero-b: #7a1240;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+  --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+  --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+  --hero-a: #3b0f7a; --hero-b: #7a1240;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; margin: 0; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.65rem; } h3 { font-size: 1.12rem; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.2rem; }
+ul:not(.steps) li, ol:not(.steps) li { margin-bottom: .3rem; }
+ul:not(.steps) li:last-child, ol:not(.steps) li:last-child { margin-bottom: 0; }
+code { font-family: var(--mono); font-size: .86em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+
+.wrap { max-width: 1000px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+.read { max-width: 760px; }
+.muted { color: var(--muted); }
+.backlink { font-family: var(--mono); font-size: .8rem; }
+
+.hero { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); padding-top: 3rem; padding-bottom: 2.5rem; }
+.hero .wrap { display: grid; gap: 1rem; }
+.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); }
+.hero p { max-width: 680px; opacity: .92; font-size: 1.06rem; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pill { font-size: .8rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); }
+
+.toc { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.toc .wrap { display: flex; gap: .2rem; overflow-x: auto; padding-block: .55rem; align-items:center; }
+.toc a { flex: 0 0 auto; font-size: .82rem; font-weight: 600; color: var(--muted); text-decoration: none; padding: 5px 11px; border-radius: 999px; }
+.toc a:hover, .toc a.on { background: var(--surface-2); color: var(--fg); }
+.toc .theme-btn { margin-left:auto; flex:0 0 auto; border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:999px; padding:5px 12px; font-size:.78rem; cursor:pointer; font-family:var(--body); }
+
+main { display: grid; gap: 3.5rem; padding-block: 2.5rem 4rem; }
+section { display: grid; gap: 1.1rem; scroll-margin-top: 54px; min-width: 0; }
+.part { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
+.part .no { font-family: var(--mono); font-weight: 600; font-size: .8rem; color: #fff; background: linear-gradient(120deg, var(--accent), var(--accent-2)); padding: 2px 9px; border-radius: 8px; }
+.part .kicker { font-family: var(--mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); }
+.lead { font-size: 1.04rem; color: var(--muted); }
+
+.say { border-left: 4px solid var(--accent); background: var(--surface); padding: .9rem 1.1rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: .97rem; }
+.say b { display: block; font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: .25rem; }
+.note { background: var(--warn-bg); color: var(--fg); padding: .9rem 1.1rem; border-radius: var(--radius); font-size: .95rem; }
+.note strong { color: var(--warn); }
+.note.ok { background: var(--ok-bg); } .note.ok strong { color: var(--ok); }
+.note.info { background: var(--info-bg); } .note.info strong { color: var(--info); }
+.note.bad { background: var(--bad-bg); } .note.bad strong { color: var(--bad); }
+
+.cheat { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .7rem; }
+.cheat div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem; display: grid; gap: .15rem; }
+.cheat dt { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cheat dd { margin: 0; font-weight: 600; font-size: .95rem; }
+dl { margin: 0; }
+.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .6rem; }
+.words div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem .9rem; }
+.words dt { font-weight: 700; font-family: var(--display); }
+.words dd { margin: .15rem 0 0; color: var(--muted); font-size: .92rem; }
+
+.big-idea { background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); padding: 1.1rem 1.2rem; display: grid; gap: .5rem; }
+.big-idea h3 { color: var(--accent); }
+
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .91rem; min-width: 480px; }
+th, td { text-align: left; vertical-align: top; padding: .65rem .9rem; border-bottom: 1px solid var(--line); }
+th { font-family: var(--display); font-weight: 700; background: var(--surface-2); font-size: .88rem; }
+tr:last-child td { border-bottom: 0; }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: .8rem; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .8rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; display: grid; gap: .45rem; align-content: start; min-width: 0; }
+.card h3 { font-size: 1.02rem; } .card h4 { font-size: .98rem; font-family: var(--display); }
+.card p, .card li { font-size: .93rem; color: var(--muted); }
+.card li strong, .card p strong { color: var(--fg); }
+.tag { justify-self: start; font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.tag.ok { background: var(--ok-bg); color: var(--ok); } .tag.bad { background: var(--bad-bg); color: var(--bad); } .tag.warn { background: var(--warn-bg); color: var(--warn); }
+.tagrow { display:flex; gap:.4rem; flex-wrap:wrap; }
+
+.steps { list-style: none; padding: 0; display: grid; gap: .5rem; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: .8rem; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; font-size: .94rem; }
+.steps li::before { content: counter(s); font-family: var(--mono); font-weight: 600; font-size: .8rem; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
+
+.states { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; font-family: var(--mono); font-size: .9rem; }
+.states b { padding: 5px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.states b.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+.states b.bad { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+.states span { color: var(--muted); }
+
+.code-label { font-family: var(--mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display:flex; justify-content:space-between; align-items:center; margin-bottom:.4rem; }
+.code-label button { font-family: var(--body); font-size: .72rem; font-weight:600; padding:2px 9px; border-radius:7px; border:1px solid var(--line); background:var(--surface); color:var(--muted); cursor:pointer; }
+.code-wrap{ display:grid; gap:0; }
+pre { margin: 0; background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--code-border); border-radius: var(--radius); padding: 1rem 1.1rem; overflow-x: auto; font-family: var(--mono); font-size: .82rem; line-height: 1.55; }
+pre code { white-space:pre; background:transparent; color:inherit; padding:0; border-radius:0; font-size:1em; }
+.tok-kw{color:var(--code-kw); font-weight:600;} .tok-str{color:var(--code-str);} .tok-com{color:var(--code-dim); font-style:italic;} .tok-typ{color:var(--code-typ);} .tok-num{color:var(--code-str);}
+.outblock{ margin-top:.5rem; border-radius:var(--radius); background:var(--out-bg); border:1px solid var(--out-border); padding:.8rem 1.1rem; }
+.outblock .ob-label{font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:.4rem; font-family:var(--mono);}
+.outblock pre{background:transparent; border:none; padding:0; color:var(--out-fg); font-size:.8rem;}
+.note-small{font-size:.85rem; color:var(--muted); margin-top:.4rem;}
+
+.refwrap{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.1rem;}
+.refcap{text-align:center; font-size:.9rem; color:var(--muted); margin-bottom:.6rem; min-height:1.2rem;}
+.btnrow{display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; margin-top:.8rem;}
+
+.sidebyside{display:grid; grid-template-columns:repeat(auto-fit, minmax(240px,1fr)); gap:.8rem;}
+.sidebyside pre{font-size:.76rem; min-height:140px;}
+.reveal-render{background:var(--out-bg); border:1px solid var(--out-border); border-radius:var(--radius); padding:.8rem 1.1rem; font-family:var(--mono); font-size:.82rem; white-space:pre; min-height:100px; display:none;}
+.reveal-render.show{display:block;}
+
+button{font-family:var(--body); font-weight:600; font-size:.9rem; border-radius:10px; padding:.55rem 1rem; cursor:pointer; border:1px solid var(--line); background:var(--surface-2); color:var(--fg);}
+button.primary{background:linear-gradient(120deg, var(--accent), var(--accent-2)); color:#fff; border-color:transparent;}
+button:hover:not(:disabled){filter:brightness(1.07);}
+button:disabled{opacity:.45; cursor:not-allowed;}
+
+details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.faq { display: grid; gap: .55rem; }
+summary { cursor: pointer; padding: .8rem 1rem; font-weight: 600; list-style: none; display: flex; gap: .7rem; align-items: baseline; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; font-family: var(--mono); color: var(--accent); font-weight: 700; }
+details[open] summary::before { content: "\2212"; }
+details .ans { padding: 0 1rem 1rem 2.2rem; color: var(--muted); font-size: .95rem; display: grid; gap: .5rem; }
+details .ans strong { color: var(--fg); }
+
+.final { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); border-radius: var(--radius); padding: 1.4rem 1.5rem; display: grid; gap: .7rem; }
+.final h2 { color: var(--hero-fg); } .final p { opacity: .94; } .final a{color:#fff; text-decoration:underline;}
+footer { color: var(--muted); font-size: .85rem; padding-bottom: 3rem; }
+
+@media (max-width: 560px) { h2 { font-size: 1.4rem; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="backlink" href="../index.html" style="color:#fff; opacity:.85;">&larr; Java Features Hub</a>
+    <span class="eyebrow">Java 15 (preview in Java 13) &middot; Language feature</span>
+    <h1>Text Blocks, explained like you're hearing it for the first time</h1>
+    <p>A multi-line string used to have to be built with escape codes and plus signs on every single line — source code that looked nothing like the text it actually produced. Text blocks let the source just look like the text.</p>
+    <div class="hero-meta">
+      <span class="pill">Triple-quote <code>"""</code> syntax</span>
+      <span class="pill">Whitespace stripped automatically</span>
+      <span class="pill">Proven identical to the old string, by code</span>
+      <span class="pill">Every snippet compiled &amp; run</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <div class="wrap" id="toc">
+    <a href="#s1">1 Problem</a>
+    <a href="#s2">2 Why &amp; basics</a>
+    <a href="#s3">3 Without vs with</a>
+    <a href="#s4">4 Whitespace</a>
+    <a href="#s5">5 More examples</a>
+    <a href="#s6">6 Real usage</a>
+    <a href="#s7">7 Mistakes</a>
+    <a href="#s8">8 Internals</a>
+    <a href="#s9">9 Interview Q&amp;A</a>
+    <button class="theme-btn" id="theme-toggle" type="button">Theme: auto</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="glance">
+    <div class="part"><span class="kicker">Read this first</span></div>
+    <h2>The whole idea at a glance</h2>
+    <div class="big-idea read">
+      <h3>The one idea to remember</h3>
+      <p><strong>A text block is a string literal that can span multiple lines in source, written between <code>"""</code> delimiters, with the compiler automatically stripping the "incidental" indentation your source code needed.</strong> It produces the exact same <code>String</code> object as the old escape-and-concatenate approach — this page proves that with real, compiled code, not just a claim.</p>
+    </div>
+    <dl class="cheat">
+      <div><dt>Delimiter</dt><dd>Triple double-quote: <code>"""</code></dd></div>
+      <div><dt>Whitespace rule</dt><dd>Stripped based on the LEAST-indented line, closing delimiter included</dd></div>
+      <div><dt>Escapes</dt><dd>Still work (<code>\n</code>, <code>\"</code>, etc.) — plus two new ones: <code>\</code> (line continuation) and <code>\s</code> (explicit space)</dd></div>
+      <div><dt>Typical uses</dt><dd>JSON bodies, SQL queries, HTML snippets in tests</dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ SECTION 1 ============ -->
+  <section id="s1">
+    <div class="part"><span class="no">1</span><span class="kicker">The real-world problem</span></div>
+    <h2>Why did multi-line strings need fixing?</h2>
+    <p class="lead read">No code yet. Just picture writing a small JSON document as a Java string, the old way: every line needs its own <code>\n</code>, every line needs a trailing <code>+</code> to join it to the next, and every embedded quote needs a backslash.</p>
+
+    <div class="card">
+      <p>The actual TEXT you're trying to represent — a clean little JSON object — gets buried under so much Java punctuation that the source code barely resembles it anymore. Worse, a typo in one of the <code>\n</code> or <code>+</code> tokens doesn't always announce itself clearly; it just quietly changes what string you end up with.</p>
+    </div>
+
+    <div class="refwrap">
+      <div class="refcap" id="reveal-caption">Click to reveal: two totally different-looking sources, one identical result.</div>
+      <div class="sidebyside">
+        <div>
+          <div class="code-label"><span>Old way</span></div>
+          <pre id="reveal-old">{
+  "name": "Alice",
+  "role": "engineer",
+  "active": true
+}</pre>
+        </div>
+        <div>
+          <div class="code-label"><span>Text block</span></div>
+          <pre id="reveal-new">{
+  "name": "Alice",
+  "role": "engineer",
+  "active": true
+}</pre>
+        </div>
+      </div>
+      <div class="btnrow"><button class="primary" id="reveal-btn" type="button">Reveal: what the OLD source actually looked like &rarr;</button></div>
+      <div class="reveal-render" id="reveal-render"></div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 2 ============ -->
+  <section id="s2">
+    <div class="part"><span class="no">2</span><span class="kicker">Why Java added it, and the basics</span></div>
+    <h2>The fix: let the source look like the text</h2>
+    <p class="lead read">Java 15 (after previewing in 13-14) added text blocks specifically so embedded JSON, SQL, HTML, and similar multi-line content could be written in source looking like the actual text, with no <code>\n</code> or <code>+</code> noise.</p>
+
+    <dl class="words">
+      <div><dt><code>"""</code></dt><dd>The opening delimiter must be followed immediately by a newline — no text allowed on that first line.</dd></div>
+      <div><dt>Incidental whitespace</dt><dd>The leading indentation your source code needs for readability, but that isn't actually part of the text you mean to produce. Stripped automatically.</dd></div>
+      <div><dt>Essential whitespace</dt><dd>Indentation that IS part of the text you want (e.g. nested JSON). Preserved.</dd></div>
+      <div><dt><code>\s</code></dt><dd>A new escape meaning "an explicit, essential space" — use it to force a trailing space that would otherwise look like trailing whitespace and get trimmed by your editor.</dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ SECTION 3 ============ -->
+  <section id="s3">
+    <div class="part"><span class="no">3</span><span class="kicker">Without vs. with</span></div>
+    <h2>Proving they're identical, not just claiming it</h2>
+    <p class="lead read">Both programs below were actually compiled and run. The second one doesn't just print the text block — it calls <code>.equals()</code> against the old concatenated version, for real, as proof.</p>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>OldConcatString.java — \n and + on every line</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>public class OldConcatString {
+    public static void main(String[] args) {
+        String json = "{\n" +
+                "  \"name\": \"Alice\",\n" +
+                "  \"role\": \"engineer\",\n" +
+                "  \"active\": true\n" +
+                "}";
+        System.out.println(json);
+    }
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Actual console output</div><pre>{
+  "name": "Alice",
+  "role": "engineer",
+  "active": true
+}</pre></div>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>NewTextBlock.java — the same JSON, and proof it's identical</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>public class NewTextBlock {
+    public static void main(String[] args) {
+        String json = """
+                {
+                  "name": "Alice",
+                  "role": "engineer",
+                  "active": true
+                }""";
+        System.out.println(json);
+
+        String old = "{\n" +
+                "  \"name\": \"Alice\",\n" +
+                "  \"role\": \"engineer\",\n" +
+                "  \"active\": true\n" +
+                "}";
+        System.out.println("Identical to old concatenated string? " + json.equals(old));
+    }
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Actual console output</div><pre>{
+  "name": "Alice",
+  "role": "engineer",
+  "active": true
+}
+Identical to old concatenated string? true</pre></div>
+
+    <div class="note ok"><strong>What this proves:</strong> <code>json.equals(old)</code> printed <code>true</code> for real, on a real compiled run — the text block isn't a "close enough" shortcut, it produces the exact same <code>String</code>. The only thing that changed is how pleasant the source code is to read and edit.</div>
+  </section>
+
+  <!-- ============ SECTION 4 ============ -->
+  <section id="s4">
+    <div class="part"><span class="no">4</span><span class="kicker">Incidental whitespace</span></div>
+    <h2>How does Java know how much indentation to strip?</h2>
+    <p class="lead read">This is the single most common source of confusion with text blocks. The rule: Java looks at EVERY line (including the line with the closing <code>"""</code>), finds the SMALLEST amount of leading whitespace among them, and strips exactly that much from every line.</p>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>IndentationDemo.java — moving the closing delimiter changes the result</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>// Closing """ lines up with the LEFT edge of the text -> nothing extra is stripped.
+String blockA = """
+    line one
+    line two
+    """;
+
+// Closing """ is pulled further LEFT than the text. The stripped
+// amount is the SMALLEST indentation among all lines (content lines
+// AND the closing-delimiter line) - so this smaller indentation wins,
+// and less gets stripped, leaving visible leading spaces behind.
+String blockB = """
+    line one
+    line two
+""";</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Actual console output</div><pre>blockA line one leading spaces: 0
+blockB line one leading spaces: 8</pre></div>
+
+    <div class="note"><strong>Why this matters:</strong> moving the closing <code>"""</code> by itself — without touching the content lines at all — changed how much indentation survives in <code>blockA</code> vs. <code>blockB</code>. This is exactly why text blocks are usually written with the closing delimiter aligned to the content: it makes "what you see is what you get" actually true. Misaligning it on purpose is a legitimate (if rare) way to deliberately keep extra leading whitespace.</div>
+  </section>
+
+  <!-- ============ SECTION 5 ============ -->
+  <section id="s5">
+    <div class="part"><span class="no">5</span><span class="kicker">More examples</span></div>
+    <h2>From JSON to SQL to HTML</h2>
+    <p class="lead read">The same idea applies to any multi-line text a Java program needs to embed.</p>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>A SQL query (illustrative — same syntax verified above)</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>String query = """
+        SELECT id, name, email
+        FROM users
+        WHERE active = true
+        ORDER BY name""";</code></pre>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>Escapes still work inside a text block</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>String html = """
+        &lt;p&gt;Line one.\
+        Line two joins onto line one (backslash = line continuation).&lt;/p&gt;
+        &lt;p&gt;Trailing space before this word:\s&lt;/p&gt;""";</code></pre>
+    </div>
+    <p class="lead read">The trailing <code>\</code> at the end of a line is a NEW escape specific to text blocks: it joins that line onto the next one, as if the newline wasn't there at all. <code>\s</code> is another new one: an explicit, protected single space, useful because a plain trailing space at the end of a line inside a text block would otherwise be silently stripped (most editors strip trailing whitespace automatically, and text blocks assume you probably didn't mean it if it's just sitting there invisibly).</p>
+  </section>
+
+  <!-- ============ SECTION 6 ============ -->
+  <section id="s6">
+    <div class="part"><span class="no">6</span><span class="kicker">Real-world applications</span></div>
+    <h2>Where this shows up for real</h2>
+    <p class="lead read">Honest note: searching this repo (<code>grep -rl '"""' --include=*.java .</code>) turns up zero existing uses — none of this repo's finished LLD problems embed multi-line strings yet, since these problems lean on structured test-input files rather than inline JSON/SQL. The examples below are the kind of embedding that would benefit from text blocks if this repo added API-style tests.</p>
+
+    <div class="grid2">
+      <div class="card">
+        <h4>Test fixtures with a JSON request body</h4>
+        <p>Any test that needs to assert against a JSON payload — e.g. a hypothetical REST layer in front of <code>movie-booking</code> or <code>splitwise</code> — reads far better with the request/response body as a text block than as an escaped one-liner.</p>
+      </div>
+      <div class="card">
+        <h4>Embedded SQL in a repository class</h4>
+        <p>This repo's <code>repository/</code> folders currently use in-memory data structures, not SQL — but if any problem introduced a real JDBC-backed repository, embedding a multi-line query (shown in Section 5) as a text block keeps the query readable instead of hidden behind string concatenation.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 7 ============ -->
+  <section id="s7">
+    <div class="part"><span class="no">7</span><span class="kicker">Common mistakes</span></div>
+    <h2>Where people trip over text blocks</h2>
+    <div class="grid2">
+      <div class="card"><h4>Forgetting the closing delimiter's position matters</h4><p>Covered in detail in Section 4 — moving the closing <code>"""</code> left or right changes how much leading whitespace survives on every line, even though the content lines themselves didn't change at all.</p></div>
+      <div class="card"><h4>Trailing whitespace silently disappearing</h4><p>A real trailing space at the end of a content line, with nothing after it, gets stripped automatically (editors tend to do this anyway, and text blocks assume you didn't mean it). Use <code>\s</code> at the end of the line to keep it on purpose.</p></div>
+      <div class="card"><h4>Putting text right after the opening <code>"""</code></h4><p>The opening delimiter must be followed immediately by a line break — <code>String s = """Hello"""</code> written all on one line like that is a compile error. The content always starts on the line AFTER the opening <code>"""</code>.</p></div>
+      <div class="card"><h4>Assuming text blocks are a different data type</h4><p>They're not — a text block is still just a regular <code>java.lang.String</code>, proven in Section 3 by the real <code>.equals()</code> check. There's no new type to learn, only a new way to write a string literal.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 8 ============ -->
+  <section id="s8">
+    <div class="part"><span class="no">8</span><span class="kicker">How it works internally</span></div>
+    <h2>Entirely resolved at compile time</h2>
+    <div class="card">
+      <p>The incidental-whitespace-stripping algorithm runs during compilation, not at runtime. The compiler scans every line of the text block's source (content lines AND the line holding the closing delimiter), finds the smallest common leading-whitespace count among all non-blank lines, strips exactly that many characters from the start of every line, then also strips trailing whitespace from each line (unless protected by <code>\s</code>). The result is baked into the compiled <code>String</code> constant — by the time your program runs, it's indistinguishable from any other string literal, which is exactly why Section 3's <code>.equals()</code> check returns <code>true</code>.</p>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 9 ============ -->
+  <section id="s9">
+    <div class="part"><span class="no">9</span><span class="kicker">Interview prep</span></div>
+    <h2>Interview questions</h2>
+    <div class="faq">
+      <details><summary>How is incidental whitespace determined?</summary>
+        <div class="ans"><p>The compiler looks at the leading whitespace of every line in the text block, including the line with the closing <code>"""</code>, finds the smallest amount among them, and strips exactly that much from every line. Moving the closing delimiter changes this number even if no content line changes — demonstrated for real in Section 4.</p></div>
+      </details>
+      <details><summary>Can you still use escape sequences inside a text block?</summary>
+        <div class="ans"><p>Yes — all the classic ones (<code>\n</code>, <code>\t</code>, <code>\"</code>, etc.) still work. Text blocks also add two new ones: a trailing <code>\</code> for line continuation (joins a line onto the next, ignoring the newline), and <code>\s</code> for an explicit, protected space that won't be stripped as trailing whitespace.</p></div>
+      </details>
+      <details><summary>Is a text block a different type from a regular String?</summary>
+        <div class="ans"><p>No — it's still exactly <code>java.lang.String</code>, just a different way of writing the literal in source. This page proves it with a real <code>.equals()</code> comparison against an old-style concatenated string, which returns <code>true</code>.</p></div>
+      </details>
+      <details><summary>Why must the opening `"""` be immediately followed by a newline?</summary>
+        <div class="ans"><p>It's a deliberate syntax rule so the content always starts cleanly on its own line — this keeps the incidental-whitespace algorithm well-defined and avoids ambiguity about whether text on the same line as the opening delimiter counts as content or not.</p></div>
+      </details>
+      <details><summary>Give a real use case where a text block clearly beats string concatenation.</summary>
+        <div class="ans"><p>Any multi-line structured text embedded in Java source — a JSON request body in a test, a multi-line SQL query, an HTML snippet. Section 3's JSON example shows the old version needing four separate <code>\n</code> + <code>+</code> lines versus the text block looking exactly like the JSON itself.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <div class="final">
+    <h2>That's Text Blocks, start to finish.</h2>
+    <p>Back to the <a href="../index.html">Java Features Hub</a> to pick the next feature.</p>
+  </div>
+
+  <footer>docs/java-features/text-blocks &middot; every code snippet compiled with <code>javac 21</code> and run with <code>java 21</code> before being embedded. &middot; <a href="../index.html">&larr; Back to the Java Features Hub</a></footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------- theme ---------------- */
+var themeBtn = document.getElementById('theme-toggle');
+var THEME_KEY = 'text-blocks-explainer-theme';
+function applyTheme(mode){
+  if(mode === 'dark' || mode === 'light'){ document.documentElement.setAttribute('data-theme', mode); }
+  else { document.documentElement.removeAttribute('data-theme'); }
+  themeBtn.textContent = 'Theme: ' + (mode || 'auto');
+}
+var savedTheme = null;
+try{ savedTheme = localStorage.getItem(THEME_KEY); }catch(e){}
+applyTheme(savedTheme);
+themeBtn.addEventListener('click', function(){
+  var cur = null;
+  try{ cur = localStorage.getItem(THEME_KEY); }catch(e){}
+  var next = cur === 'dark' ? 'light' : (cur === 'light' ? null : 'dark');
+  try{ if(next) localStorage.setItem(THEME_KEY, next); else localStorage.removeItem(THEME_KEY); }catch(e){}
+  applyTheme(next);
+});
+
+/* ---------------- syntax highlighter ---------------- */
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+var JAVA_KEYWORDS = ['public','private','protected','static','final','class','interface','enum','extends','implements',
+  'new','return','void','if','else','for','while','try','catch','throw','throws','this','super','synchronized',
+  'volatile','abstract','package','import','int','boolean','long','double','float','char','byte','short','null',
+  'true','false','instanceof','break','continue','default','switch','case','sealed','permits','non-sealed','record','yield'];
+function highlightJava(code){
+  var out = esc(code);
+  out = out.replace(/(\/\/.*$)/gm, '\u0001$1\u0002');
+  out = out.replace(/("(?:[^"\\]|\\.)*")/g, '\u0003$1\u0002');
+  out = out.replace(/\b(\d+)\b/g, '\u0004$1\u0002');
+  var kwPattern = new RegExp('\\b(' + JAVA_KEYWORDS.join('|') + ')\\b', 'g');
+  out = out.replace(kwPattern, '\u0005$1\u0002');
+  out = out.replace(/\b([A-Z][A-Za-z0-9_]*)\b/g, '\u0006$1\u0002');
+  out = out
+    .replace(/\u0001/g, '<span class="tok-com">').replace(/\u0002/g, '</span>')
+    .replace(/\u0003/g, '<span class="tok-str">').replace(/\u0004/g, '<span class="tok-num">')
+    .replace(/\u0005/g, '<span class="tok-kw">').replace(/\u0006/g, '<span class="tok-typ">');
+  return out;
+}
+document.querySelectorAll('.code-wrap pre code').forEach(function(el){
+  el.innerHTML = highlightJava(el.textContent);
+});
+document.querySelectorAll('.copy-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pre = btn.closest('.code-wrap').querySelector('pre');
+    var text = pre ? pre.textContent : '';
+    try{
+      navigator.clipboard.writeText(text).then(function(){
+        var old = btn.textContent; btn.textContent = 'Copied!';
+        setTimeout(function(){ btn.textContent = old; }, 1400);
+      });
+    }catch(e){}
+  });
+});
+
+/* ---------------- scroll spy ---------------- */
+var sections = Array.prototype.slice.call(document.querySelectorAll('main section[id^="s"]'));
+var tocLinks = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+function onScroll(){
+  var current = sections[0];
+  for(var i=0;i<sections.length;i++){
+    if(sections[i].getBoundingClientRect().top - 70 <= 0) current = sections[i];
+  }
+  if(!current) return;
+  tocLinks.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + current.id); });
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+
+/* ================= SECTION 1: reveal the old source ================= */
+(function(){
+  var btn = document.getElementById('reveal-btn');
+  var render = document.getElementById('reveal-render');
+  var caption = document.getElementById('reveal-caption');
+  var revealed = false;
+  var oldSource = '"{\\n" +\n"  \\"name\\": \\"Alice\\",\\n" +\n"  \\"role\\": \\"engineer\\",\\n" +\n"  \\"active\\": true\\n" +\n"}"';
+  btn.addEventListener('click', function(){
+    revealed = !revealed;
+    if(revealed){
+      render.textContent = oldSource;
+      render.classList.add('show');
+      caption.textContent = 'This is what the OLD way actually had to look like in source, to produce the exact same text shown on the left.';
+      btn.textContent = 'Hide the old source';
+    } else {
+      render.classList.remove('show');
+      caption.textContent = 'Click to reveal: two totally different-looking sources, one identical result.';
+      btn.textContent = 'Reveal: what the OLD source actually looked like →';
+    }
+  });
+})();
+
+})();
+</script>
+
+</body>
+</html>

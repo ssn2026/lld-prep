@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Default Methods — Java 8+ Features Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f7f5fc; --surface: #ffffff; --surface-2: #efebf9; --fg: #1d1a2b; --muted: #615c78; --line: #e2dcf2;
+  --accent: #6d28d9; --accent-2: #c0267a;
+  --ok: #15803d; --ok-bg: #dcfce7; --bad: #be123c; --bad-bg: #ffe4ea; --warn: #92400e; --warn-bg: #fef3c7;
+  --info: #1d4ed8; --info-bg: #dbeafe;
+  --code-bg: #ffffff; --code-border: #d7d2e8; --code-fg: #24292e; --code-dim: #6a737d; --code-str:#22863a; --code-kw:#a626a4; --code-typ:#005cc5; --code-ann:#6f42c1;
+  --out-bg: #f6f8fa; --out-border: #d7d2e8; --out-fg: #1d1a2b;
+  --hero-a: #4c1d95; --hero-b: #9d174d; --hero-fg: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+    --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+    --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+    --hero-a: #3b0f7a; --hero-b: #7a1240;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+  --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+  --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+  --hero-a: #3b0f7a; --hero-b: #7a1240;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; margin: 0; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.65rem; } h3 { font-size: 1.12rem; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.2rem; }
+ul:not(.steps) li, ol:not(.steps) li { margin-bottom: .3rem; }
+ul:not(.steps) li:last-child, ol:not(.steps) li:last-child { margin-bottom: 0; }
+code { font-family: var(--mono); font-size: .86em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+
+.wrap { max-width: 1000px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.read { max-width: 760px; }
+.muted { color: var(--muted); }
+.backlink { display: inline-block; font-size: .85rem; font-weight: 600; margin-bottom: .6rem; text-decoration: none; }
+
+.hero { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg);
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 3rem); padding-bottom: 2.5rem; }
+.hero .wrap { display: grid; gap: 1rem; }
+.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); }
+.hero p { max-width: 680px; opacity: .92; font-size: 1.06rem; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pill { font-size: .8rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); }
+.hero .backlink { color: #fff; opacity: .85; }
+
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.toc .wrap { display: flex; gap: .2rem; overflow-x: auto; padding-block: .55rem; scrollbar-width: thin; align-items:center; }
+.toc a { flex: 0 0 auto; font-size: .82rem; font-weight: 600; color: var(--muted); text-decoration: none; padding: 5px 11px; border-radius: 999px; }
+.toc a:hover, .toc a.on { background: var(--surface-2); color: var(--fg); }
+.toc .theme-btn { margin-left:auto; flex:0 0 auto; border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:999px; padding:5px 12px; font-size:.78rem; cursor:pointer; font-family:var(--body); }
+
+main { display: grid; gap: 3.5rem; padding-block: 2.5rem 4rem; }
+section { display: grid; gap: 1.1rem; scroll-margin-top: 54px; min-width: 0; }
+.part { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
+.part .no { font-family: var(--mono); font-weight: 600; font-size: .8rem; color: #fff; background: linear-gradient(120deg, var(--accent), var(--accent-2)); padding: 2px 9px; border-radius: 8px; }
+.part .kicker { font-family: var(--mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); }
+.lead { font-size: 1.04rem; color: var(--muted); }
+
+.say { border-left: 4px solid var(--accent); background: var(--surface); padding: .9rem 1.1rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: .97rem; }
+.say b { display: block; font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: .25rem; }
+.note { background: var(--warn-bg); color: var(--fg); padding: .9rem 1.1rem; border-radius: var(--radius); font-size: .95rem; }
+.note strong { color: var(--warn); }
+.note.ok { background: var(--ok-bg); } .note.ok strong { color: var(--ok); }
+.note.info { background: var(--info-bg); } .note.info strong { color: var(--info); }
+.note.bad { background: var(--bad-bg); } .note.bad strong { color: var(--bad); }
+
+.cheat { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .7rem; }
+.cheat div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem; display: grid; gap: .15rem; }
+.cheat dt { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cheat dd { margin: 0; font-weight: 600; font-size: .95rem; }
+dl { margin: 0; }
+.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .6rem; }
+.words div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem .9rem; }
+.words dt { font-weight: 700; font-family: var(--display); }
+.words dd { margin: .15rem 0 0; color: var(--muted); font-size: .92rem; }
+
+.big-idea { background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); padding: 1.1rem 1.2rem; display: grid; gap: .5rem; }
+.big-idea h3 { color: var(--accent); }
+
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .91rem; min-width: 480px; }
+th, td { text-align: left; vertical-align: top; padding: .65rem .9rem; border-bottom: 1px solid var(--line); }
+th { font-family: var(--display); font-weight: 700; background: var(--surface-2); font-size: .88rem; }
+tr:last-child td { border-bottom: 0; }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: .8rem; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .8rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; display: grid; gap: .45rem; align-content: start; min-width: 0; }
+.card h3 { font-size: 1.02rem; } .card h4 { font-size: .98rem; font-family: var(--display); }
+.card p, .card li { font-size: .93rem; color: var(--muted); }
+.card li strong, .card p strong { color: var(--fg); }
+.tag { justify-self: start; font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.tag.ok { background: var(--ok-bg); color: var(--ok); } .tag.bad { background: var(--bad-bg); color: var(--bad); } .tag.warn { background: var(--warn-bg); color: var(--warn); }
+.tagrow { display:flex; gap:.4rem; flex-wrap:wrap; }
+
+.steps { list-style: none; padding: 0; display: grid; gap: .5rem; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: .8rem; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; font-size: .94rem; }
+.steps li::before { content: counter(s); font-family: var(--mono); font-weight: 600; font-size: .8rem; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
+
+.states { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; font-family: var(--mono); font-size: .9rem; }
+.states b { padding: 5px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.states b.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+.states b.bad { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+.states span { color: var(--muted); }
+
+.code-label { font-family: var(--mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display:flex; justify-content:space-between; align-items:center; margin-bottom:.4rem; }
+.code-label button { font-family: var(--body); font-size: .72rem; font-weight:600; padding:2px 9px; border-radius:7px; border:1px solid var(--line); background:var(--surface); color:var(--muted); cursor:pointer; }
+.code-wrap{ display:grid; gap:0; }
+pre { margin: 0; background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--code-border); border-radius: var(--radius); padding: 1rem 1.1rem; overflow-x: auto; font-family: var(--mono); font-size: .82rem; line-height: 1.55; }
+pre code { white-space:pre; background:transparent; color:inherit; padding:0; border-radius:0; font-size:1em; }
+.tok-kw{color:var(--code-kw); font-weight:600;} .tok-str{color:var(--code-str);} .tok-com{color:var(--code-dim); font-style:italic;} .tok-typ{color:var(--code-typ);} .tok-num{color:var(--code-str);}
+.outblock{ margin-top:.5rem; border-radius:var(--radius); background:var(--out-bg); border:1px solid var(--out-border); padding:.8rem 1.1rem; }
+.outblock .ob-label{font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:.4rem; font-family:var(--mono);}
+.outblock pre{background:transparent; border:none; padding:0; color:var(--out-fg); font-size:.8rem;}
+.outblock.err pre{color:var(--bad);}
+.note-small{font-size:.85rem; color:var(--muted); margin-top:.4rem;}
+
+.refwrap{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.1rem;}
+.refcap{text-align:center; font-size:.9rem; color:var(--muted); margin-bottom:.6rem; min-height:1.2rem;}
+.btnrow{display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; margin-top:.8rem;}
+
+.diagram{display:flex; justify-content:center; align-items:flex-start; gap:2.2rem; flex-wrap:wrap; min-height:170px; padding:.5rem;}
+.ibox{display:flex; flex-direction:column; align-items:center; gap:.6rem;}
+.iface{border:2px solid var(--accent); border-radius:10px; padding:.6rem .9rem; background:var(--surface-2); font-family:var(--mono); font-size:.82rem; font-weight:700; text-align:center; min-width:150px;}
+.arrowdown{font-size:1.3rem; color:var(--muted);}
+.implbox{border:1.5px solid var(--line); border-radius:10px; padding:.55rem .8rem; font-size:.78rem; font-weight:700; background:var(--surface); color:var(--muted); min-width:110px; text-align:center; transition:all .4s ease;}
+.implbox.bad{border-color:var(--bad); background:var(--bad-bg); color:var(--bad);}
+.implbox.good{border-color:var(--ok); background:var(--ok-bg); color:var(--ok);}
+.implrow{display:flex; gap:1.2rem;}
+
+.stepper-head{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem;}
+.dots{display:flex; gap:.4rem;}
+.dots button{width:9px; height:9px; border-radius:50%; border:none; background:var(--line); cursor:pointer; padding:0;}
+.dots button.on{background:var(--accent); width:22px; border-radius:5px;}
+.variant-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.3rem;}
+.variant-card .vtitle{display:flex; align-items:center; gap:.6rem; flex-wrap:wrap;}
+.variant-card .vtitle h3{font-size:1.2rem;}
+.vtag{color:var(--muted); margin:.4rem 0 .9rem; font-size:.94rem;}
+
+button{font-family:var(--body); font-weight:600; font-size:.9rem; border-radius:10px; padding:.55rem 1rem; cursor:pointer; border:1px solid var(--line); background:var(--surface-2); color:var(--fg);}
+button.primary{background:linear-gradient(120deg, var(--accent), var(--accent-2)); color:#fff; border-color:transparent;}
+button:hover:not(:disabled){filter:brightness(1.07);}
+button:disabled{opacity:.45; cursor:not-allowed;}
+
+details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.faq { display: grid; gap: .55rem; }
+summary { cursor: pointer; padding: .8rem 1rem; font-weight: 600; list-style: none; display: flex; gap: .7rem; align-items: baseline; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; font-family: var(--mono); color: var(--accent); font-weight: 700; }
+details[open] summary::before { content: "\2212"; }
+details .ans { padding: 0 1rem 1rem 2.2rem; color: var(--muted); font-size: .95rem; display: grid; gap: .5rem; }
+details .ans strong { color: var(--fg); }
+
+.final { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); border-radius: var(--radius); padding: 1.4rem 1.5rem; display: grid; gap: .7rem; }
+.final h2 { color: var(--hero-fg); } .final p { opacity: .94; } .final a{color:#fff; text-decoration:underline;}
+footer { color: var(--muted); font-size: .85rem; padding-bottom: 3rem; }
+
+@media (max-width: 560px) { h2 { font-size: 1.4rem; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="backlink" href="../index.html">&larr; Java Features Hub</a>
+    <span class="eyebrow">Java 8 · Interface Improvements</span>
+    <h1>Default Methods: letting an interface grow without breaking anyone</h1>
+    <p>Before Java 8, adding one new method to a public interface was enough to break every class that implemented it. Default methods fixed that. We'll break a real interface on purpose, watch the real compiler error, then fix it.</p>
+    <div class="hero-meta">
+      <span class="pill">Real compiler errors, not invented ones</span>
+      <span class="pill">Diamond problem, demonstrated live</span>
+      <span class="pill">This repo's own AtmState interface</span>
+      <span class="pill">Every snippet compiled &amp; run</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <div class="wrap" id="toc">
+    <a href="#s1">1 Problem</a>
+    <a href="#s2">2 The fix</a>
+    <a href="#s3">3 Reading the code</a>
+    <a href="#s4">4 More examples</a>
+    <a href="#s5">5 Real usage</a>
+    <a href="#s6">6 Common mistakes</a>
+    <a href="#s7">7 How it works</a>
+    <a href="#s8">8 Interview Q&amp;A</a>
+    <button class="theme-btn" id="theme-toggle" type="button">Theme: auto</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="glance">
+    <div class="part"><span class="kicker">Read this first</span></div>
+    <h2>The whole idea at a glance</h2>
+    <div class="big-idea read">
+      <h3>The one idea to remember</h3>
+      <p><strong>A default method lets an interface carry a ready-made body for a method</strong>, so adding a new method to an already-published interface doesn't force every existing implementer to change. The classic real reason this exists: Java 8 needed to add <code>forEach()</code>, <code>stream()</code>, and friends to the <code>Collection</code> interface without breaking every collection class ever written, anywhere, by anyone.</p>
+    </div>
+    <dl class="cheat">
+      <div><dt>Keyword</dt><dd><code>default</code> before the method body, inside an interface</dd></div>
+      <div><dt>Introduced in</dt><dd>Java 8</dd></div>
+      <div><dt>Solves</dt><dd>Interfaces could not safely evolve after release</dd></div>
+      <div><dt>Real example in this repo</dt><dd><code>atm/src/state/AtmState.java</code></dd></div>
+      <div><dt>Biggest gotcha</dt><dd>The "diamond problem" — two defaults, same signature</dd></div>
+      <div><dt>Not inherited the same way as</dt><dd>static interface methods (see next page)</dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ SECTION 1: PROBLEM ============ -->
+  <section id="s1">
+    <div class="part"><span class="no">1</span><span class="kicker">The real-world problem</span></div>
+    <h2>Why would an interface need a "default" body at all?</h2>
+    <p class="lead read">No code yet. Just a question: once you publish an interface and other people have written classes that implement it, what happens if YOU want to add one more method to that interface later?</p>
+
+    <div class="card">
+      <p>Think of an interface as a contract you hand out to other people. It says: "if you implement me, you promise to write these methods." Dozens of classes across the world sign that contract.</p>
+      <p>Now imagine you, the interface's author, want to add one more required method to the contract. Every single class that already signed it is now instantly breaking its promise — even though those classes never did anything wrong. They just existed before your new requirement did.</p>
+      <p>This was a real, specific problem for the Java team in 2014: they wanted to add methods like <code>forEach()</code> and <code>stream()</code> to the <code>Collection</code> interface. But <code>Collection</code> had been implemented by thousands of classes, in Java's own standard library and in code written by every Java developer on the planet, over nearly 20 years. Adding a plain new abstract method would have broken all of them at once.</p>
+    </div>
+
+    <div class="refwrap">
+      <div class="refcap" id="dm-caption">Step 1: an interface with two implementers. Everything compiles today.</div>
+      <div class="diagram" id="dm-stage"></div>
+      <div class="btnrow">
+        <button id="dm-prev" type="button" disabled>&larr; Back</button>
+        <button class="primary" id="dm-next" type="button">Add a new method to the interface &rarr;</button>
+        <button id="dm-reset" type="button">Reset</button>
+      </div>
+    </div>
+    <p class="note-small">Click through the three stages — watch what happens to <code>Car</code> and <code>Bike</code> depending on HOW the new method is added.</p>
+  </section>
+
+  <!-- ============ SECTION 2: THE FIX, PROVEN WITH REAL COMPILER OUTPUT ============ -->
+  <section id="s2">
+    <div class="part"><span class="no">2</span><span class="kicker">Proving it with the real compiler</span></div>
+    <h2>Let's actually break it, then actually fix it</h2>
+    <p class="lead read">Same three stages as the animation above, but now as real Java files, really compiled with <code>javac</code>. Nothing below is invented — it's copy-pasted from an actual terminal.</p>
+
+    <div class="card">
+      <h3>Stage 1 — today: interface + two implementers, compiles fine</h3>
+      <div class="code-label"><span>Vehicle.java / Car.java / Bike.java</span></div>
+      <pre><code>public interface Vehicle {
+    void start();
+}
+
+public class Car implements Vehicle {
+    public void start() { System.out.println("Car: vroom, engine started."); }
+}
+
+public class Bike implements Vehicle {
+    public void start() { System.out.println("Bike: pedal power engaged."); }
+}</code></pre>
+      <div class="outblock"><div class="ob-label">Output (javac *.java &amp;&amp; java Main)</div><pre>Car: vroom, engine started.
+Bike: pedal power engaged.</pre></div>
+    </div>
+
+    <div class="card">
+      <h3>Stage 2 — add <code>void honk();</code> as a plain abstract method</h3>
+      <div class="code-label"><span>Vehicle.java (changed only)</span></div>
+      <pre><code>public interface Vehicle {
+    void start();
+    void honk();   <span class="tok-com">// new — no body, every implementer must now add it</span>
+}</code></pre>
+      <p>We did <strong>not</strong> touch <code>Car.java</code> or <code>Bike.java</code> at all. Recompiling them against the new interface gives this real error:</p>
+      <div class="outblock err"><div class="ob-label">Real javac output</div><pre>Bike.java:1: error: Bike is not abstract and does not override abstract method honk() in Vehicle
+public class Bike implements Vehicle {
+       ^
+Car.java:1: error: Car is not abstract and does not override abstract method honk() in Vehicle
+public class Car implements Vehicle {
+       ^
+2 errors</pre></div>
+      <div class="note bad"><strong>This is the whole problem in one error message.</strong> Two classes that were completely fine yesterday are broken today, and they didn't even change.</div>
+    </div>
+
+    <div class="card">
+      <h3>Stage 3 — add the exact same method, but as <code>default</code></h3>
+      <div class="code-label"><span>Vehicle.java (changed only)</span></div>
+      <pre><code>public interface Vehicle {
+    void start();
+    default void honk() {
+        System.out.println("Vehicle: beep beep! (default honk, no implementer changed anything)");
+    }
+}</code></pre>
+      <p>Again, <code>Car.java</code> and <code>Bike.java</code> are untouched. This time it compiles and runs:</p>
+      <div class="outblock"><div class="ob-label">Real output</div><pre>Car: vroom, engine started.
+Vehicle: beep beep! (default honk, no implementer changed anything)
+Bike: pedal power engaged.
+Vehicle: beep beep! (default honk, no implementer changed anything)</pre></div>
+      <div class="note ok"><strong>Why this works:</strong> a default method ships its own body right there on the interface. Any class that doesn't override it simply inherits that ready-made behavior — it never even has to know a new method was added.</div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 3: READING THE CODE ============ -->
+  <section id="s3">
+    <div class="part"><span class="no">3</span><span class="kicker">Reading the code, line by line</span></div>
+    <h2>What exactly makes a method "default"?</h2>
+    <ol class="steps">
+      <li><span>Write <code>default</code> right before the return type, inside the interface — this is a modifier, same spot an access modifier would go.</span></li>
+      <li><span>Give the method a real body with curly braces, exactly like a normal class method would have.</span></li>
+      <li><span>Any class implementing the interface automatically gets this behavior for free, with zero code written on their end.</span></li>
+      <li><span>Any class that WANTS different behavior can still override it, exactly like overriding any other inherited method.</span></li>
+      <li><span>You can call other abstract (not-yet-implemented) methods of the same interface from inside a default method — e.g. <code>getStatus()</code> — because by the time it actually runs, some concrete class will have supplied that method.</span></li>
+    </ol>
+    <div class="say"><b>How to say it in an interview</b>A default method is a method body that lives on the interface itself, so interfaces can gain new behavior after release without forcing every existing implementer to change. It's what let the JDK add `stream()` and `forEach()` to `Collection` without breaking the entire Java ecosystem.</div>
+  </section>
+
+  <!-- ============ SECTION 4: MORE EXAMPLES ============ -->
+  <section id="s4">
+    <div class="part"><span class="no">4</span><span class="kicker">Basic to advanced</span></div>
+    <h2>A few more examples, each a bit more advanced</h2>
+
+    <div class="card">
+      <h3>Basic — <code>List.replaceAll()</code> (Java 8, real JDK method)</h3>
+      <p><code>List</code> is an interface implemented by <code>ArrayList</code>, <code>LinkedList</code>, and many others. Java 8 added <code>replaceAll(UnaryOperator)</code> as a default method on <code>List</code> itself — every existing <code>List</code> implementation picked it up automatically, with zero changes to <code>ArrayList</code>'s or <code>LinkedList</code>'s own source code.</p>
+      <div class="code-label"><span>Using the inherited default method</span></div>
+      <pre><code><span class="tok-typ">List</span>&lt;Integer&gt; nums = new ArrayList&lt;&gt;(List.of(1, 2, 3));
+nums.replaceAll(n -&gt; n * 10);
+System.out.println(nums);  <span class="tok-com">// [10, 20, 30]</span></code></pre>
+    </div>
+
+    <div class="card">
+      <h3>Intermediate — building a small default method that calls an abstract one</h3>
+      <p>A default method is allowed to call the interface's own not-yet-implemented methods. This is exactly the "Template Method"-flavored trick behind the ATM example in Section 5.</p>
+      <div class="code-label"><span>Combining abstract + default</span></div>
+      <pre><code>interface Greetable {
+    String name();   <span class="tok-com">// abstract — every implementer must supply this</span>
+
+    default String greeting() {
+        return "Hello, " + name() + "!";   <span class="tok-com">// calls the abstract method</span>
+    }
+}</code></pre>
+    </div>
+
+    <div class="card">
+      <h3>Advanced — <code>Comparator</code>'s default methods chain together</h3>
+      <p><code>Comparator</code> is one interface with ONE abstract method (<code>compare</code>), but half a dozen default methods — <code>reversed()</code>, <code>thenComparing()</code>, <code>thenComparingInt()</code> — all of which build a NEW <code>Comparator</code> out of the current one, letting you compose comparisons by chaining.</p>
+      <div class="code-label"><span>Chaining default methods on Comparator</span></div>
+      <pre><code><span class="tok-typ">Comparator</span>&lt;String&gt; byLengthThenAlpha =
+    Comparator.&lt;String&gt;comparingInt(String::length)
+              .thenComparing(Comparator.naturalOrder());
+
+List&lt;String&gt; words = new ArrayList&lt;&gt;(List.of("pear", "fig", "apple", "kiwi"));
+words.sort(byLengthThenAlpha);
+System.out.println(words);  <span class="tok-com">// [fig, kiwi, pear, apple]</span></code></pre>
+      <p class="note-small"><code>thenComparing</code> is itself a default method, and it returns a <em>new</em> <code>Comparator</code> whose default methods you can keep chaining — that's why this reads almost like a sentence.</p>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 5: REAL USAGE ============ -->
+  <section id="s5">
+    <div class="part"><span class="no">5</span><span class="kicker">Real usage</span></div>
+    <h2>Where this shows up for real</h2>
+
+    <div class="card">
+      <h3>This repo — <code>atm/src/state/AtmState.java</code></h3>
+      <p><strong>Plain-English scenario:</strong> the ATM's State pattern has 5+ states (Idle, CardInserted, Authenticated, CardRetained, etc). Only a couple of operations are legal in any given state — e.g. you can only <code>authenticate()</code> once a card is inserted. Rather than making every single state class override every single operation just to throw "not allowed," the interface gives every operation a default body that throws, and each concrete state overrides ONLY the handful it actually allows.</p>
+      <div class="code-label"><span>atm/src/state/AtmState.java (real file, unmodified)</span></div>
+      <pre><code>public interface AtmState {
+
+    AtmStatus getStatus();
+
+    default void requireIdle() {
+        throw new IllegalAtmOperationException("Requires an idle machine; currently " + getStatus());
+    }
+
+    default AtmState insertCard() {
+        throw new IllegalAtmOperationException("Cannot insert card while " + getStatus());
+    }
+
+    default AtmState authenticate() {
+        throw new IllegalAtmOperationException("Cannot authenticate while " + getStatus());
+    }
+    <span class="tok-com">// ...ejectCard(), retainCard(), requireCardInserted(), requireAuthenticated() similarly</span>
+}</code></pre>
+      <p>A concrete state like <code>CardRetainedState</code> only needs to override <code>ejectCard()</code> (its one legal transition) — every other method it inherits already throws the right exception automatically. <code>AtmService</code> never has to branch on "what state am I in" itself; it just calls the method and lets the current state's defaults decide.</p>
+      <div class="note info"><strong>Why this is a genuinely good use of default methods:</strong> it turns "7 states × 7 operations = 49 methods to write" into "7 states × ~1-2 overrides each," while keeping every illegal transition behaving identically (same exception, same message format) without any copy-pasted throw statements.</div>
+    </div>
+
+    <div class="card">
+      <h3>Industry example — <code>Comparator.reversed()</code> / <code>thenComparing()</code></h3>
+      <p><strong>Plain-English scenario:</strong> you want to sort a list of employees by salary descending, then by name ascending as a tie-breaker. Without default methods, you'd write one bespoke <code>Comparator</code> class per combination you need. With them, you build comparisons by snapping small pieces together.</p>
+      <div class="code-label"><span>Real JDK usage</span></div>
+      <pre><code><span class="tok-typ">Comparator</span>&lt;Employee&gt; bySalaryDescThenName =
+    Comparator.comparingDouble(Employee::getSalary)
+              .reversed()
+              .thenComparing(Employee::getName);</code></pre>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 6: COMMON MISTAKES ============ -->
+  <section id="s6">
+    <div class="part"><span class="no">6</span><span class="kicker">Common mistakes</span></div>
+    <h2>Where this trips people up</h2>
+
+    <div class="card">
+      <h3>Mistake 1 — the "diamond problem": two interfaces, same default method signature</h3>
+      <p>If a class implements two interfaces that both have a default method with the exact same signature, Java refuses to guess which one you meant.</p>
+      <div class="code-label"><span>Greeter.java / Welcomer.java / FrontDesk.java</span></div>
+      <pre><code>interface Greeter  { default String greet() { return "Hello from Greeter"; } }
+interface Welcomer { default String greet() { return "Hello from Welcomer"; } }
+
+public class FrontDesk implements Greeter, Welcomer {
+    <span class="tok-com">// no override — which greet() wins?</span>
+}</code></pre>
+      <div class="outblock err"><div class="ob-label">Real javac output</div><pre>FrontDesk.java:1: error: types Greeter and Welcomer are incompatible;
+public class FrontDesk implements Greeter, Welcomer {
+       ^
+  class FrontDesk inherits unrelated defaults for greet() from types Greeter and Welcomer
+1 error</pre></div>
+      <p>The fix: Java forces you to override it explicitly and decide. You can even call both and combine them using <code>InterfaceName.super.method()</code>:</p>
+      <div class="code-label"><span>FrontDesk.java (fixed)</span></div>
+      <pre><code>public class FrontDesk implements Greeter, Welcomer {
+    @Override
+    public String greet() {
+        return Greeter.super.greet() + " AND " + Welcomer.super.greet();
+    }
+}</code></pre>
+      <div class="outblock"><div class="ob-label">Real output</div><pre>Hello from Greeter AND Hello from Welcomer</pre></div>
+    </div>
+
+    <div class="card">
+      <h3>Mistake 2 — assuming a default method can't be overridden</h3>
+      <p>A default method is NOT final. Any implementing class can override it with its own behavior, exactly like overriding a regular inherited method. This is actually essential to how the ATM example in Section 5 works — most states just inherit the default "throw" behavior, but the ones that allow a transition override it.</p>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 7: HOW IT WORKS INTERNALLY ============ -->
+  <section id="s7">
+    <div class="part"><span class="no">7</span><span class="kicker">How it works internally</span></div>
+    <h2>How does Java decide which default method wins?</h2>
+    <ol class="steps">
+      <li><span><strong>Classes always win over interfaces.</strong> If a class (including one you're extending) defines a method, that beats ANY default method from any interface, no contest.</span></li>
+      <li><span><strong>The most specific interface wins.</strong> If interface B extends interface A and overrides a default method, and your class implements both A and B, B's version is used — B is "more specific."</span></li>
+      <li><span><strong>Otherwise, it's a conflict you must resolve yourself</strong> — this is exactly the diamond problem from Section 6. Two unrelated interfaces with the same default method signature force an explicit override.</span></li>
+      <li><span><strong>Why this was designed so carefully:</strong> default methods had to be added without breaking binary compatibility — meaning old, already-compiled <code>.class</code> files (compiled years before Java 8 existed) still needed to keep working against the new interface, without recompiling. That's a much stricter bar than just "the source code should still compile."</span></li>
+    </ol>
+  </section>
+
+  <!-- ============ SECTION 8: INTERVIEW Q&A ============ -->
+  <section id="s8">
+    <div class="part"><span class="no">8</span><span class="kicker">Interview Q&amp;A</span></div>
+    <h2>Questions you might actually get asked</h2>
+    <div class="faq">
+      <details>
+        <summary>Why were default methods introduced — what specific problem in evolving the Collections API drove this?</summary>
+        <div class="ans"><p>Java 8 wanted to add methods like <code>forEach()</code>, <code>stream()</code>, and <code>spliterator()</code> to the <code>Collection</code>/<code>List</code> interfaces to support the new Stream API. But those interfaces had been implemented by countless classes across the entire Java ecosystem since 1998. Adding plain abstract methods would have broken all of them at compile time. Default methods let the JDK add these methods with ready-made bodies, so every existing implementer kept compiling and running unchanged.</p></div>
+      </details>
+      <details>
+        <summary>Can a default method be overridden?</summary>
+        <div class="ans"><p>Yes. It behaves like any other inherited method for override purposes — a class is free to provide its own implementation. It is not <code>final</code>.</p></div>
+      </details>
+      <details>
+        <summary>How is the diamond problem resolved for default methods in Java?</summary>
+        <div class="ans"><p>If a class implements two interfaces that each define a default method with the same signature, and neither interface is a subtype of the other, Java refuses to pick one — it's a compile error ("inherits unrelated defaults"). You must override the method yourself in the implementing class, optionally calling <code>InterfaceA.super.method()</code> / <code>InterfaceB.super.method()</code> to reuse either or both bodies.</p></div>
+      </details>
+      <details>
+        <summary>If a class extends a superclass AND implements an interface, and both define the same method — who wins?</summary>
+        <div class="ans"><p>The class always wins. A method inherited from a superclass takes priority over any default method from any interface, regardless of how specific the interface is. This is sometimes called the "class wins" rule.</p></div>
+      </details>
+      <details>
+        <summary>Are default methods the same as abstract methods with an optional body?</summary>
+        <div class="ans"><p>Conceptually close, but the key distinguishing behavior is that existing compiled implementers are not required to provide a body — they inherit the one on the interface. An abstract method always requires every concrete class to supply its own body.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <div class="final">
+    <h2>Next up</h2>
+    <p>Default methods needed a sibling: <strong>static methods on interfaces</strong>, for helper logic that doesn't belong to any one implementer at all.</p>
+    <p><a href="../static-interface-methods/index.html">Continue to Static Methods in Interfaces &rarr;</a></p>
+  </div>
+
+</main>
+
+<footer class="wrap">
+  <a href="../index.html">&larr; Back to Java Features Hub</a>
+</footer>
+
+<script>
+(function(){
+  var btn = document.getElementById('theme-toggle');
+  var order = ['auto','light','dark'];
+  var saved = localStorage.getItem('default-methods-theme') || 'auto';
+  function apply(mode){
+    if (mode === 'auto') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', mode);
+    btn.textContent = 'Theme: ' + mode;
+  }
+  apply(saved);
+  btn.addEventListener('click', function(){
+    var next = order[(order.indexOf(saved) + 1) % order.length];
+    saved = next;
+    localStorage.setItem('default-methods-theme', next);
+    apply(next);
+  });
+})();
+
+(function(){
+  var stage = document.getElementById('dm-stage');
+  var caption = document.getElementById('dm-caption');
+  var prevBtn = document.getElementById('dm-prev');
+  var nextBtn = document.getElementById('dm-next');
+  var resetBtn = document.getElementById('dm-reset');
+  var step = 0;
+  var captions = [
+    'Step 1: an interface with two implementers. Everything compiles today.',
+    'Step 2: a new ABSTRACT method is added. Both implementers are now broken (red) \u2014 neither wrote the new method.',
+    'Step 3: the SAME new method is added as a DEFAULT method instead. Both implementers inherit its body automatically and stay fine (green).'
+  ];
+  var nextLabels = ['Add a new method to the interface \u2192', 'Now add it as a default method instead \u2192', 'Done'];
+
+  function render(){
+    caption.textContent = captions[step];
+    var ifaceLabel = step === 0 ? 'interface Vehicle { start(); }'
+      : step === 1 ? 'interface Vehicle { start(); honk(); }'
+      : 'interface Vehicle { start(); default honk() {...} }';
+    var implClass = step === 1 ? 'bad' : (step === 2 ? 'good' : '');
+    stage.innerHTML =
+      '<div class="ibox">' +
+        '<div class="iface">' + ifaceLabel + '</div>' +
+        '<div class="arrowdown">&darr; implements &darr;</div>' +
+        '<div class="implrow">' +
+          '<div class="implbox ' + implClass + '">Car' + (step===1?' \u2717 missing honk()':(step===2?' \u2713 inherits honk()':'')) + '</div>' +
+          '<div class="implbox ' + implClass + '">Bike' + (step===1?' \u2717 missing honk()':(step===2?' \u2713 inherits honk()':'')) + '</div>' +
+        '</div>' +
+      '</div>';
+    prevBtn.disabled = step === 0;
+    nextBtn.disabled = step === 2;
+    nextBtn.textContent = nextLabels[step];
+  }
+  nextBtn.addEventListener('click', function(){ if (step < 2) { step++; render(); } });
+  prevBtn.addEventListener('click', function(){ if (step > 0) { step--; render(); } });
+  resetBtn.addEventListener('click', function(){ step = 0; render(); });
+  render();
+})();
+</script>
+
+</body>
+</html>

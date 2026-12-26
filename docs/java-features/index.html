@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java 8+ Features Learning Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f7f5fc; --surface: #ffffff; --surface-2: #efebf9; --fg: #1d1a2b; --muted: #615c78; --line: #e2dcf2;
+  --accent: #6d28d9; --accent-2: #c0267a;
+  --ok: #15803d; --ok-bg: #dcfce7; --bad: #be123c; --bad-bg: #ffe4ea; --warn: #92400e; --warn-bg: #fef3c7;
+  --info: #1d4ed8; --info-bg: #dbeafe;
+  --hero-a: #4c1d95; --hero-b: #9d174d; --hero-fg: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+    --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+    --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+    --hero-a: #3b0f7a; --hero-b: #7a1240;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+  --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+  --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+  --hero-a: #3b0f7a; --hero-b: #7a1240;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; margin: 0; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.5rem; }
+p { margin: 0; }
+.wrap { max-width: 1100px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+.muted { color: var(--muted); }
+.hero { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); padding: 3rem 0 2.5rem; }
+.hero .wrap { display: grid; gap: 1rem; }
+.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); }
+.hero p { max-width: 700px; opacity: .92; font-size: 1.06rem; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pill { font-size: .8rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); }
+.catnav { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.catnav .wrap { display: flex; gap: .3rem; overflow-x: auto; padding-block: .6rem; align-items: center; }
+.catnav a { flex: 0 0 auto; font-size: .84rem; font-weight: 600; color: var(--muted); text-decoration: none; padding: 6px 13px; border-radius: 999px; }
+.catnav a:hover { background: var(--surface-2); color: var(--fg); }
+.catnav .theme-btn { margin-left: auto; flex: 0 0 auto; border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 6px 13px; font-size: .78rem; cursor: pointer; font-family: var(--body); }
+main { display: grid; gap: 3rem; padding-block: 2.5rem 4rem; }
+.catblock { display: grid; gap: 1rem; scroll-margin-top: 60px; }
+.cathead { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
+.cathead h2 { color: var(--fg); }
+.cathead .count { font-family: var(--mono); font-size: .78rem; color: var(--muted); background: var(--surface-2); padding: 3px 10px; border-radius: 999px; }
+.catdesc { color: var(--muted); font-size: .96rem; max-width: 720px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .9rem; }
+.feature-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.2rem; display: grid; gap: .5rem; text-decoration: none; color: inherit; transition: transform .15s ease, box-shadow .15s ease; }
+.feature-card:hover { transform: translateY(-2px); box-shadow: 0 8px 22px -12px rgba(76, 29, 149, .35); border-color: var(--accent); }
+.feature-card .row1 { display: flex; justify-content: space-between; align-items: flex-start; gap: .6rem; }
+.feature-card h3 { font-size: 1.05rem; }
+.feature-card p { font-size: .88rem; color: var(--muted); }
+.verbadge { font-family: var(--mono); font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.verbadge.v5 { background: var(--surface-2); color: var(--accent); }
+.verbadge.v8 { background: var(--ok-bg); color: var(--ok); }
+.verbadge.v9, .verbadge.v10 { background: var(--info-bg); color: var(--info); }
+.verbadge.v11, .verbadge.v14 { background: var(--warn-bg); color: var(--warn); }
+.verbadge.v15, .verbadge.v16, .verbadge.v17, .verbadge.v21 { background: var(--bad-bg); color: var(--bad); }
+.arrow { font-family: var(--mono); color: var(--accent); font-size: .85rem; }
+.legend { display: flex; flex-wrap: wrap; gap: .5rem; font-size: .82rem; color: var(--muted); align-items: center; }
+.legend span { display: inline-flex; align-items: center; gap: .35rem; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+footer { color: var(--muted); font-size: .85rem; padding-bottom: 3rem; text-align: center; }
+footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Java Language Evolution · Java 5 (prerequisite) through Java 21</span>
+    <h1>Java 8+ Features Learning Hub</h1>
+    <p>Every big thing Java added since version 8 — functional programming, streams, interfaces, concurrency, and the newer syntax sugar — explained in plain English, one feature at a time, with real compiled code showing the old way next to the new way. One Java 5 prerequisite (Generics) is included too, since almost everything else here leans on it.</p>
+    <div class="hero-meta">
+      <span class="pill">20 features</span>
+      <span class="pill">5 categories</span>
+      <span class="pill">Old code vs new code, every time</span>
+      <span class="pill">Every snippet compiled &amp; run</span>
+    </div>
+  </div>
+</header>
+
+<nav class="catnav" aria-label="Categories">
+  <div class="wrap" id="catnav">
+    <a href="#cat-prereq">Prerequisite</a>
+    <a href="#cat-functional">Functional Programming</a>
+    <a href="#cat-collections">Collections</a>
+    <a href="#cat-interfaces">Interface Improvements</a>
+    <a href="#cat-other">Other Features</a>
+    <button class="theme-btn" id="theme-toggle" type="button">Theme: auto</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section class="catblock" id="cat-prereq">
+    <div class="cathead"><h2>Prerequisite</h2><span class="count">1 feature</span></div>
+    <p class="catdesc">This one predates Java 8 by a decade — but <code>List&lt;T&gt;</code>, <code>Supplier&lt;T&gt;</code>, <code>Function&lt;T,R&gt;</code>, and almost everything else in this hub leans on it, so it's explained here first.</p>
+    <div class="grid">
+      <a class="feature-card" href="generics/index.html">
+        <div class="row1"><h3>Generics</h3><span class="verbadge v5">Java 5</span></div>
+        <p>What the angle brackets in <code>List&lt;String&gt;</code> actually mean, and why they vanish by the time the program runs.</p>
+        <span class="arrow">Open explainer →</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="catblock" id="cat-functional">
+    <div class="cathead"><h2>Functional Programming</h2><span class="count">4 features</span></div>
+    <p class="catdesc">Java 8's biggest shift: treating a piece of behavior — a block of code — as a value you can pass around, store, and run later, the same way you'd pass around a number or a string.</p>
+    <div class="grid">
+      <a class="feature-card" href="lambda-expressions/index.html">
+        <div class="row1"><h3>Lambda Expressions</h3><span class="verbadge v8">Java 8</span></div>
+        <p>Writing a small block of behavior inline, without a named method or a throwaway class.</p>
+        <span class="arrow">Open explainer →</span>
+      </a>
+      <a class="feature-card" href="functional-interfaces/index.html">
+        <div class="row1"><h3>Functional Interfaces</h3><span class="verbadge v8">Java 8</span></div>
+        <p>The one-method contract that makes a lambda legal — and the built-in ones you'll reuse constantly.</p>
+        <span class="arrow">Open explainer →</span>
+      </a>
+      <a class="feature-card" href="method-references/index.html">
+        <div class="row1"><h3>Method References</h3><span class="verbadge v8">Java 8</span></div>
+        <p>When a lambda just calls one existing method, point at that method directly instead.</p>
+        <span class="arrow">Open explainer →</span>
+      </a>
+      <a class="feature-card" href="constructor-references/index.html">
+        <div class="row1"><h3>Constructor References</h3><span class="verbadge v8">Java 8</span></div>
+        <p>The same shortcut, but for "go build me a new object" instead of calling a method.</p>
+        <span class="arrow">Open explainer →</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="catblock" id="cat-collections">
+    <div class="cathead"><h2>Working with Collections</h2><span class="count">4 features</span></div>
+    <p class="catdesc">New ways to process lists and sets of data — describing <em>what</em> transformation you want instead of writing the loop that does it by hand, plus a safer way to represent "this value might not exist."</p>
+    <div class="grid">
+      <a class="feature-card" href="stream-api/index.html">
+        <div class="row1"><h3>Stream API</h3><span class="verbadge v8">Java 8</span></div>
+        <p>Chaining filter → map → collect to describe a data pipeline instead of a loop.</p>
+        <span class="arrow">Open explainer →</span>
+      </a>
+      <a class="feature-card" href="parallel-streams/index.html">
+        <div class="row1"><h3>Parallel Streams</h3><span class="verbadge v8">Java 8</span></div>
+        <p>The same pipeline, split across CPU cores — and when that's actually a good idea.</p>
+        <span class="arrow">Open explainer →</span>
+      </a>
+      <a class="feature-card" href="collectors/index.html">
+        <div class="row1"><h3>Collectors</h3><span class="verbadge v8">Java 8</span></div>
+        <p>Turning a stream back into a list, map, grouped structure, or a single summary number.</p>
+        <span class="arrow">Open explainer →</span>
+      </a>
+      <a class="feature-card" href="optional/index.html">
+        <div class="row1"><h3>Optional</h3><span class="verbadge v8">Java 8</span></div>
+        <p>A box that honestly says "there might be nothing here" instead of silently returning null.</p>
+        <span class="arrow">Open explainer →</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="catblock" id="cat-interfaces">
+    <div class="cathead"><h2>Interface Improvements</h2><span class="count">3 features</span></div>
+    <p class="catdesc">Interfaces used to only be able to declare method signatures. Java 8 and 9 let an interface carry real, runnable code too — without breaking every class that already implements it.</p>
+    <div class="grid">
+      <a class="feature-card" href="default-methods/index.html">
+        <div class="row1"><h3>Default Methods</h3><span class="verbadge v8">Java 8</span></div>
+        <p>Adding a new method to an interface without breaking every class that already implements it.</p>
+        <span class="arrow">Open explainer →</span>
+      </a>
+      <a class="feature-card" href="static-interface-methods/index.html">
+        <div class="row1"><h3>Static Methods in Interfaces</h3><span class="verbadge v8">Java 8</span></div>
+        <p>Helper methods that belong to the interface itself, not to any implementing class.</p>
+        <span class="arrow">Open explainer →</span>
+      </a>
+      <a class="feature-card" href="private-interface-methods/index.html">
+        <div class="row1"><h3>Private Methods in Interfaces</h3><span class="verbadge v9">Java 9</span></div>
+        <p>Sharing code between two default methods in the same interface, without exposing it publicly.</p>
+        <span class="arrow">Open explainer →</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="catblock" id="cat-other">
+    <div class="cathead"><h2>Other Java Features</h2><span class="count">8 features</span></div>
+    <p class="catdesc">Concurrency without blocking, a modern HTTP client, less boilerplate for simple data classes, and syntax that finally lets code read the way you'd say it out loud.</p>
+    <div class="grid">
+      <a class="feature-card" href="completablefuture/index.html">
+        <div class="row1"><h3>CompletableFuture</h3><span class="verbadge v8">Java 8</span></div>
+        <p>Running tasks in the background and chaining what happens when they finish — without blocking.</p>
+        <span class="arrow">Open explainer →</span>
+      </a>
+      <a class="feature-card" href="http-client/index.html">
+        <div class="row1"><h3>New HTTP Client</h3><span class="verbadge v11">Java 11</span></div>
+        <p>Calling a web API without reaching for a third-party library or wrestling with <code>HttpURLConnection</code>.</p>
+        <span class="arrow">Open explainer →</span>
+      </a>
+      <a class="feature-card" href="var/index.html">
+        <div class="row1"><h3>var</h3><span class="verbadge v10">Java 10</span></div>
+        <p>Letting the compiler figure out a local variable's type instead of spelling it out twice.</p>
+        <span class="arrow">Open explainer →</span>
+      </a>
+      <a class="feature-card" href="records/index.html">
+        <div class="row1"><h3>Records</h3><span class="verbadge v16">Java 16</span></div>
+        <p>A one-line class for data that's just... data — no more hand-written getters, equals, and hashCode.</p>
+        <span class="arrow">Open explainer →</span>
+      </a>
+      <a class="feature-card" href="sealed-classes/index.html">
+        <div class="row1"><h3>Sealed Classes</h3><span class="verbadge v17">Java 17</span></div>
+        <p>Naming exactly which classes are allowed to extend yours — nobody else gets to.</p>
+        <span class="arrow">Open explainer →</span>
+      </a>
+      <a class="feature-card" href="pattern-matching/index.html">
+        <div class="row1"><h3>Pattern Matching</h3><span class="verbadge v16">Java 16/21</span></div>
+        <p>Checking a value's type and unpacking it into a variable in the same breath.</p>
+        <span class="arrow">Open explainer →</span>
+      </a>
+      <a class="feature-card" href="switch-expressions/index.html">
+        <div class="row1"><h3>Switch Expressions</h3><span class="verbadge v14">Java 14</span></div>
+        <p>A <code>switch</code> that produces a value directly, with no fall-through bugs.</p>
+        <span class="arrow">Open explainer →</span>
+      </a>
+      <a class="feature-card" href="text-blocks/index.html">
+        <div class="row1"><h3>Text Blocks</h3><span class="verbadge v15">Java 15</span></div>
+        <p>Multi-line strings (JSON, SQL, HTML) that actually look like what they represent.</p>
+        <span class="arrow">Open explainer →</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="legend">
+    <span><i style="background:var(--accent)"></i> Java 5 (prerequisite)</span>
+    <span><i style="background:var(--ok)"></i> Java 8</span>
+    <span><i style="background:var(--info)"></i> Java 9–10</span>
+    <span><i style="background:var(--warn)"></i> Java 11–14</span>
+    <span><i style="background:var(--bad)"></i> Java 15+</span>
+  </section>
+
+</main>
+
+<footer>
+  Part of the <a href="../design-patterns/tracker.html">LLD interview prep</a> toolkit · each page is self-contained, open directly in a browser, no build step.
+</footer>
+
+<script>
+(function(){
+  var btn = document.getElementById('theme-toggle');
+  var order = ['auto','light','dark'];
+  var saved = localStorage.getItem('java-features-theme') || 'auto';
+  function apply(mode){
+    if (mode === 'auto') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', mode);
+    btn.textContent = 'Theme: ' + mode;
+  }
+  apply(saved);
+  btn.addEventListener('click', function(){
+    var next = order[(order.indexOf(saved) + 1) % order.length];
+    saved = next;
+    localStorage.setItem('java-features-theme', next);
+    apply(next);
+  });
+})();
+</script>
+
+</body>
+</html>

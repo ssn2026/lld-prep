@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collectors — Java 8+ Features Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f7f5fc; --surface: #ffffff; --surface-2: #efebf9; --fg: #1d1a2b; --muted: #615c78; --line: #e2dcf2;
+  --accent: #6d28d9; --accent-2: #c0267a;
+  --ok: #15803d; --ok-bg: #dcfce7; --bad: #be123c; --bad-bg: #ffe4ea; --warn: #92400e; --warn-bg: #fef3c7;
+  --info: #1d4ed8; --info-bg: #dbeafe;
+  --code-bg: #ffffff; --code-border: #d7d2e8; --code-fg: #24292e; --code-dim: #6a737d; --code-str:#22863a; --code-kw:#a626a4; --code-typ:#005cc5; --code-ann:#6f42c1;
+  --out-bg: #f6f8fa; --out-border: #d7d2e8; --out-fg: #1d1a2b;
+  --hero-a: #4c1d95; --hero-b: #9d174d; --hero-fg: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+    --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+    --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+    --hero-a: #3b0f7a; --hero-b: #7a1240;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+  --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+  --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+  --hero-a: #3b0f7a; --hero-b: #7a1240;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; margin: 0; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.65rem; } h3 { font-size: 1.12rem; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.2rem; }
+ul:not(.steps) li, ol:not(.steps) li { margin-bottom: .3rem; }
+ul:not(.steps) li:last-child, ol:not(.steps) li:last-child { margin-bottom: 0; }
+code { font-family: var(--mono); font-size: .86em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+
+.wrap { max-width: 1000px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+.read { max-width: 760px; }
+.muted { color: var(--muted); }
+.backlink { display:inline-block; font-family: var(--mono); font-size: .8rem; opacity: .85; margin-bottom: .6rem; }
+
+.hero { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); padding-top: 3rem; padding-bottom: 2.5rem; }
+.hero .wrap { display: grid; gap: 1rem; }
+.hero a.backlink { color: #fff; }
+.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); }
+.hero p { max-width: 680px; opacity: .92; font-size: 1.06rem; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pill { font-size: .8rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); }
+
+.toc { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.toc .wrap { display: flex; gap: .2rem; overflow-x: auto; padding-block: .55rem; scrollbar-width: thin; align-items:center; }
+.toc a { flex: 0 0 auto; font-size: .82rem; font-weight: 600; color: var(--muted); text-decoration: none; padding: 5px 11px; border-radius: 999px; }
+.toc a:hover, .toc a.on { background: var(--surface-2); color: var(--fg); }
+.toc .theme-btn { margin-left:auto; flex:0 0 auto; border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:999px; padding:5px 12px; font-size:.78rem; cursor:pointer; font-family:var(--body); }
+
+main { display: grid; gap: 3.5rem; padding-block: 2.5rem 4rem; }
+section { display: grid; gap: 1.1rem; scroll-margin-top: 54px; min-width: 0; }
+.part { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
+.part .no { font-family: var(--mono); font-weight: 600; font-size: .8rem; color: #fff; background: linear-gradient(120deg, var(--accent), var(--accent-2)); padding: 2px 9px; border-radius: 8px; }
+.part .kicker { font-family: var(--mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); }
+.lead { font-size: 1.04rem; color: var(--muted); }
+
+.say { border-left: 4px solid var(--accent); background: var(--surface); padding: .9rem 1.1rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: .97rem; }
+.say b { display: block; font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: .25rem; }
+.note { background: var(--warn-bg); color: var(--fg); padding: .9rem 1.1rem; border-radius: var(--radius); font-size: .95rem; }
+.note strong { color: var(--warn); }
+.note.ok { background: var(--ok-bg); } .note.ok strong { color: var(--ok); }
+.note.info { background: var(--info-bg); } .note.info strong { color: var(--info); }
+.note.bad { background: var(--bad-bg); } .note.bad strong { color: var(--bad); }
+
+.cheat { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .7rem; }
+.cheat div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem; display: grid; gap: .15rem; }
+.cheat dt { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cheat dd { margin: 0; font-weight: 600; font-size: .95rem; }
+dl { margin: 0; }
+.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .6rem; }
+.words div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem .9rem; }
+.words dt { font-weight: 700; font-family: var(--display); }
+.words dd { margin: .15rem 0 0; color: var(--muted); font-size: .92rem; }
+
+.big-idea { background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); padding: 1.1rem 1.2rem; display: grid; gap: .5rem; }
+.big-idea h3 { color: var(--accent); }
+
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .91rem; min-width: 480px; }
+th, td { text-align: left; vertical-align: top; padding: .65rem .9rem; border-bottom: 1px solid var(--line); }
+th { font-family: var(--display); font-weight: 700; background: var(--surface-2); font-size: .88rem; }
+tr:last-child td { border-bottom: 0; }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: .8rem; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .8rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; display: grid; gap: .45rem; align-content: start; min-width: 0; }
+.card h3 { font-size: 1.02rem; } .card h4 { font-size: .98rem; font-family: var(--display); }
+.card p, .card li { font-size: .93rem; color: var(--muted); }
+.card li strong, .card p strong { color: var(--fg); }
+.tag { justify-self: start; font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.tag.ok { background: var(--ok-bg); color: var(--ok); } .tag.bad { background: var(--bad-bg); color: var(--bad); } .tag.warn { background: var(--warn-bg); color: var(--warn); }
+.tagrow { display:flex; gap:.4rem; flex-wrap:wrap; }
+
+.steps { list-style: none; padding: 0; display: grid; gap: .5rem; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: .8rem; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; font-size: .94rem; }
+.steps li::before { content: counter(s); font-family: var(--mono); font-weight: 600; font-size: .8rem; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
+
+.states { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; font-family: var(--mono); font-size: .9rem; }
+.states b { padding: 5px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.states b.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+.states b.bad { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+.states span { color: var(--muted); }
+
+.code-label { font-family: var(--mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display:flex; justify-content:space-between; align-items:center; margin-bottom:.4rem; }
+.code-wrap{ display:grid; gap:0; }
+pre { margin: 0; background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--code-border); border-radius: var(--radius); padding: 1rem 1.1rem; overflow-x: auto; font-family: var(--mono); font-size: .82rem; line-height: 1.55; }
+pre code { white-space:pre; background:transparent; color:inherit; padding:0; border-radius:0; font-size:1em; }
+.tok-kw{color:var(--code-kw); font-weight:600;} .tok-str{color:var(--code-str);} .tok-com{color:var(--code-dim); font-style:italic;} .tok-typ{color:var(--code-typ);} .tok-num{color:var(--code-str);}
+.outblock{ margin-top:.5rem; border-radius:var(--radius); background:var(--out-bg); border:1px solid var(--out-border); padding:.8rem 1.1rem; }
+.outblock .ob-label{font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:.4rem; font-family:var(--mono);}
+.outblock pre{background:transparent; border:none; padding:0; color:var(--out-fg); font-size:.8rem;}
+.note-small{font-size:.85rem; color:var(--muted); margin-top:.4rem;}
+
+.refwrap{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.1rem;}
+.refcap{text-align:center; font-size:.9rem; color:var(--muted); margin-bottom:.6rem; min-height:1.2rem;}
+.btnrow{display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; margin-top:.8rem;}
+.frame-count{font-size:.76rem; color:var(--muted);}
+
+.pipeline{ display:flex; align-items:center; justify-content:space-between; gap:.5rem; flex-wrap:wrap; min-height:170px; padding:.5rem; }
+.pstage{ flex:1 1 140px; min-width:120px; background:var(--surface-2); border:2px dashed var(--line); border-radius:var(--radius); padding:.8rem .6rem; text-align:center; display:grid; gap:.5rem; align-content:start; transition:border-color .3s, background .3s; }
+.pstage.active{ border-style:solid; border-color:var(--accent); background:var(--surface); }
+.pstage h4{ font-family:var(--mono); font-size:.76rem; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); }
+.pstage.active h4{ color:var(--accent); }
+.pchips{ display:flex; flex-wrap:wrap; gap:.3rem; justify-content:center; min-height:34px; }
+.chip{ font-family:var(--mono); font-size:.78rem; font-weight:700; padding:4px 8px; border-radius:8px; background:var(--surface); border:1px solid var(--line); transition:all .4s ease; }
+.chip.result{ background:linear-gradient(120deg, var(--accent), var(--accent-2)); color:#fff; border-color:transparent; }
+.chip.branchlist{ background:var(--info-bg); color:var(--info); border-color:transparent; }
+.chip.branchmap{ background:var(--warn-bg); color:var(--warn); border-color:transparent; }
+.chip.branchnum{ background:var(--ok-bg); color:var(--ok); border-color:transparent; }
+.parrow{ font-size:1.3rem; color:var(--muted); flex: 0 0 auto; }
+.branches{ display:flex; gap:.4rem; flex-wrap:wrap; justify-content:center; }
+.branchbox{ background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:.4rem .5rem; font-size:.75rem; min-width:90px; }
+.branchbox .bt{ font-family:var(--mono); font-size:.68rem; color:var(--muted); margin-bottom:.2rem; }
+
+button{font-family:var(--body); font-weight:600; font-size:.9rem; border-radius:10px; padding:.55rem 1rem; cursor:pointer; border:1px solid var(--line); background:var(--surface-2); color:var(--fg);}
+button.primary{background:linear-gradient(120deg, var(--accent), var(--accent-2)); color:#fff; border-color:transparent;}
+button:hover:not(:disabled){filter:brightness(1.07);}
+button:disabled{opacity:.45; cursor:not-allowed;}
+
+details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.faq { display: grid; gap: .55rem; }
+summary { cursor: pointer; padding: .8rem 1rem; font-weight: 600; list-style: none; display: flex; gap: .7rem; align-items: baseline; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; font-family: var(--mono); color: var(--accent); font-weight: 700; }
+details[open] summary::before { content: "\2212"; }
+details .ans { padding: 0 1rem 1rem 2.2rem; color: var(--muted); font-size: .95rem; display: grid; gap: .5rem; }
+details .ans strong { color: var(--fg); }
+
+.final { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); border-radius: var(--radius); padding: 1.4rem 1.5rem; display: grid; gap: .7rem; }
+.final h2 { color: var(--hero-fg); } .final p { opacity: .94; } .final a{color:#fff; text-decoration:underline;}
+footer { color: var(--muted); font-size: .85rem; padding-bottom: 3rem; }
+
+@media (max-width: 560px) { h2 { font-size: 1.4rem; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="backlink" href="../index.html">&larr; Java Features Hub</a>
+    <span class="eyebrow">Java 8 · Working with Collections</span>
+    <h1>Collectors — turning a stream back into something useful</h1>
+    <p>A stream's <code>filter</code>/<code>map</code> steps describe a transformation, but at the end you need a real result: a <code>List</code>, a <code>Map</code> grouped by category, or a single total. <code>Collectors</code> is the toolbox of "how to pack it up at the end," plugged into <code>stream().collect(...)</code>.</p>
+    <div class="hero-meta">
+      <span class="pill">toList, joining, groupingBy...</span>
+      <span class="pill">The "collect" stage of a stream</span>
+      <span class="pill">Every snippet compiled &amp; run</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <div class="wrap" id="toc">
+    <a href="#s1">1 Problem</a>
+    <a href="#s2">2 Vocabulary</a>
+    <a href="#s3">3 Old vs new</a>
+    <a href="#s4">4 Branching animation</a>
+    <a href="#s5">5 Basic → advanced</a>
+    <a href="#s6">6 Real usage</a>
+    <a href="#s7">7 Mistakes</a>
+    <a href="#s8">8 Internals</a>
+    <a href="#s9">9 Interview Q&amp;A</a>
+    <button class="theme-btn" id="theme-toggle" type="button">Theme: auto</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- ============ SECTION 1 ============ -->
+  <section id="s1">
+    <div class="part"><span class="no">1</span><span class="kicker">The real-world problem</span></div>
+    <h2>Filtering gets you partway. Then what?</h2>
+    <p class="lead read">Say you've filtered and mapped a stream of transactions down to the ones you care about. Now you need to actually <em>use</em> that data: maybe as a grouped breakdown by category, maybe as one combined total, maybe as a comma-separated string for a report. Writing that "packing" logic by hand, every time, for every shape of result, is exactly the kind of repetitive bookkeeping streams are supposed to remove.</p>
+    <div class="card">
+      <p><code>Collectors</code> is a ready-made library of common "packing" strategies you plug into the stream's final <code>collect()</code> step: build a list, build a map grouped by some key, join into a string, sum a field, count entries — all without writing a loop.</p>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 2 ============ -->
+  <section id="s2">
+    <div class="part"><span class="no">2</span><span class="kicker">Vocabulary</span></div>
+    <h2>One word: Collector</h2>
+    <dl class="words">
+      <div><dt>Collector</dt><dd>An object that knows how to take a stream of items and "reduce" them into one final container or value — a <code>List</code>, a <code>Map</code>, a <code>String</code>, a number. You build one using the <code>Collectors</code> utility class and hand it to <code>stream().collect(...)</code>.</dd></div>
+      <div><dt>Downstream collector</dt><dd>A second collector nested inside a bigger one — e.g. <code>groupingBy(category, counting())</code> groups by category (outer), then counts each group (downstream/inner).</dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ SECTION 3 ============ -->
+  <section id="s3">
+    <div class="part"><span class="no">3</span><span class="kicker">Old Java vs new Java</span></div>
+    <h2>Grouping transactions by category</h2>
+    <p class="lead read">Task: given a list of transactions, produce a map from category name to the total amount spent in that category.</p>
+    <div class="code-label"><span>The old way — manual Map bookkeeping</span></div>
+    <pre><code class="java">Map&lt;String, Double&gt; totals = new HashMap&lt;&gt;();
+for (Txn t : txns) {
+    totals.merge(t.category(), t.amount(), Double::sum);
+}</code></pre>
+    <div class="code-label"><span>CollectorsDemo.java — the Collectors way</span></div>
+    <pre><code class="java">Map&lt;String, Double&gt; totalByCategory = txns.stream()
+        .collect(Collectors.groupingBy(Txn::category, Collectors.summingDouble(Txn::amount)));</code></pre>
+    <div class="outblock">
+      <div class="ob-label">Actual output (both approaches agree)</div>
+      <pre>Total by category: {Travel=150.0, Bills=200.0, Food=40.0}</pre>
+    </div>
+    <div class="note-small">Honestly, the manual version here isn't terrible — <code>Map.merge</code> is itself a nice Java 8 addition. But once you need something like "group by category AND count AND keep only categories over $100," the Collectors version stays a one-liner while the manual version grows a new loop and a new helper map every time.</div>
+  </section>
+
+  <!-- ============ SECTION 4 ============ -->
+  <section id="s4">
+    <div class="part"><span class="no">4</span><span class="kicker">Watch it happen</span></div>
+    <h2>The same "collect" stage, three different shapes</h2>
+    <p class="lead read">Same filtered/mapped stream of category names — <code>Food, Travel, Food, Bills</code> — collected three different ways. Step through to see the final stage branch into different result shapes.</p>
+    <div class="refwrap">
+      <div class="refcap" id="pipe-caption">Step 0: four category names about to be collected.</div>
+      <div class="pipeline" id="pipe-stage"></div>
+      <div class="btnrow">
+        <button id="pipe-prev" type="button">&larr; Prev</button>
+        <button id="pipe-play" class="primary" type="button">Play</button>
+        <button id="pipe-next" type="button">Next &rarr;</button>
+        <button id="pipe-reset" type="button">Reset</button>
+      </div>
+      <p class="frame-count" style="text-align:center; margin-top:.4rem;" id="pipe-count">Step 1 of 4</p>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 5 ============ -->
+  <section id="s5">
+    <div class="part"><span class="no">5</span><span class="kicker">Examples, basic to advanced</span></div>
+    <h2>Six collectors you'll reach for constantly</h2>
+    <div class="code-label"><span>CollectorsDemo.java</span></div>
+    <pre><code class="java">List&lt;Txn&gt; txns = List.of(
+    new Txn("Food", 20.0), new Txn("Food", 15.0),
+    new Txn("Travel", 100.0), new Txn("Food", 5.0),
+    new Txn("Travel", 50.0), new Txn("Bills", 200.0)
+);
+
+// Basic: toList (distinct categories)
+List&lt;String&gt; categories = txns.stream().map(Txn::category).distinct().toList();
+
+// Basic: joining into one String
+String joined = txns.stream().map(Txn::category).distinct()
+        .collect(Collectors.joining(", ", "[", "]"));
+
+// Intermediate: groupingBy — bucket by category
+Map&lt;String, List&lt;Txn&gt;&gt; byCategory = txns.stream().collect(Collectors.groupingBy(Txn::category));
+
+// Intermediate: groupingBy + a downstream collector (summingDouble)
+Map&lt;String, Double&gt; totalByCategory = txns.stream()
+        .collect(Collectors.groupingBy(Txn::category, Collectors.summingDouble(Txn::amount)));
+
+// Advanced: partitioningBy — splits into exactly two groups: true / false
+Map&lt;Boolean, List&lt;Txn&gt;&gt; bigVsSmall = txns.stream()
+        .collect(Collectors.partitioningBy(t -&gt; t.amount() &gt;= 50));
+
+// Advanced: groupingBy + counting
+Map&lt;String, Long&gt; countByCategory = txns.stream()
+        .collect(Collectors.groupingBy(Txn::category, Collectors.counting()));</code></pre>
+    <div class="outblock">
+      <div class="ob-label">Actual output</div>
+      <pre>Distinct categories: [Food, Travel, Bills]
+Joined: [Food, Travel, Bills]
+Grouped by category: {Travel=[Txn[category=Travel, amount=100.0], Txn[category=Travel, amount=50.0]], Bills=[Txn[category=Bills, amount=200.0]], Food=[Txn[category=Food, amount=20.0], Txn[category=Food, amount=15.0], Txn[category=Food, amount=5.0]]}
+Total by category: {Travel=150.0, Bills=200.0, Food=40.0}
+Partitioned (>=50 / <50): {false=[Txn[category=Food, amount=20.0], Txn[category=Food, amount=15.0], Txn[category=Food, amount=5.0]], true=[Txn[category=Travel, amount=100.0], Txn[category=Travel, amount=50.0], Txn[category=Bills, amount=200.0]]}
+Count by category: {Travel=2, Bills=1, Food=3}</pre>
+    </div>
+    <div class="note info"><strong>groupingBy vs partitioningBy:</strong> <code>groupingBy</code> can produce any number of buckets (one per distinct key). <code>partitioningBy</code> always produces exactly two buckets — <code>true</code> and <code>false</code> — because its key is a yes/no test.</div>
+  </section>
+
+  <!-- ============ SECTION 6 ============ -->
+  <section id="s6">
+    <div class="part"><span class="no">6</span><span class="kicker">Real-world usage</span></div>
+    <h2>Where this fits this repo</h2>
+    <div class="note info"><strong>Honest note:</strong> a grep across this repo's problems found plenty of <code>.stream()</code> usage (see the Stream API page) but no <code>Collectors.groupingBy</code>/<code>partitioningBy</code> yet — most of this repo's stream chains end in <code>.toList()</code> or <code>.count()</code>, which don't need the full <code>Collectors</code> toolbox. The scenarios below are realistic fits for this codebase's domain.</div>
+    <div class="grid2">
+      <div class="card">
+        <h3>splitwise — grouping expenses by who paid</h3>
+        <p><strong>Scenario in plain words:</strong> to settle up a group's expenses, you first need "how much did each person pay in total?" — exactly a <code>groupingBy(payer, summingDouble(amount))</code> shape, the same pattern verified in Section 3.</p>
+      </div>
+      <div class="card">
+        <h3>cricinfo — partitioning deliveries into legal vs extras</h3>
+        <p><strong>Scenario in plain words:</strong> scoring a cricket over means splitting deliveries into "counts toward the 6 balls" vs "extra (wide/no-ball)" — a natural <code>partitioningBy(isExtra)</code>, same shape as the big-vs-small split in Section 5.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 7 ============ -->
+  <section id="s7">
+    <div class="part"><span class="no">7</span><span class="kicker">Common mistakes</span></div>
+    <h2>The one everyone hits: duplicate keys in toMap</h2>
+    <div class="card">
+      <p><code>Collectors.toMap(keyFn, valueFn)</code> throws if two elements produce the same key — it has no idea which value you actually want to keep, so it refuses to guess:</p>
+      <div class="code-label"><span>ToMapDuplicateKeyDemo.java</span></div>
+      <pre><code class="java">List&lt;Product&gt; products = List.of(
+    new Product("Electronics", "Phone"),
+    new Product("Electronics", "Laptop"), // duplicate key: "Electronics"
+    new Product("Books", "Novel")
+);
+
+Map&lt;String, String&gt; byCategory = products.stream()
+        .collect(Collectors.toMap(Product::category, Product::name)); // throws!</code></pre>
+      <div class="outblock">
+        <div class="ob-label">Actual output</div>
+        <pre>Caught expected exception from duplicate key: Duplicate key Electronics (attempted merging values Phone and Laptop)</pre>
+      </div>
+      <p><strong>The fix:</strong> pass a third argument — a merge function — telling <code>toMap</code> what to do when two elements collide on the same key:</p>
+      <div class="code-label"><span>Fixed version</span></div>
+      <pre><code class="java">Map&lt;String, String&gt; merged = products.stream()
+        .collect(Collectors.toMap(Product::category, Product::name, (a, b) -&gt; a + " &amp; " + b));</code></pre>
+      <div class="outblock">
+        <div class="ob-label">Actual output</div>
+        <pre>Merged safely: {Electronics=Phone & Laptop, Books=Novel}</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 8 ============ -->
+  <section id="s8">
+    <div class="part"><span class="no">8</span><span class="kicker">How it works internally</span></div>
+    <h2>A Collector is just three functions bundled together</h2>
+    <div class="steps">
+      <li><span>A <code>supplier</code> that creates the empty result container (e.g. a new empty <code>ArrayList</code> or <code>HashMap</code>).</span></li>
+      <li><span>An <code>accumulator</code> that adds one stream element into that container.</span></li>
+      <li><span>A <code>combiner</code> that merges two partial containers into one — this is what lets a parallel stream collect safely, since each thread can build its own partial result and have them combined at the end.</span></li>
+    </div>
+    <div class="note-small">This is also why letting <code>collect()</code> build the result (instead of manually mutating a shared list, as warned about on the Parallel Streams page) is the safe pattern under parallel streams — the combiner step is specifically designed for merging safely.</div>
+  </section>
+
+  <!-- ============ SECTION 9 ============ -->
+  <section id="s9">
+    <div class="part"><span class="no">9</span><span class="kicker">Interview Q&amp;A</span></div>
+    <h2>What you'll actually get asked</h2>
+    <div class="faq">
+      <details>
+        <summary>What problem does the <code>Collectors.toMap</code> three-argument (merge function) overload solve?</summary>
+        <div class="ans"><p>The two-argument <code>toMap(keyFn, valueFn)</code> throws <code>IllegalStateException</code> the moment two stream elements produce the same key, because it has no rule for what to do with the collision. The three-argument overload adds a merge function — <code>(existing, incoming) -&gt; ...</code> — telling it exactly how to combine two values that land on the same key, instead of failing.</p></div>
+      </details>
+      <details>
+        <summary><code>groupingBy</code> vs <code>partitioningBy</code> — what's the real difference?</summary>
+        <div class="ans"><p><code>groupingBy</code> buckets elements by an arbitrary key function and can produce any number of groups. <code>partitioningBy</code> is a specialized case: the key is always a boolean predicate, so there are always exactly two groups — <code>true</code> and <code>false</code> — even if one group ends up empty.</p></div>
+      </details>
+      <details>
+        <summary>What is a "downstream collector"?</summary>
+        <div class="ans"><p>A second collector passed as an argument into a bigger collector, applied to each group's elements after the outer grouping happens — e.g. <code>groupingBy(Txn::category, Collectors.counting())</code> groups by category first, then applies <code>counting()</code> to each group's list instead of leaving it as a raw list.</p></div>
+      </details>
+      <details>
+        <summary>Why does a Collector need a "combiner" function if you're not using parallel streams?</summary>
+        <div class="ans"><p>Every <code>Collector</code> is defined the same way regardless of whether the stream ends up sequential or parallel — the combiner is simply unused in the sequential case. That uniform design is what lets you add <code>.parallel()</code> to an existing pipeline without changing the <code>collect()</code> call at all.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <div class="final">
+    <h2>Next up</h2>
+    <p>Not every lookup finds something. <a href="../optional/index.html">Optional</a> is Java 8's answer to "what do we return when there's nothing to return?" — safer than <code>null</code>, and a frequent interview topic.</p>
+  </div>
+
+  <footer>Part of the <a href="../index.html">Java 8+ Features Learning Hub</a>.</footer>
+
+</main>
+
+<script>
+(function(){
+  var btn = document.getElementById('theme-toggle');
+  var order = ['auto','light','dark'];
+  var saved = localStorage.getItem('java-features-theme') || 'auto';
+  function apply(mode){
+    if (mode === 'auto') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', mode);
+    btn.textContent = 'Theme: ' + mode;
+  }
+  apply(saved);
+  btn.addEventListener('click', function(){
+    var next = order[(order.indexOf(saved) + 1) % order.length];
+    saved = next;
+    localStorage.setItem('java-features-theme', next);
+    apply(next);
+  });
+
+  var links = Array.from(document.querySelectorAll('#toc a[href^="#"]'));
+  var sections = links.map(function(a){ return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  function onScroll(){
+    var pos = window.scrollY + 90;
+    var current = sections[0];
+    sections.forEach(function(sec){ if (sec.offsetTop <= pos) current = sec; });
+    links.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + current.id); });
+  }
+  document.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  function highlightJava(code){
+    var placeholders = [];
+    function marker(i){ return '\u0000' + String.fromCharCode(0xE000 + i) + '\u0001'; }
+    function stash(html){ placeholders.push(html); return marker(placeholders.length - 1); }
+    code = code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    code = code.replace(/\/\/.*$/gm, function(m){ return stash('<span class="tok-com">'+m+'</span>'); });
+    code = code.replace(/"(?:[^"\\]|\\.)*"/g, function(m){ return stash('<span class="tok-str">'+m+'</span>'); });
+    var kw = /\b(public|private|protected|static|final|void|class|interface|extends|implements|new|return|if|else|for|while|try|catch|throw|throws|import|package|this|super|enum|record|switch|case|default|break|continue|var|null|true|false|abstract|synchronized|volatile|instanceof)\b/g;
+    code = code.replace(kw, function(m){ return stash('<span class="tok-kw">'+m+'</span>'); });
+    var typ = /\b([A-Z][A-Za-z0-9_]*)\b/g;
+    code = code.replace(typ, function(m){ return stash('<span class="tok-typ">'+m+'</span>'); });
+    code = code.replace(/\b(\d+(\.\d+)?[Lf]?)\b/g, function(m){ return stash('<span class="tok-num">'+m+'</span>'); });
+    for (var i = placeholders.length - 1; i >= 0; i--){
+      code = code.split(marker(i)).join(placeholders[i]);
+    }
+    return code;
+  }
+  document.querySelectorAll('pre code.java').forEach(function(el){
+    el.innerHTML = highlightJava(el.textContent);
+  });
+
+  // ===== Branching collect animation (Section 4) =====
+  var input = ['Food','Travel','Food','Bills'];
+  function chip(v, cls){ return '<span class="chip' + (cls ? ' '+cls : '') + '">' + v + '</span>'; }
+  var pipeSteps = [
+    { caption: 'Step 0: four category names from a filtered/mapped stream, about to hit collect().',
+      render: function(){ return stageHtml(['STREAM','COLLECT'], [input.map(function(v){return chip(v);}), []], 0); } },
+    { caption: 'Step 1: collect(toList()) — just gather everything, in order, duplicates included.',
+      render: function(){ return stageHtml(['STREAM','COLLECT → toList()'], [[], input.map(function(v){return chip(v,'branchlist');})], 1); } },
+    { caption: 'Step 2: collect(groupingBy(name)) — bucket into a Map, one list per distinct category.',
+      render: function(){
+        return stageHtml(['STREAM','COLLECT → groupingBy()'], [[], []], 1) +
+          '<div class="branches" style="width:100%; margin-top:.6rem;">' +
+          '<div class="branchbox"><div class="bt">Food</div>' + chip('Food','branchmap') + chip('Food','branchmap') + '</div>' +
+          '<div class="branchbox"><div class="bt">Travel</div>' + chip('Travel','branchmap') + '</div>' +
+          '<div class="branchbox"><div class="bt">Bills</div>' + chip('Bills','branchmap') + '</div>' +
+          '</div>';
+      } },
+    { caption: 'Step 3: collect(counting()) per group — same buckets, reduced down to one number each.',
+      render: function(){
+        return stageHtml(['STREAM','COLLECT → counting()'], [[], []], 1) +
+          '<div class="branches" style="width:100%; margin-top:.6rem;">' +
+          '<div class="branchbox"><div class="bt">Food</div>' + chip('2','branchnum') + '</div>' +
+          '<div class="branchbox"><div class="bt">Travel</div>' + chip('1','branchnum') + '</div>' +
+          '<div class="branchbox"><div class="bt">Bills</div>' + chip('1','branchnum') + '</div>' +
+          '</div>';
+      } }
+  ];
+  function stageHtml(titles, chipsPerStage, activeIdx){
+    var html = '';
+    for (var i = 0; i < titles.length; i++){
+      if (i > 0) html += '<span class="parrow">&rarr;</span>';
+      html += '<div class="pstage' + (i === activeIdx ? ' active' : '') + '"><h4>' + titles[i] + '</h4><div class="pchips">' + chipsPerStage[i].join('') + '</div></div>';
+    }
+    return html;
+  }
+
+  initStepper({
+    steps: pipeSteps,
+    stageEl: document.getElementById('pipe-stage'),
+    captionEl: document.getElementById('pipe-caption'),
+    countEl: document.getElementById('pipe-count'),
+    prevBtn: document.getElementById('pipe-prev'),
+    nextBtn: document.getElementById('pipe-next'),
+    resetBtn: document.getElementById('pipe-reset'),
+    playBtn: document.getElementById('pipe-play')
+  });
+
+  function initStepper(cfg){
+    var idx = 0;
+    var timer = null;
+    function renderAt(i){
+      idx = i;
+      cfg.stageEl.innerHTML = cfg.steps[i].render();
+      cfg.captionEl.textContent = cfg.steps[i].caption;
+      cfg.countEl.textContent = 'Step ' + (i+1) + ' of ' + cfg.steps.length;
+      cfg.prevBtn.disabled = i === 0;
+      cfg.nextBtn.disabled = i === cfg.steps.length - 1;
+    }
+    function stopPlay(){ if (timer){ clearInterval(timer); timer = null; cfg.playBtn.textContent = 'Play'; } }
+    cfg.prevBtn.addEventListener('click', function(){ stopPlay(); if (idx > 0) renderAt(idx-1); });
+    cfg.nextBtn.addEventListener('click', function(){ stopPlay(); if (idx < cfg.steps.length-1) renderAt(idx+1); });
+    cfg.resetBtn.addEventListener('click', function(){ stopPlay(); renderAt(0); });
+    cfg.playBtn.addEventListener('click', function(){
+      if (timer){ stopPlay(); return; }
+      cfg.playBtn.textContent = 'Pause';
+      timer = setInterval(function(){
+        if (idx >= cfg.steps.length - 1){ stopPlay(); return; }
+        renderAt(idx+1);
+      }, 1400);
+    });
+    renderAt(0);
+  }
+})();
+</script>
+
+</body>
+</html>

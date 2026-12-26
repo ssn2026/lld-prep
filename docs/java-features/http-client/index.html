@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The New HTTP Client, explained simply</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f7f5fc; --surface: #ffffff; --surface-2: #efebf9; --fg: #1d1a2b; --muted: #615c78; --line: #e2dcf2;
+  --accent: #6d28d9; --accent-2: #c0267a;
+  --ok: #15803d; --ok-bg: #dcfce7; --bad: #be123c; --bad-bg: #ffe4ea; --warn: #92400e; --warn-bg: #fef3c7;
+  --info: #1d4ed8; --info-bg: #dbeafe;
+  --code-bg: #ffffff; --code-border: #d7d2e8; --code-fg: #24292e; --code-dim: #6a737d; --code-str:#22863a; --code-kw:#a626a4; --code-typ:#005cc5; --code-ann:#6f42c1;
+  --out-bg: #f6f8fa; --out-border: #d7d2e8; --out-fg: #1d1a2b;
+  --hero-a: #4c1d95; --hero-b: #9d174d; --hero-fg: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+    --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+    --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+    --hero-a: #3b0f7a; --hero-b: #7a1240;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+  --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+  --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+  --hero-a: #3b0f7a; --hero-b: #7a1240;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; margin: 0; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.65rem; } h3 { font-size: 1.12rem; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.2rem; }
+ul:not(.steps) li, ol:not(.steps) li { margin-bottom: .3rem; }
+ul:not(.steps) li:last-child, ol:not(.steps) li:last-child { margin-bottom: 0; }
+code { font-family: var(--mono); font-size: .86em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+
+.wrap { max-width: 1000px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.read { max-width: 760px; }
+.muted { color: var(--muted); }
+.backlink { display:inline-block; font-size:.82rem; font-weight:600; color: var(--hero-fg); opacity:.85; text-decoration:none; margin-bottom:.4rem; }
+.backlink:hover { opacity:1; text-decoration:underline; }
+
+.hero { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg);
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 2.4rem); padding-bottom: 2.5rem; }
+.hero .wrap { display: grid; gap: .6rem; }
+.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); margin-top:.4rem; }
+.hero p { max-width: 680px; opacity: .92; font-size: 1.06rem; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: .5rem; margin-top:.4rem; }
+.pill { font-size: .8rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); }
+
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.toc .wrap { display: flex; gap: .2rem; overflow-x: auto; padding-block: .55rem; scrollbar-width: thin; align-items:center; }
+.toc a { flex: 0 0 auto; font-size: .82rem; font-weight: 600; color: var(--muted); text-decoration: none; padding: 5px 11px; border-radius: 999px; }
+.toc a:hover, .toc a.on { background: var(--surface-2); color: var(--fg); }
+.toc .theme-btn { margin-left:auto; flex:0 0 auto; border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:999px; padding:5px 12px; font-size:.78rem; cursor:pointer; font-family:var(--body); }
+
+main { display: grid; gap: 3.5rem; padding-block: 2.5rem 4rem; }
+section { display: grid; gap: 1.1rem; scroll-margin-top: 54px; min-width: 0; }
+.part { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
+.part .no { font-family: var(--mono); font-weight: 600; font-size: .8rem; color: #fff; background: linear-gradient(120deg, var(--accent), var(--accent-2)); padding: 2px 9px; border-radius: 8px; }
+.part .kicker { font-family: var(--mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); }
+.lead { font-size: 1.04rem; color: var(--muted); }
+
+.say { border-left: 4px solid var(--accent); background: var(--surface); padding: .9rem 1.1rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: .97rem; }
+.say b { display: block; font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: .25rem; }
+.note { background: var(--warn-bg); color: var(--fg); padding: .9rem 1.1rem; border-radius: var(--radius); font-size: .95rem; }
+.note strong { color: var(--warn); }
+.note.ok { background: var(--ok-bg); } .note.ok strong { color: var(--ok); }
+.note.info { background: var(--info-bg); } .note.info strong { color: var(--info); }
+.note.bad { background: var(--bad-bg); } .note.bad strong { color: var(--bad); }
+
+.cheat { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .7rem; }
+.cheat div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem; display: grid; gap: .15rem; }
+.cheat dt { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cheat dd { margin: 0; font-weight: 600; font-size: .95rem; }
+dl { margin: 0; }
+.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .6rem; }
+.words div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem .9rem; }
+.words dt { font-weight: 700; font-family: var(--display); }
+.words dd { margin: .15rem 0 0; color: var(--muted); font-size: .92rem; }
+
+.big-idea { background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); padding: 1.1rem 1.2rem; display: grid; gap: .5rem; }
+.big-idea h3 { color: var(--accent); }
+
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .91rem; min-width: 480px; }
+th, td { text-align: left; vertical-align: top; padding: .65rem .9rem; border-bottom: 1px solid var(--line); }
+th { font-family: var(--display); font-weight: 700; background: var(--surface-2); font-size: .88rem; }
+tr:last-child td { border-bottom: 0; }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: .8rem; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .8rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; display: grid; gap: .45rem; align-content: start; min-width: 0; }
+.card h3 { font-size: 1.02rem; } .card h4 { font-size: .98rem; font-family: var(--display); }
+.card p, .card li { font-size: .93rem; color: var(--muted); }
+.card li strong, .card p strong { color: var(--fg); }
+.tag { justify-self: start; font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.tag.ok { background: var(--ok-bg); color: var(--ok); } .tag.bad { background: var(--bad-bg); color: var(--bad); } .tag.warn { background: var(--warn-bg); color: var(--warn); }
+.tagrow { display:flex; gap:.4rem; flex-wrap:wrap; }
+
+.steps { list-style: none; padding: 0; display: grid; gap: .5rem; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: .8rem; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; font-size: .94rem; }
+.steps li::before { content: counter(s); font-family: var(--mono); font-weight: 600; font-size: .8rem; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
+
+.states { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; font-family: var(--mono); font-size: .9rem; }
+.states b { padding: 5px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.states b.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+.states b.bad { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+.states span { color: var(--muted); }
+
+.code-label { font-family: var(--mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display:flex; justify-content:space-between; align-items:center; margin-bottom:.4rem; }
+.code-label button { font-family: var(--body); font-size: .72rem; font-weight:600; padding:2px 9px; border-radius:7px; border:1px solid var(--line); background:var(--surface); color:var(--muted); cursor:pointer; }
+.code-wrap{ display:grid; gap:0; }
+pre { margin: 0; background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--code-border); border-radius: var(--radius); padding: 1rem 1.1rem; overflow-x: auto; font-family: var(--mono); font-size: .82rem; line-height: 1.55; }
+pre code { white-space:pre; background:transparent; color:inherit; padding:0; border-radius:0; font-size:1em; }
+.tok-kw{color:var(--code-kw); font-weight:600;} .tok-str{color:var(--code-str);} .tok-com{color:var(--code-dim); font-style:italic;} .tok-typ{color:var(--code-typ);} .tok-num{color:var(--code-str);}
+.outblock{ margin-top:.5rem; border-radius:var(--radius); background:var(--out-bg); border:1px solid var(--out-border); padding:.8rem 1.1rem; }
+.outblock .ob-label{font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:.4rem; font-family:var(--mono);}
+.outblock pre{background:transparent; border:none; padding:0; color:var(--out-fg); font-size:.8rem;}
+.note-small{font-size:.85rem; color:var(--muted); margin-top:.4rem;}
+
+.refwrap{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.1rem;}
+.refcap{text-align:center; font-size:.9rem; color:var(--muted); margin-bottom:.6rem; min-height:1.2rem;}
+.btnrow{display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; margin-top:.8rem;}
+
+.stepper-head{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem;}
+.dots{display:flex; gap:.4rem;}
+.dots button{width:9px; height:9px; border-radius:50%; border:none; background:var(--line); cursor:pointer; padding:0;}
+.dots button.on{background:var(--accent); width:22px; border-radius:5px;}
+.variant-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.3rem;}
+.variant-card .vtitle{display:flex; align-items:center; gap:.6rem; flex-wrap:wrap;}
+.variant-card .vtitle h3{font-size:1.2rem;}
+.vtag{color:var(--muted); margin:.4rem 0 .9rem; font-size:.94rem;}
+.frame-count{font-size:.76rem; color:var(--muted);}
+
+button{font-family:var(--body); font-weight:600; font-size:.9rem; border-radius:10px; padding:.55rem 1rem; cursor:pointer; border:1px solid var(--line); background:var(--surface-2); color:var(--fg);}
+button.primary{background:linear-gradient(120deg, var(--accent), var(--accent-2)); color:#fff; border-color:transparent;}
+button:hover:not(:disabled){filter:brightness(1.07);}
+button:disabled{opacity:.45; cursor:not-allowed;}
+
+details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.faq { display: grid; gap: .55rem; }
+summary { cursor: pointer; padding: .8rem 1rem; font-weight: 600; list-style: none; display: flex; gap: .7rem; align-items: baseline; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; font-family: var(--mono); color: var(--accent); font-weight: 700; }
+details[open] summary::before { content: "\2212"; }
+details .ans { padding: 0 1rem 1rem 2.2rem; color: var(--muted); font-size: .95rem; display: grid; gap: .5rem; }
+details .ans strong { color: var(--fg); }
+
+.final { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); border-radius: var(--radius); padding: 1.4rem 1.5rem; display: grid; gap: .7rem; }
+.final h2 { color: var(--hero-fg); } .final p { opacity: .94; } .final a{color:#fff; text-decoration:underline;}
+footer { color: var(--muted); font-size: .85rem; padding-bottom: 3rem; }
+
+@media (max-width: 560px) { h2 { font-size: 1.4rem; } }
+
+/* ---- request-builder animation, specific to this page ---- */
+.reqbuild { display: grid; gap: .5rem; }
+.reqpiece { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: .55rem .9rem; font-family: var(--mono); font-size: .85rem; opacity: .25; transform: translateX(-8px); transition: all .35s ease; }
+.reqpiece.on { opacity: 1; transform: translateX(0); border-color: var(--accent); background: var(--surface-2); }
+.lane2 { display: grid; grid-template-columns: 110px 1fr; gap: .7rem; align-items: center; margin-top: .4rem; }
+.lane2 .track2 { height: 16px; border-radius: 8px; background: var(--surface-2); position: relative; overflow: hidden; }
+.lane2 .marker { position:absolute; top:0; bottom:0; width: 10%; border-radius:8px; background: linear-gradient(120deg, var(--accent), var(--accent-2)); transition: left .3s ease; }
+.lane2 .dot2 { position:absolute; top:0; bottom:0; width: 8%; border-radius:8px; background: var(--ok); transition: left .3s linear; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="backlink" href="../index.html">&larr; Java Features Hub</a>
+    <span class="eyebrow">Java 11 · java.net.http · Calling web APIs from plain Java</span>
+    <h1>The New HTTP Client, explained like you're hearing it for the first time</h1>
+    <p>Calling a web API used to mean fighting a clunky, decade-old API or pulling in a third-party library. Java 11 finally shipped a modern HTTP client in the standard library itself.</p>
+    <div class="hero-meta">
+      <span class="pill">Built-in, no extra dependency</span>
+      <span class="pill">Real calls to a live test API, captured live</span>
+      <span class="pill">Sync <code style="background:rgba(255,255,255,.18)">send()</code> vs async <code style="background:rgba(255,255,255,.18)">sendAsync()</code></span>
+      <span class="pill">HTTP/2 support out of the box</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <div class="wrap" id="toc">
+    <a href="#s1">1 Problem</a>
+    <a href="#s2">2 Vocabulary</a>
+    <a href="#s3">3 Without it</a>
+    <a href="#s4">4 Introduce it</a>
+    <a href="#s5">5 The code</a>
+    <a href="#s6">6 Sync vs async</a>
+    <a href="#s7">7 Internals</a>
+    <a href="#s8">8 Real usage</a>
+    <a href="#s9">9 Mistakes</a>
+    <a href="#s10">10 Interview Q&amp;A</a>
+    <button class="theme-btn" id="theme-toggle" type="button">Theme: auto</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="glance">
+    <div class="part"><span class="kicker">Read this first</span></div>
+    <h2>The whole idea at a glance</h2>
+    <div class="big-idea read">
+      <h3>The one idea to remember</h3>
+      <p><strong><code>java.net.http.HttpClient</code> is Java's own, modern way to call a URL — build a request object, send it, get a response object back.</strong> No manual stream wrangling, built-in async support, and HTTP/2 by default, all without adding a single third-party dependency.</p>
+    </div>
+    <dl class="cheat">
+      <div><dt>Old way</dt><dd><code>HttpURLConnection</code> — manual streams, no async</dd></div>
+      <div><dt>New way</dt><dd><code>HttpClient</code> — build request, <code>.send()</code> or <code>.sendAsync()</code></dd></div>
+      <div><dt>Build a request</dt><dd><code>HttpRequest.newBuilder()...build()</code></dd></div>
+      <div><dt>Blocking call</dt><dd><code>client.send(request, bodyHandler)</code></dd></div>
+      <div><dt>Non-blocking call</dt><dd><code>client.sendAsync(...)</code> returns a <code>CompletableFuture</code></dd></div>
+      <div><dt>Reading the body</dt><dd>A <code>BodyHandler</code>, e.g. <code>BodyHandlers.ofString()</code></dd></div>
+      <div><dt>Protocol</dt><dd>HTTP/2 by default, falls back to HTTP/1.1</dd></div>
+      <div><dt>Verified live</dt><dd>Real GET + POST calls to httpbin.org, both returned 200</dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ SECTION 1 ============ -->
+  <section id="s1">
+    <div class="part"><span class="no">1</span><span class="kicker">The real-world problem</span></div>
+    <h2>Why did Java need a NEW HTTP client?</h2>
+    <p class="lead read">No code yet. Java has always been able to make a web request — the question is how painful it was.</p>
+
+    <div class="card">
+      <p>Before Java 11, the only built-in way to call a URL was <code>java.net.HttpURLConnection</code> — a very old, low-level API. You had to manually open a connection, set the method, open the input stream yourself, wrap it in a reader, read it line by line, and remember to close everything. There was no built-in way to do this without blocking, and no HTTP/2 support.</p>
+      <p>Because of this, almost every real Java project pulled in a third-party library — Apache HttpClient, OkHttp — just to make web calls feel reasonable. Java 11 finally asked: why should this require an external dependency?</p>
+    </div>
+
+    <div class="note ok"><strong>Why should I care?</strong> Calling an API is one of the most common things backend code does. A clunky built-in API doesn't stop you from working — it just means every project reaches for the same third-party library to paper over it. <code>java.net.http</code> means a simple script or a small service doesn't need an extra dependency just to call a URL.</div>
+  </section>
+
+  <!-- ============ SECTION 2 ============ -->
+  <section id="s2">
+    <div class="part"><span class="no">2</span><span class="kicker">Vocabulary</span></div>
+    <h2>A few words, in plain English, before we start</h2>
+    <dl class="words">
+      <div><dt>Request</dt><dd>A description of what you want to ask a server for — method (GET/POST/...), URL, headers, and optionally a body.</dd></div>
+      <div><dt>Response</dt><dd>What the server sends back — a status code (like 200 or 404), headers, and a body.</dd></div>
+      <div><dt>Body handler</dt><dd>Tells the client HOW to read the response body — as a <code>String</code>, as bytes, straight to a file, etc.</dd></div>
+      <div><dt>Synchronous (blocking)</dt><dd>Your code stops and waits right there until the response arrives.</dd></div>
+      <div><dt>Asynchronous (non-blocking)</dt><dd>Your code fires off the request and keeps running immediately; you deal with the response later, when it arrives.</dd></div>
+      <div><dt>HTTP/2</dt><dd>A newer version of the HTTP protocol that can multiplex multiple requests over one connection — faster than HTTP/1.1 for many real workloads.</dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ SECTION 3 ============ -->
+  <section id="s3">
+    <div class="part"><span class="no">3</span><span class="kicker">Without the new client</span></div>
+    <h2>The old way: <code>HttpURLConnection</code></h2>
+    <p class="lead read">Real, compiled, runnable Java — this genuinely made a live call to <code>httpbin.org</code> while writing this page.</p>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>OldHttpUrlConnectionDemo.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>URL url = new URL("https://httpbin.org/get?lang=java");
+HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+conn.setRequestMethod("GET");
+conn.setConnectTimeout(5000);
+conn.setReadTimeout(5000);
+
+int status = conn.getResponseCode();
+StringBuilder body = new StringBuilder();
+try (BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()))) {
+    String line;
+    while ((line = reader.readLine()) != null) body.append(line);
+}
+conn.disconnect();</code></pre>
+    </div>
+
+    <div class="outblock"><div class="ob-label">Actual console output (real live HTTP call)</div><pre>Status: 200
+Body length: 222 chars
+Manual steps needed: open connection, set method, set timeouts,
+manually wrap the InputStream in a BufferedReader, read line by line,
+remember to disconnect() - and there is no built-in async option at all.</pre></div>
+
+    <div class="note"><strong>What just happened:</strong> it worked — but look at how many manual, low-level steps it took just to GET a URL and read its body as text: open connection, cast it, set the method string, set two separate timeouts, manually wrap a byte stream in a reader, loop over lines yourself, and explicitly disconnect. And there's no way to make this non-blocking without writing your own threading code around it.</div>
+  </section>
+
+  <!-- ============ SECTION 4 ============ -->
+  <section id="s4">
+    <div class="part"><span class="no">4</span><span class="kicker">Introduce the new client</span></div>
+    <h2>The fix: build a request, send it, get a response</h2>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>NewHttpClientSyncDemo.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>HttpClient client = HttpClient.newBuilder()
+    .connectTimeout(Duration.ofSeconds(5))
+    .build();
+
+HttpRequest request = HttpRequest.newBuilder()
+    .uri(URI.create("https://httpbin.org/get?lang=java"))
+    .header("User-Agent", "lld-prep-java-features-hub")
+    .timeout(Duration.ofSeconds(5))
+    .GET()
+    .build();
+
+HttpResponse&lt;String&gt; response = client.send(request, HttpResponse.BodyHandlers.ofString());
+System.out.println("Status: " + response.statusCode());</code></pre>
+    </div>
+
+    <div class="outblock"><div class="ob-label">Actual console output (real live HTTP call)</div><pre>Sending synchronous request - main thread BLOCKS here until the response arrives...
+...response arrived. Main thread resumes only now.
+Status: 200
+Body length: 228 chars</pre></div>
+
+    <div class="say"><b>What to say in an interview</b>"I build an <code>HttpRequest</code> with a fluent builder, then call <code>client.send()</code> with a <code>BodyHandler</code> that tells it how to interpret the response body. It replaces manual stream handling with a small, declarative request description."</div>
+  </section>
+
+  <!-- ============ SECTION 5 ============ -->
+  <section id="s5">
+    <div class="part"><span class="no">5</span><span class="kicker">The code, line by line</span></div>
+    <h2>What each piece actually does</h2>
+    <ol class="steps">
+      <li><span><code>HttpClient.newBuilder()...build()</code> — creates a reusable client. One client can send many requests; you don't need a new one per call.</span></li>
+      <li><span><code>HttpRequest.newBuilder()</code> — describes ONE request: the URL (<code>.uri()</code>), the method (<code>.GET()</code>/<code>.POST(bodyPublisher)</code>), optional headers, and an optional timeout.</span></li>
+      <li><span><code>HttpResponse.BodyHandlers.ofString()</code> — tells the client "read the response body as a <code>String</code>." Other options exist: <code>ofByteArray()</code>, <code>ofFile(path)</code>, <code>ofInputStream()</code>.</span></li>
+      <li><span><code>client.send(request, bodyHandler)</code> — sends the request and BLOCKS until the response fully arrives, returning an <code>HttpResponse&lt;String&gt;</code> (status code + headers + body, already read as the type the handler asked for).</span></li>
+    </ol>
+  </section>
+
+  <!-- ============ SECTION 6 ============ -->
+  <section id="s6">
+    <div class="part"><span class="no">6</span><span class="kicker">Sync vs async</span></div>
+    <h2>Watch the difference, step by step</h2>
+    <p class="lead read">Click through both modes to see exactly where the main thread stops (or doesn't).</p>
+
+    <div class="refwrap">
+      <div class="refcap" id="http-caption">Synchronous send() — click "Next step" to walk through it.</div>
+      <div class="reqbuild" id="http-stage"></div>
+      <div class="lane2">
+        <div class="muted" style="font-size:.82rem;">Main thread</div>
+        <div class="track2"><div class="marker" id="http-marker" style="left:0%;"></div></div>
+      </div>
+      <div class="btnrow">
+        <button id="http-toggle" type="button">Switch to async mode →</button>
+        <button class="primary" id="http-next" type="button">Next step →</button>
+        <button id="http-reset" type="button">Reset</button>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="code-wrap">
+        <div class="code-label"><span>NewHttpClientAsyncDemo.java</span><button class="copy-btn" type="button">Copy</button></div>
+        <pre><code>var future = client.sendAsync(request, HttpResponse.BodyHandlers.ofString());
+System.out.println("sendAsync() returned IMMEDIATELY - main thread keeps going.");
+
+HttpResponse&lt;String&gt; response = future.join(); // only blocks here, when we need it
+System.out.println("Response arrived. Status: " + response.statusCode());</code></pre>
+      </div>
+      <div class="outblock"><div class="ob-label">Actual console output (real live HTTP call)</div><pre>Calling sendAsync() ...
+sendAsync() returned IMMEDIATELY - main thread keeps going, doing other work right now.
+(In a real app this is where the main thread would handle other requests/UI work.)
+Response finally arrived. Status: 200, body length=226</pre></div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 7 ============ -->
+  <section id="s7">
+    <div class="part"><span class="no">7</span><span class="kicker">How it works internally</span></div>
+    <h2>What <code>sendAsync</code> actually returns</h2>
+    <div class="grid2">
+      <div class="card"><h4><code>sendAsync()</code> returns a <code>CompletableFuture&lt;HttpResponse&lt;T&gt;&gt;</code></h4><p>This is the same type from the <a href="../completablefuture/index.html">CompletableFuture page</a> — which means you can chain <code>.thenApply()</code> to transform the response, or <code>.exceptionally()</code> to handle a failed call, without ever blocking.</p></div>
+      <div class="card"><h4>HTTP/2 by default</h4><p><code>HttpClient</code> negotiates HTTP/2 with the server automatically when possible, and transparently falls back to HTTP/1.1 otherwise — <code>HttpURLConnection</code> never supported HTTP/2 at all.</p></div>
+    </div>
+    <div class="note"><strong>Common confusion:</strong> <code>send()</code> and <code>sendAsync()</code> use the exact same <code>HttpRequest</code> and <code>BodyHandler</code> types — the only difference is whether the calling thread blocks. You don't need two different ways of building a request for sync vs async.</div>
+  </section>
+
+  <!-- ============ SECTION 8 ============ -->
+  <section id="s8">
+    <div class="part"><span class="no">8</span><span class="kicker">Real-world applications</span></div>
+    <h2>Where this shows up for real</h2>
+    <div class="note info"><strong>Honest note on this repo:</strong> searching this repo (<code>grep -rln "HttpClient" --include=*.java .</code>) found no existing usage — none of the finished LLD problems here make outbound HTTP calls. The scenarios below are genuine industry patterns.</div>
+
+    <div class="grid2">
+      <div class="card">
+        <h4>Scenario: calling a REST API for data your service doesn't own</h4>
+        <p>In plain English: your payments service needs to look up a customer's shipping address from a separate address-book microservice. That's one GET call — exactly what Section 4 demonstrated, built once as an <code>HttpRequest</code> and sent with <code>client.send()</code>.</p>
+      </div>
+      <div class="card">
+        <h4>Scenario: submitting data to an API (webhooks, form posts)</h4>
+        <p>In plain English: notifying a third-party webhook that an order shipped means POSTing a JSON body. <code>HttpRequest.BodyPublishers.ofString(json)</code> attaches the body; the rest of the request-building is identical to a GET.</p>
+      </div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>HttpPostJsonDemo.java — posting JSON</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>String json = "{\"name\":\"Alice\",\"role\":\"engineer\"}";
+
+HttpRequest request = HttpRequest.newBuilder()
+    .uri(URI.create("https://httpbin.org/post"))
+    .header("Content-Type", "application/json")
+    .POST(HttpRequest.BodyPublishers.ofString(json))
+    .build();
+
+HttpResponse&lt;String&gt; response = client.send(request, HttpResponse.BodyHandlers.ofString());</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Actual console output (real live HTTP call)</div><pre>Status: 200
+httpbin echoes back what it received; our JSON appears in the response body: true</pre></div>
+  </section>
+
+  <!-- ============ SECTION 9 ============ -->
+  <section id="s9">
+    <div class="part"><span class="no">9</span><span class="kicker">Common mistakes</span></div>
+    <h2>Where this goes wrong in real code</h2>
+    <div class="grid2">
+      <div class="card"><h4>Picking the wrong <code>BodyHandler</code></h4><p>Using <code>BodyHandlers.ofString()</code> on a huge binary download reads the whole thing into memory as a String. For large or binary payloads, use <code>ofFile(path)</code> (streams straight to disk) or <code>ofInputStream()</code> (lets you stream it yourself).</p></div>
+      <div class="card"><h4>Forgetting a timeout</h4><p>Without <code>.timeout(Duration...)</code> on the request (or <code>.connectTimeout()</code> on the client), a hung server can block a synchronous <code>send()</code> call indefinitely. Always set one in real code — both demos on this page did.</p></div>
+      <div class="card"><h4>Creating a new <code>HttpClient</code> per request</h4><p><code>HttpClient</code> is designed to be built once and reused for many requests — it holds connection pools internally. Building a new one per call throws that reuse away.</p></div>
+      <div class="card"><h4>Treating any non-exception response as success</h4><p><code>send()</code> does NOT throw just because the server returned a 404 or 500 — that's a normal, successfully-received response with a non-2xx status code. You must check <code>response.statusCode()</code> yourself.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 10 ============ -->
+  <section id="s10">
+    <div class="part"><span class="no">10</span><span class="kicker">Interview prep</span></div>
+    <h2>Interview questions</h2>
+    <div class="faq">
+      <details><summary>Why would you still pick a third-party HTTP library over java.net.http?</summary>
+        <div class="ans"><p>For advanced needs the built-in client doesn't cover well out of the box: sophisticated retry/circuit-breaker policies, request/response interceptors, automatic JSON (de)serialization, or mocking conveniences for tests. For straightforward REST calls, the built-in client is usually enough and avoids an extra dependency.</p></div>
+      </details>
+      <details><summary>Sync <code>send()</code> vs async <code>sendAsync()</code> — when would you choose each?</summary>
+        <div class="ans"><p><code>send()</code> when the rest of your code genuinely can't proceed without the response (a simple script, or a step that's truly sequential). <code>sendAsync()</code> when you want to fire off multiple independent calls at once, or keep a thread (e.g. a UI thread) responsive while waiting.</p></div>
+      </details>
+      <details><summary>What does sendAsync() actually return, and what can you do with it?</summary>
+        <div class="ans"><p>A <code>CompletableFuture&lt;HttpResponse&lt;T&gt;&gt;</code> — so you get the entire <code>CompletableFuture</code> toolkit: <code>thenApply</code> to transform the response, <code>thenCompose</code> to chain another async call, <code>exceptionally</code>/<code>handle</code> to deal with network failures, without ever blocking the calling thread.</p></div>
+      </details>
+      <details><summary>Does HttpURLConnection still work? Is it deprecated?</summary>
+        <div class="ans"><p>It still works and isn't deprecated, but it's showing its age — no async support, no HTTP/2, and a much more manual API. New code should default to <code>java.net.http.HttpClient</code> on Java 11+.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <div class="final">
+    <h2>That's the New HTTP Client, start to finish.</h2>
+    <p>Back to the <a href="../index.html">Java Features Hub</a> to pick the next one.</p>
+  </div>
+
+  <footer>docs/java-features/http-client · every code snippet compiled with <code>javac</code> and run with <code>java</code> — including real live calls to httpbin.org.</footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------- theme ---------------- */
+var themeBtn = document.getElementById('theme-toggle');
+var THEME_KEY = 'httpclient-explainer-theme';
+function applyTheme(mode){
+  if(mode === 'dark' || mode === 'light'){ document.documentElement.setAttribute('data-theme', mode); }
+  else { document.documentElement.removeAttribute('data-theme'); }
+  themeBtn.textContent = 'Theme: ' + (mode || 'auto');
+}
+var savedTheme = null;
+try{ savedTheme = localStorage.getItem(THEME_KEY); }catch(e){}
+applyTheme(savedTheme);
+themeBtn.addEventListener('click', function(){
+  var cur = null;
+  try{ cur = localStorage.getItem(THEME_KEY); }catch(e){}
+  var next = cur === 'dark' ? 'light' : (cur === 'light' ? null : 'dark');
+  try{ if(next) localStorage.setItem(THEME_KEY, next); else localStorage.removeItem(THEME_KEY); }catch(e){}
+  applyTheme(next);
+});
+
+/* ---------------- syntax highlighter ---------------- */
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+var JAVA_KEYWORDS = ['public','private','protected','static','final','class','interface','enum','extends','implements',
+  'new','return','void','if','else','for','while','try','catch','throw','throws','this','super','synchronized',
+  'volatile','abstract','package','import','int','boolean','long','double','float','char','byte','short','null',
+  'true','false','instanceof','break','continue','default','switch','case','var'];
+function highlightJava(code){
+  var out = esc(code);
+  out = out.replace(/(\/\/.*$)/gm, '\u0001$1\u0002');
+  out = out.replace(/("(?:[^"\\]|\\.)*")/g, '\u0003$1\u0002');
+  out = out.replace(/\b(\d+)\b/g, '\u0004$1\u0002');
+  var kwPattern = new RegExp('\\b(' + JAVA_KEYWORDS.join('|') + ')\\b', 'g');
+  out = out.replace(kwPattern, '\u0005$1\u0002');
+  out = out.replace(/\b([A-Z][A-Za-z0-9_]*)\b/g, '\u0006$1\u0002');
+  out = out
+    .replace(/\u0001/g, '<span class="tok-com">').replace(/\u0002/g, '</span>')
+    .replace(/\u0003/g, '<span class="tok-str">').replace(/\u0004/g, '<span class="tok-num">')
+    .replace(/\u0005/g, '<span class="tok-kw">').replace(/\u0006/g, '<span class="tok-typ">');
+  return out;
+}
+document.querySelectorAll('.code-wrap pre code').forEach(function(el){
+  el.innerHTML = highlightJava(el.textContent);
+});
+document.querySelectorAll('.copy-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pre = btn.closest('.code-wrap').querySelector('pre');
+    var text = pre ? pre.textContent : '';
+    try{
+      navigator.clipboard.writeText(text).then(function(){
+        var old = btn.textContent; btn.textContent = 'Copied!';
+        setTimeout(function(){ btn.textContent = old; }, 1400);
+      });
+    }catch(e){}
+  });
+});
+
+/* ---------------- scroll spy ---------------- */
+var sections = Array.prototype.slice.call(document.querySelectorAll('main section[id^="s"]'));
+var tocLinks = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+function onScroll(){
+  var current = sections[0];
+  for(var i=0;i<sections.length;i++){
+    if(sections[i].getBoundingClientRect().top - 70 <= 0) current = sections[i];
+  }
+  if(!current) return;
+  tocLinks.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + current.id); });
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+
+/* ================= SECTION 6: request builder step-through ================= */
+(function(){
+  var stage = document.getElementById('http-stage');
+  var caption = document.getElementById('http-caption');
+  var marker = document.getElementById('http-marker');
+  var toggleBtn = document.getElementById('http-toggle');
+  var nextBtn = document.getElementById('http-next');
+  var resetBtn = document.getElementById('http-reset');
+
+  var PIECES = ['Build HttpRequest (method, URL, headers)', 'Call send() / sendAsync()', 'Waiting for the response...', 'Response arrives: status + body'];
+  var async = false;
+  var step = 0;
+
+  function buildPieces(){
+    stage.innerHTML = '';
+    PIECES.forEach(function(p, i){
+      var el = document.createElement('div');
+      el.className = 'reqpiece';
+      el.id = 'piece-' + i;
+      el.textContent = (i+1) + '. ' + p;
+      stage.appendChild(el);
+    });
+  }
+  buildPieces();
+
+  function render(){
+    caption.textContent = async
+      ? 'Async sendAsync() — the main thread does NOT stop at step 3.'
+      : 'Synchronous send() — the main thread stops and waits at step 3.';
+    toggleBtn.textContent = async ? '← Switch to sync mode' : 'Switch to async mode →';
+  }
+
+  function reset(){
+    step = 0;
+    buildPieces();
+    marker.style.left = '0%';
+    marker.style.background = '';
+    nextBtn.disabled = false;
+    render();
+  }
+
+  function advance(){
+    if(step >= PIECES.length) return;
+    document.getElementById('piece-' + step).classList.add('on');
+    if(step === 2){
+      // "waiting" step
+      if(async){
+        marker.style.left = '70%'; // main thread keeps moving even while "waiting"
+        caption.textContent = 'sendAsync() returned immediately - main thread already moved on to other work!';
+      } else {
+        marker.style.left = '40%';
+        caption.textContent = 'send() blocks here - the main thread is frozen until the response comes back.';
+      }
+    }
+    if(step === 3){
+      marker.style.left = '100%';
+      caption.textContent = async
+        ? 'Response finally arrives via the CompletableFuture - main thread was free the whole time.'
+        : 'Response arrives - ONLY NOW does the main thread resume.';
+    }
+    step++;
+    if(step >= PIECES.length) nextBtn.disabled = true;
+  }
+
+  toggleBtn.addEventListener('click', function(){ async = !async; reset(); });
+  nextBtn.addEventListener('click', advance);
+  resetBtn.addEventListener('click', reset);
+  render();
+})();
+
+})();
+</script>
+
+</body>
+</html>

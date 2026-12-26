@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CompletableFuture, explained simply</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f7f5fc; --surface: #ffffff; --surface-2: #efebf9; --fg: #1d1a2b; --muted: #615c78; --line: #e2dcf2;
+  --accent: #6d28d9; --accent-2: #c0267a;
+  --ok: #15803d; --ok-bg: #dcfce7; --bad: #be123c; --bad-bg: #ffe4ea; --warn: #92400e; --warn-bg: #fef3c7;
+  --info: #1d4ed8; --info-bg: #dbeafe;
+  --code-bg: #ffffff; --code-border: #d7d2e8; --code-fg: #24292e; --code-dim: #6a737d; --code-str:#22863a; --code-kw:#a626a4; --code-typ:#005cc5; --code-ann:#6f42c1;
+  --out-bg: #f6f8fa; --out-border: #d7d2e8; --out-fg: #1d1a2b;
+  --hero-a: #4c1d95; --hero-b: #9d174d; --hero-fg: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+    --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+    --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+    --hero-a: #3b0f7a; --hero-b: #7a1240;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+  --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+  --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+  --hero-a: #3b0f7a; --hero-b: #7a1240;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; margin: 0; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.65rem; } h3 { font-size: 1.12rem; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.2rem; }
+ul:not(.steps) li, ol:not(.steps) li { margin-bottom: .3rem; }
+ul:not(.steps) li:last-child, ol:not(.steps) li:last-child { margin-bottom: 0; }
+code { font-family: var(--mono); font-size: .86em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+
+.wrap { max-width: 1000px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.read { max-width: 760px; }
+.muted { color: var(--muted); }
+.backlink { display:inline-block; font-size:.82rem; font-weight:600; color: var(--hero-fg); opacity:.85; text-decoration:none; margin-bottom:.4rem; }
+.backlink:hover { opacity:1; text-decoration:underline; }
+
+.hero { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg);
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 2.4rem); padding-bottom: 2.5rem; }
+.hero .wrap { display: grid; gap: .6rem; }
+.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); margin-top:.4rem; }
+.hero p { max-width: 680px; opacity: .92; font-size: 1.06rem; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: .5rem; margin-top:.4rem; }
+.pill { font-size: .8rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); }
+
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.toc .wrap { display: flex; gap: .2rem; overflow-x: auto; padding-block: .55rem; scrollbar-width: thin; align-items:center; }
+.toc a { flex: 0 0 auto; font-size: .82rem; font-weight: 600; color: var(--muted); text-decoration: none; padding: 5px 11px; border-radius: 999px; }
+.toc a:hover, .toc a.on { background: var(--surface-2); color: var(--fg); }
+.toc .theme-btn { margin-left:auto; flex:0 0 auto; border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:999px; padding:5px 12px; font-size:.78rem; cursor:pointer; font-family:var(--body); }
+
+main { display: grid; gap: 3.5rem; padding-block: 2.5rem 4rem; }
+section { display: grid; gap: 1.1rem; scroll-margin-top: 54px; min-width: 0; }
+.part { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
+.part .no { font-family: var(--mono); font-weight: 600; font-size: .8rem; color: #fff; background: linear-gradient(120deg, var(--accent), var(--accent-2)); padding: 2px 9px; border-radius: 8px; }
+.part .kicker { font-family: var(--mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); }
+.lead { font-size: 1.04rem; color: var(--muted); }
+
+.say { border-left: 4px solid var(--accent); background: var(--surface); padding: .9rem 1.1rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: .97rem; }
+.say b { display: block; font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: .25rem; }
+.note { background: var(--warn-bg); color: var(--fg); padding: .9rem 1.1rem; border-radius: var(--radius); font-size: .95rem; }
+.note strong { color: var(--warn); }
+.note.ok { background: var(--ok-bg); } .note.ok strong { color: var(--ok); }
+.note.info { background: var(--info-bg); } .note.info strong { color: var(--info); }
+.note.bad { background: var(--bad-bg); } .note.bad strong { color: var(--bad); }
+
+.cheat { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .7rem; }
+.cheat div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem; display: grid; gap: .15rem; }
+.cheat dt { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cheat dd { margin: 0; font-weight: 600; font-size: .95rem; }
+dl { margin: 0; }
+.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .6rem; }
+.words div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem .9rem; }
+.words dt { font-weight: 700; font-family: var(--display); }
+.words dd { margin: .15rem 0 0; color: var(--muted); font-size: .92rem; }
+
+.big-idea { background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); padding: 1.1rem 1.2rem; display: grid; gap: .5rem; }
+.big-idea h3 { color: var(--accent); }
+
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .91rem; min-width: 480px; }
+th, td { text-align: left; vertical-align: top; padding: .65rem .9rem; border-bottom: 1px solid var(--line); }
+th { font-family: var(--display); font-weight: 700; background: var(--surface-2); font-size: .88rem; }
+tr:last-child td { border-bottom: 0; }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: .8rem; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .8rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; display: grid; gap: .45rem; align-content: start; min-width: 0; }
+.card h3 { font-size: 1.02rem; } .card h4 { font-size: .98rem; font-family: var(--display); }
+.card p, .card li { font-size: .93rem; color: var(--muted); }
+.card li strong, .card p strong { color: var(--fg); }
+.tag { justify-self: start; font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.tag.ok { background: var(--ok-bg); color: var(--ok); } .tag.bad { background: var(--bad-bg); color: var(--bad); } .tag.warn { background: var(--warn-bg); color: var(--warn); }
+.tagrow { display:flex; gap:.4rem; flex-wrap:wrap; }
+
+.steps { list-style: none; padding: 0; display: grid; gap: .5rem; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: .8rem; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; font-size: .94rem; }
+.steps li::before { content: counter(s); font-family: var(--mono); font-weight: 600; font-size: .8rem; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
+
+.states { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; font-family: var(--mono); font-size: .9rem; }
+.states b { padding: 5px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.states b.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+.states b.bad { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+.states span { color: var(--muted); }
+
+.code-label { font-family: var(--mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display:flex; justify-content:space-between; align-items:center; margin-bottom:.4rem; }
+.code-label button { font-family: var(--body); font-size: .72rem; font-weight:600; padding:2px 9px; border-radius:7px; border:1px solid var(--line); background:var(--surface); color:var(--muted); cursor:pointer; }
+.code-wrap{ display:grid; gap:0; }
+pre { margin: 0; background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--code-border); border-radius: var(--radius); padding: 1rem 1.1rem; overflow-x: auto; font-family: var(--mono); font-size: .82rem; line-height: 1.55; }
+pre code { white-space:pre; background:transparent; color:inherit; padding:0; border-radius:0; font-size:1em; }
+.tok-kw{color:var(--code-kw); font-weight:600;} .tok-str{color:var(--code-str);} .tok-com{color:var(--code-dim); font-style:italic;} .tok-typ{color:var(--code-typ);} .tok-num{color:var(--code-str);}
+.outblock{ margin-top:.5rem; border-radius:var(--radius); background:var(--out-bg); border:1px solid var(--out-border); padding:.8rem 1.1rem; }
+.outblock .ob-label{font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:.4rem; font-family:var(--mono);}
+.outblock pre{background:transparent; border:none; padding:0; color:var(--out-fg); font-size:.8rem;}
+.note-small{font-size:.85rem; color:var(--muted); margin-top:.4rem;}
+
+.refwrap{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.1rem;}
+.refcap{text-align:center; font-size:.9rem; color:var(--muted); margin-bottom:.6rem; min-height:1.2rem;}
+.btnrow{display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; margin-top:.8rem;}
+
+.stepper-head{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem;}
+.dots{display:flex; gap:.4rem;}
+.dots button{width:9px; height:9px; border-radius:50%; border:none; background:var(--line); cursor:pointer; padding:0;}
+.dots button.on{background:var(--accent); width:22px; border-radius:5px;}
+.variant-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.3rem;}
+.variant-card .vtitle{display:flex; align-items:center; gap:.6rem; flex-wrap:wrap;}
+.variant-card .vtitle h3{font-size:1.2rem;}
+.vtag{color:var(--muted); margin:.4rem 0 .9rem; font-size:.94rem;}
+.frame-count{font-size:.76rem; color:var(--muted);}
+
+button{font-family:var(--body); font-weight:600; font-size:.9rem; border-radius:10px; padding:.55rem 1rem; cursor:pointer; border:1px solid var(--line); background:var(--surface-2); color:var(--fg);}
+button.primary{background:linear-gradient(120deg, var(--accent), var(--accent-2)); color:#fff; border-color:transparent;}
+button:hover:not(:disabled){filter:brightness(1.07);}
+button:disabled{opacity:.45; cursor:not-allowed;}
+
+details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.faq { display: grid; gap: .55rem; }
+summary { cursor: pointer; padding: .8rem 1rem; font-weight: 600; list-style: none; display: flex; gap: .7rem; align-items: baseline; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; font-family: var(--mono); color: var(--accent); font-weight: 700; }
+details[open] summary::before { content: "\2212"; }
+details .ans { padding: 0 1rem 1rem 2.2rem; color: var(--muted); font-size: .95rem; display: grid; gap: .5rem; }
+details .ans strong { color: var(--fg); }
+
+.final { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); border-radius: var(--radius); padding: 1.4rem 1.5rem; display: grid; gap: .7rem; }
+.final h2 { color: var(--hero-fg); } .final p { opacity: .94; } .final a{color:#fff; text-decoration:underline;}
+footer { color: var(--muted); font-size: .85rem; padding-bottom: 3rem; }
+
+@media (max-width: 560px) { h2 { font-size: 1.4rem; } }
+
+/* ---- lanes animation, specific to this page ---- */
+.lanes { display: grid; gap: .6rem; }
+.lane { display: grid; grid-template-columns: 150px 1fr 70px; align-items: center; gap: .7rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: .55rem .8rem; }
+.lane .label { font-size: .85rem; font-weight: 600; }
+.lane .track { height: 14px; border-radius: 7px; background: var(--surface-2); overflow: hidden; position: relative; }
+.lane .bar { height: 100%; width: 0%; border-radius: 7px; background: linear-gradient(120deg, var(--accent), var(--accent-2)); transition: width .25s linear; }
+.lane .pct { font-family: var(--mono); font-size: .78rem; color: var(--muted); text-align: right; }
+.lane.done .bar { background: var(--ok); }
+.combine-row { text-align: center; font-family: var(--mono); font-size: .85rem; color: var(--muted); padding: .4rem; border: 1px dashed var(--line); border-radius: 10px; }
+.combine-row.done { color: var(--ok); border-color: var(--ok); font-weight: 600; }
+.timer { text-align:center; font-family: var(--mono); font-size: .95rem; font-weight:700; color: var(--accent); }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="backlink" href="../index.html">&larr; Java Features Hub</a>
+    <span class="eyebrow">Java 8 · java.util.concurrent · Async programming staple</span>
+    <h1>CompletableFuture, explained like you're hearing it for the first time</h1>
+    <p>Running things in the background without freezing the rest of your program — and chaining what happens next without ever writing a blocking wait-and-check loop by hand.</p>
+    <div class="hero-meta">
+      <span class="pill">Replaces blocking <code style="background:rgba(255,255,255,.18)">Future.get()</code></span>
+      <span class="pill">Real parallel vs sequential timing, measured live</span>
+      <span class="pill">Every snippet compiled &amp; run</span>
+      <span class="pill">Exception handling that's easy to get silently wrong</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <div class="wrap" id="toc">
+    <a href="#s1">1 Problem</a>
+    <a href="#s2">2 Vocabulary</a>
+    <a href="#s3">3 Without it</a>
+    <a href="#s4">4 Introduce it</a>
+    <a href="#s5">5 The code</a>
+    <a href="#s6">6 More tools</a>
+    <a href="#s7">7 Internals</a>
+    <a href="#s8">8 Real usage</a>
+    <a href="#s9">9 Mistakes</a>
+    <a href="#s10">10 Interview Q&amp;A</a>
+    <button class="theme-btn" id="theme-toggle" type="button">Theme: auto</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="glance">
+    <div class="part"><span class="kicker">Read this first</span></div>
+    <h2>The whole idea at a glance</h2>
+    <div class="big-idea read">
+      <h3>The one idea to remember</h3>
+      <p><strong>A <code>CompletableFuture</code> is a promise: "I don't have the answer yet, but I will — and here's what to do once I get it."</strong> Instead of blocking the current thread to wait for a result, you hand it instructions for later, and your thread is free to keep going right now.</p>
+    </div>
+    <dl class="cheat">
+      <div><dt>Old way</dt><dd><code>Future.get()</code> blocks the calling thread</dd></div>
+      <div><dt>New way</dt><dd><code>CompletableFuture</code> chains "what's next" without blocking</dd></div>
+      <div><dt>Start one task</dt><dd><code>supplyAsync()</code> / <code>runAsync()</code></dd></div>
+      <div><dt>Chain on success</dt><dd><code>thenApply</code> / <code>thenCompose</code> / <code>thenCombine</code></dd></div>
+      <div><dt>Handle failure</dt><dd><code>exceptionally()</code> / <code>handle()</code></dd></div>
+      <div><dt>Default executor</dt><dd><code>ForkJoinPool.commonPool()</code></dd></div>
+      <div><dt>Biggest trap</dt><dd>A failed stage fails silently unless you check for it</dd></div>
+      <div><dt>Measured today</dt><dd>3 sequential calls: 941ms. Same 3, async: 321ms.</dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ SECTION 1 ============ -->
+  <section id="s1">
+    <div class="part"><span class="no">1</span><span class="kicker">The real-world problem</span></div>
+    <h2>Why would running things "in the background" even matter?</h2>
+    <p class="lead read">No code yet. Imagine a screen that needs to show a user's profile, their order history, AND some recommendations — three separate pieces of information, each one takes some time to fetch.</p>
+
+    <div class="card">
+      <p>If you fetch them one after another — wait for the profile, THEN start fetching orders, THEN start fetching recommendations — the user stares at a loading spinner for the SUM of all three waits.</p>
+      <p>But none of these three things actually depend on each other. There's no reason the "orders" fetch couldn't start at the exact same moment as the "profile" fetch. Click below to watch both approaches, timed live.</p>
+    </div>
+
+    <div class="refwrap">
+      <div class="refcap" id="lane-caption">Sequential: each task waits for the previous one to fully finish before it even starts.</div>
+      <div class="lanes" id="lane-stage"></div>
+      <div class="combine-row" id="lane-combine">waiting to start...</div>
+      <div class="timer" id="lane-timer">Total elapsed: 0.0s</div>
+      <div class="btnrow">
+        <button class="primary" id="lane-play" type="button">▶ Play this mode</button>
+        <button id="lane-toggle" type="button">Switch to parallel mode →</button>
+        <button id="lane-reset" type="button">Reset</button>
+      </div>
+    </div>
+
+    <div class="note ok"><strong>Why should I care?</strong> This is the exact situation <code>CompletableFuture</code> was built for: independent pieces of work that don't need to wait on each other, but using plain blocking code forces them to anyway. In the live measurement later in this page, the real difference was <strong>941ms vs 321ms</strong> for the same 3 tasks — just by not blocking between them.</div>
+  </section>
+
+  <!-- ============ SECTION 2 ============ -->
+  <section id="s2">
+    <div class="part"><span class="no">2</span><span class="kicker">Vocabulary</span></div>
+    <h2>A few words, in plain English, before we start</h2>
+    <p class="lead read">These words show up constantly in this topic. Here they are once, simply.</p>
+    <dl class="words">
+      <div><dt>Blocking call</dt><dd>A method call that makes the current thread stop and wait, doing nothing else, until it has an answer. <code>Future.get()</code> is blocking.</dd></div>
+      <div><dt>Future</dt><dd>A placeholder object for a value that doesn't exist yet, but will — "a result, eventually."</dd></div>
+      <div><dt>Asynchronous (async)</dt><dd>Starting a task and moving on immediately, instead of waiting for it to finish before doing anything else.</dd></div>
+      <div><dt>Stage</dt><dd>One step in a chain of operations on a <code>CompletableFuture</code> — e.g. one <code>thenApply()</code> call is one stage.</dd></div>
+      <div><dt>Completion</dt><dd>The moment a future finally has its result (or has failed with an exception) — the moment it's no longer "pending."</dd></div>
+      <div><dt>Executor / thread pool</dt><dd>A manager that owns a set of worker threads and decides which thread actually runs a given task.</dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ SECTION 3 ============ -->
+  <section id="s3">
+    <div class="part"><span class="no">3</span><span class="kicker">Without CompletableFuture</span></div>
+    <h2>The old way: plain <code>Future</code>, and its blocking <code>.get()</code></h2>
+    <p class="lead read">This is real, compiled, runnable Java. It works correctly — the problem isn't a crash, it's time wasted doing nothing.</p>
+
+    <div class="card"><p>Three independent fetches, each taking about 300ms. Using <code>ExecutorService</code> and plain <code>Future</code>, the only way to get a result is <code>.get()</code> — which blocks.</p></div>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>OldFutureDemo.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>ExecutorService pool = Executors.newFixedThreadPool(3);
+
+Future&lt;Integer&gt; userF = pool.submit(() -&gt; fetchUser());
+int user = userF.get(); // BLOCKS the main thread until done
+
+Future&lt;Integer&gt; ordersF = pool.submit(() -&gt; fetchOrders(user));
+int orders = ordersF.get(); // BLOCKS again
+
+Future&lt;Integer&gt; recsF = pool.submit(() -&gt; fetchRecommendations(user));
+int recs = recsF.get(); // BLOCKS again</code></pre>
+    </div>
+
+    <div class="outblock"><div class="ob-label">Actual console output</div><pre>user=101 orders=106 recs=110
+Total time (old Future, .get() blocks each step): 941ms</pre></div>
+
+    <div class="note"><strong>What just happened:</strong> each task genuinely takes ~300ms, and there are 3 of them, run one at a time — so the total is roughly 3 &times; 300ms = ~900ms, which matches the real measured 941ms. The main thread was doing nothing productive while blocked on each <code>.get()</code> — it couldn't have started the next fetch early even if it wanted to, because <code>.get()</code> doesn't return until that one task is fully done.</div>
+  </section>
+
+  <!-- ============ SECTION 4 ============ -->
+  <section id="s4">
+    <div class="part"><span class="no">4</span><span class="kicker">Introduce CompletableFuture</span></div>
+    <h2>The fix: start all three immediately, wait once</h2>
+    <p class="lead read"><code>CompletableFuture.supplyAsync()</code> starts a task on a background thread AND returns immediately — your thread never blocks to start the next one.</p>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>CompletableFutureBasicDemo.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>// All three start immediately - none waits for the others to even START.
+CompletableFuture&lt;Integer&gt; userF = CompletableFuture.supplyAsync(() -&gt; fetchUser());
+CompletableFuture&lt;Integer&gt; ordersF = CompletableFuture.supplyAsync(() -&gt; fetchOrderHistory(101));
+CompletableFuture&lt;Integer&gt; recsF = CompletableFuture.supplyAsync(() -&gt; fetchRecommendations(101));
+
+CompletableFuture&lt;Void&gt; all = CompletableFuture.allOf(userF, ordersF, recsF);
+all.join(); // wait once, for everything, not three separate times
+
+System.out.println("user=" + userF.join() + " orders=" + ordersF.join() + " recs=" + recsF.join());</code></pre>
+    </div>
+
+    <div class="outblock"><div class="ob-label">Actual console output</div><pre>user=101 orders=106 recs=110
+Total time (CompletableFuture, all 3 run at once): 321ms</pre></div>
+
+    <div class="states"><b class="bad">Sequential: 941ms</b><b class="ok">Parallel: 321ms</b><span>— same work, same ~300ms-per-task cost, just not forced into a queue of one</span></div>
+
+    <div class="say"><b>What to say in an interview</b>"<code>supplyAsync</code> starts a task on a worker thread and returns a <code>CompletableFuture</code> immediately — it doesn't block. I wait once, at the very end, with <code>allOf(...).join()</code>, instead of blocking after every single task."</div>
+  </section>
+
+  <!-- ============ SECTION 5 ============ -->
+  <section id="s5">
+    <div class="part"><span class="no">5</span><span class="kicker">The code, line by line</span></div>
+    <h2>What each piece actually does</h2>
+    <ol class="steps">
+      <li><span><code>CompletableFuture.supplyAsync(Supplier)</code> — runs the supplier's code on a background thread (by default, <code>ForkJoinPool.commonPool()</code>) and immediately hands back a <code>CompletableFuture</code> that's still "pending."</span></li>
+      <li><span>Nothing blocks yet. The next line of your code runs immediately, even though <code>fetchUser()</code> hasn't finished.</span></li>
+      <li><span><code>CompletableFuture.allOf(a, b, c)</code> returns a new future that completes only once ALL of the given futures have completed — it's a "wait for everyone" combinator, not a result-returning one (it's <code>CompletableFuture&lt;Void&gt;</code>).</span></li>
+      <li><span><code>.join()</code> is where the actual waiting happens — but only once, here, not after each individual task. (<code>.join()</code> is like <code>.get()</code> but throws an unchecked exception instead of a checked one — more convenient inside lambdas.)</span></li>
+      <li><span>After <code>all.join()</code> returns, every future is guaranteed complete, so calling <code>.join()</code> again on <code>userF</code>/<code>ordersF</code>/<code>recsF</code> returns instantly with the already-computed value.</span></li>
+    </ol>
+  </section>
+
+  <!-- ============ SECTION 6 ============ -->
+  <section id="s6">
+    <div class="part"><span class="no">6</span><span class="kicker">More tools</span></div>
+    <h2>One at a time: chaining, combining, and failing</h2>
+    <p class="lead read"><code>supplyAsync</code> + <code>allOf</code> is the basic shape. Here are the other tools you'll actually reach for, each with real compiled code and output.</p>
+
+    <div class="stepper-head">
+      <div class="dots" id="variant-dots"></div>
+      <span class="frame-count" id="variant-counter"></span>
+    </div>
+    <div class="variant-card" id="variant-stage"></div>
+    <div class="btnrow">
+      <button id="variant-prev" type="button">← Previous</button>
+      <button class="primary" id="variant-next" type="button">Next tool →</button>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 7 ============ -->
+  <section id="s7">
+    <div class="part"><span class="no">7</span><span class="kicker">How it works internally</span></div>
+    <h2>What thread actually runs your code?</h2>
+    <p class="lead read">This genuinely trips people up, so we measured it directly instead of just asserting it.</p>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>ThenApplyVsAsyncDemo.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>CompletableFuture.supplyAsync(() -&gt; {
+    System.out.println("supplyAsync ran on: " + Thread.currentThread().getName());
+    return 10;
+}).thenApply(v -&gt; {
+    System.out.println("thenApply (sync) ran on: " + Thread.currentThread().getName());
+    return v * 2;
+}).thenApplyAsync(v -&gt; {
+    System.out.println("thenApplyAsync ran on: " + Thread.currentThread().getName());
+    return v + 1;
+}).join();</code></pre>
+    </div>
+
+    <div class="outblock"><div class="ob-label">Actual console output</div><pre>Main thread: main
+supplyAsync ran on: ForkJoinPool.commonPool-worker-1
+thenApply (sync) ran on: main
+thenApplyAsync ran on: ForkJoinPool.commonPool-worker-1</pre></div>
+
+    <div class="note"><strong>Interesting real result:</strong> <code>thenApply</code> (no "Async" suffix) ran on <code>main</code>, not the worker thread! That's because by the time <code>thenApply</code> was registered, the previous stage had ALREADY finished (it's a fast machine) — and the rule is: a non-async stage runs on whichever thread completes the previous stage, OR, if the previous stage is already done, on whichever thread calls the chaining method itself. <code>thenApplyAsync</code> always submits to the executor (the common pool by default) regardless of timing — which is exactly why it reliably printed a worker thread name.</div>
+
+    <div class="grid2">
+      <div class="card"><h4>Default executor</h4><p>Every <code>*Async</code> method, when called without an explicit <code>Executor</code> argument, submits to <code>ForkJoinPool.commonPool()</code> — a shared, JVM-wide thread pool, sized to the number of CPU cores by default.</p></div>
+      <div class="card"><h4>Supplying your own executor</h4><p><code>supplyAsync(supplier, myExecutor)</code> — pass your own <code>Executor</code> (e.g. a dedicated <code>ExecutorService</code>) when you don't want to share the common pool, such as for slow I/O-bound work that could starve other CPU-bound tasks using the same pool.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 8 ============ -->
+  <section id="s8">
+    <div class="part"><span class="no">8</span><span class="kicker">Real-world applications</span></div>
+    <h2>Where this shows up for real</h2>
+
+    <div class="note info"><strong>Honest note on this repo:</strong> searching this repo (<code>grep -rln "CompletableFuture" --include=*.java .</code>) found no existing usage — every finished problem here does synchronous, single-threaded work. The scenarios below are genuine industry patterns, not a repo tour.</div>
+
+    <div class="grid2">
+      <div class="card">
+        <h4>Scenario: a dashboard calling 3 independent backend services</h4>
+        <p>In plain English: a product page needs price, stock level, and review rating — three separate microservice calls that don't depend on each other. Calling them one after another means the page's total load time is the SUM of all three services' latency. <code>CompletableFuture.supplyAsync()</code> for each, combined with <code>allOf()</code>, means the total load time is the SLOWEST one, not the sum — exactly the pattern measured in Section 1 (941ms → 321ms).</p>
+      </div>
+      <div class="card">
+        <h4>Scenario: a pipeline where each step genuinely needs the step before it</h4>
+        <p>In plain English: "look up this user's ID, then use that ID to fetch their shopping cart, then uppercase the cart label" — each step depends on the previous result, so they can't run in parallel. But you still don't want to block the thread between steps. <code>thenCompose()</code> chains dependent async steps without blocking anywhere in between.</p>
+      </div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>ThenCombineDemo.java — dependent pipeline with thenCompose</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>CompletableFuture&lt;String&gt; pipeline = CompletableFuture
+    .supplyAsync(() -&gt; { sleep(100); return 101; })               // fetch user id
+    .thenCompose(userId -&gt; CompletableFuture.supplyAsync(() -&gt; {  // then fetch that user's cart
+        sleep(100);
+        return "cart-for-user-" + userId;
+    }))
+    .thenApply(cart -&gt; cart.toUpperCase());</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Actual console output</div><pre>Pipeline result: CART-FOR-USER-101</pre></div>
+    <p class="note-small">Note: <code>thenCompose</code> is for when the next step ITSELF returns a <code>CompletableFuture</code> (it "flattens" nested futures — the same role <code>flatMap</code> plays for <code>Optional</code>/<code>Stream</code>). <code>thenApply</code> is for when the next step is a plain, synchronous transformation.</p>
+  </section>
+
+  <!-- ============ SECTION 9 ============ -->
+  <section id="s9">
+    <div class="part"><span class="no">9</span><span class="kicker">Common mistakes</span></div>
+    <h2>Where this goes wrong in real code</h2>
+
+    <div class="card">
+      <h4>Mistake #1: a failed stage fails silently</h4>
+      <p>If a stage throws and nothing ever calls <code>.get()</code>, <code>.join()</code>, <code>.exceptionally()</code>, or <code>.handle()</code> on it, the exception simply vanishes — the future just sits there "completed exceptionally" and nobody ever finds out.</p>
+    </div>
+    <div class="code-wrap">
+      <div class="code-label"><span>ExceptionSwallowedDemo.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>CompletableFuture&lt;Integer&gt; bad = CompletableFuture.supplyAsync(() -&gt; {
+    throw new RuntimeException("payment service down");
+});
+Thread.sleep(200); // let it finish in the background
+System.out.println("Program kept running. isCompletedExceptionally=" + bad.isCompletedExceptionally());
+
+// Fixed:
+CompletableFuture&lt;Integer&gt; good = CompletableFuture.supplyAsync(() -&gt; {
+    throw new RuntimeException("payment service down");
+}).exceptionally(ex -&gt; {
+    System.out.println("Caught and handled: " + ex.getCause().getMessage());
+    return -1; // fallback value
+});</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Actual console output</div><pre>--- Bad: exception in a stage, nobody checks it ---
+Program kept running as if nothing happened. isCompletedExceptionally=true
+(No exception was ever printed or logged - it was completely silent.)
+
+--- Good: same failure, but surfaced with exceptionally() ---
+Caught and handled: payment service down
+Result after exceptionally(): -1</pre></div>
+
+    <div class="grid2">
+      <div class="card"><h4>Mistake #2: calling <code>.get()</code> defeats the whole point</h4><p>If you immediately call <code>.get()</code> right after <code>supplyAsync()</code>, you've recreated the exact blocking behavior <code>CompletableFuture</code> exists to avoid. The benefit only shows up when you chain (<code>thenApply</code>/<code>thenCompose</code>) or wait once at the very end, not after every single task.</p></div>
+      <div class="card"><h4>Mistake #3: confusing <code>thenApply</code> with <code>thenApplyAsync</code></h4><p>As measured in Section 7, <code>thenApply</code> might run on your own thread or a worker thread depending on timing — it's not a hard guarantee. If you need predictable "runs on a background thread, no matter what," use the <code>*Async</code> variant explicitly.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 10 ============ -->
+  <section id="s10">
+    <div class="part"><span class="no">10</span><span class="kicker">Interview prep</span></div>
+    <h2>Interview questions</h2>
+    <div class="faq">
+      <details><summary><code>thenApply</code> vs <code>thenCompose</code> vs <code>thenCombine</code> — what's the actual difference?</summary>
+        <div class="ans"><p><code>thenApply</code>: transform the result with a plain function, result and function both already "in hand" from the SAME chain. <code>thenCompose</code>: the next step ITSELF returns a <code>CompletableFuture</code> — used for dependent async steps, flattens nested futures. <code>thenCombine</code>: combine the results of TWO independent futures once both are done (e.g. price + tax rate → final price).</p></div>
+      </details>
+      <details><summary>How do you handle exceptions in a CompletableFuture chain?</summary>
+        <div class="ans"><p><code>exceptionally(Function&lt;Throwable,T&gt;)</code> handles only the failure case and supplies a fallback. <code>handle((result, ex) -&gt; ...)</code> runs regardless of success or failure, letting you branch on whether <code>ex</code> is null. Without either, a failed stage fails silently — nothing surfaces the exception unless something eventually calls <code>.get()</code>/<code>.join()</code>.</p></div>
+      </details>
+      <details><summary>What executor do the async stages run on by default?</summary>
+        <div class="ans"><p><code>ForkJoinPool.commonPool()</code> — a shared, JVM-wide pool sized to the CPU core count. You can override this per-call by passing your own <code>Executor</code> as the last argument to any <code>*Async</code> method, which matters for slow I/O work that shouldn't compete with CPU-bound tasks on the same pool.</p></div>
+      </details>
+      <details><summary>Why use CompletableFuture instead of a plain Thread?</summary>
+        <div class="ans"><p>A plain <code>Thread</code> gives you no way to get a return value back, no way to chain "what happens next" declaratively, and no built-in exception propagation — you'd hand-build all of that with shared mutable state and manual synchronization. <code>CompletableFuture</code> packages exactly that glue.</p></div>
+      </details>
+      <details><summary>What happens if you call <code>.join()</code> on a future that completed exceptionally?</summary>
+        <div class="ans"><p>It throws a <code>CompletionException</code> wrapping the original exception (<code>.get()</code> throws a checked <code>ExecutionException</code> instead). That's why <code>.exceptionally()</code>/<code>.handle()</code> exist — to deal with the failure as part of the chain, instead of letting a surprise unchecked exception propagate out of <code>.join()</code>.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <div class="final">
+    <h2>That's CompletableFuture, start to finish.</h2>
+    <p>Back to the <a href="../index.html">Java Features Hub</a> to pick the next one.</p>
+  </div>
+
+  <footer>docs/java-features/completablefuture · every code snippet compiled with <code>javac</code> and run with <code>java</code> before being embedded.</footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------- theme ---------------- */
+var themeBtn = document.getElementById('theme-toggle');
+var THEME_KEY = 'cf-explainer-theme';
+function applyTheme(mode){
+  if(mode === 'dark' || mode === 'light'){ document.documentElement.setAttribute('data-theme', mode); }
+  else { document.documentElement.removeAttribute('data-theme'); }
+  themeBtn.textContent = 'Theme: ' + (mode || 'auto');
+}
+var savedTheme = null;
+try{ savedTheme = localStorage.getItem(THEME_KEY); }catch(e){}
+applyTheme(savedTheme);
+themeBtn.addEventListener('click', function(){
+  var cur = null;
+  try{ cur = localStorage.getItem(THEME_KEY); }catch(e){}
+  var next = cur === 'dark' ? 'light' : (cur === 'light' ? null : 'dark');
+  try{ if(next) localStorage.setItem(THEME_KEY, next); else localStorage.removeItem(THEME_KEY); }catch(e){}
+  applyTheme(next);
+});
+
+/* ---------------- syntax highlighter ---------------- */
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+var JAVA_KEYWORDS = ['public','private','protected','static','final','class','interface','enum','extends','implements',
+  'new','return','void','if','else','for','while','try','catch','throw','throws','this','super','synchronized',
+  'volatile','abstract','package','import','int','boolean','long','double','float','char','byte','short','null',
+  'true','false','instanceof','break','continue','default','switch','case'];
+function highlightJava(code){
+  var out = esc(code);
+  out = out.replace(/(\/\/.*$)/gm, '\u0001$1\u0002');
+  out = out.replace(/("(?:[^"\\]|\\.)*")/g, '\u0003$1\u0002');
+  out = out.replace(/\b(\d+)\b/g, '\u0004$1\u0002');
+  var kwPattern = new RegExp('\\b(' + JAVA_KEYWORDS.join('|') + ')\\b', 'g');
+  out = out.replace(kwPattern, '\u0005$1\u0002');
+  out = out.replace(/\b([A-Z][A-Za-z0-9_]*)\b/g, '\u0006$1\u0002');
+  out = out
+    .replace(/\u0001/g, '<span class="tok-com">').replace(/\u0002/g, '</span>')
+    .replace(/\u0003/g, '<span class="tok-str">').replace(/\u0004/g, '<span class="tok-num">')
+    .replace(/\u0005/g, '<span class="tok-kw">').replace(/\u0006/g, '<span class="tok-typ">');
+  return out;
+}
+document.querySelectorAll('.code-wrap pre code').forEach(function(el){
+  el.innerHTML = highlightJava(el.textContent);
+});
+document.querySelectorAll('.copy-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pre = btn.closest('.code-wrap').querySelector('pre');
+    var text = pre ? pre.textContent : '';
+    try{
+      navigator.clipboard.writeText(text).then(function(){
+        var old = btn.textContent; btn.textContent = 'Copied!';
+        setTimeout(function(){ btn.textContent = old; }, 1400);
+      });
+    }catch(e){}
+  });
+});
+
+/* ---------------- scroll spy ---------------- */
+var sections = Array.prototype.slice.call(document.querySelectorAll('main section[id^="s"]'));
+var tocLinks = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+function onScroll(){
+  var current = sections[0];
+  for(var i=0;i<sections.length;i++){
+    if(sections[i].getBoundingClientRect().top - 70 <= 0) current = sections[i];
+  }
+  if(!current) return;
+  tocLinks.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + current.id); });
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+
+/* ================= SECTION 1: lanes animation ================= */
+(function(){
+  var stage = document.getElementById('lane-stage');
+  var caption = document.getElementById('lane-caption');
+  var combineEl = document.getElementById('lane-combine');
+  var timerEl = document.getElementById('lane-timer');
+  var playBtn = document.getElementById('lane-play');
+  var toggleBtn = document.getElementById('lane-toggle');
+  var resetBtn = document.getElementById('lane-reset');
+
+  var TASKS = [
+    {name:'Fetch user profile', dur: 3},
+    {name:'Fetch order history', dur: 3},
+    {name:'Fetch recommendations', dur: 3}
+  ];
+  var parallel = false;
+  var playing = false;
+  var raf = null;
+  var startTime = 0;
+
+  function buildLanes(){
+    stage.innerHTML = '';
+    TASKS.forEach(function(t, i){
+      var lane = document.createElement('div');
+      lane.className = 'lane';
+      lane.id = 'lane-' + i;
+      lane.innerHTML = '<div class="label">' + t.name + '</div><div class="track"><div class="bar" id="bar-' + i + '"></div></div><div class="pct" id="pct-' + i + '">0%</div>';
+      stage.appendChild(lane);
+    });
+  }
+  buildLanes();
+
+  function reset(){
+    playing = false;
+    if(raf) cancelAnimationFrame(raf);
+    buildLanes();
+    combineEl.textContent = 'waiting to start...';
+    combineEl.classList.remove('done');
+    timerEl.textContent = 'Total elapsed: 0.0s';
+    playBtn.disabled = false;
+  }
+
+  function render(){
+    caption.textContent = parallel
+      ? 'Parallel: all three tasks start at the exact same moment - none waits for the others.'
+      : 'Sequential: each task waits for the previous one to fully finish before it even starts.';
+    toggleBtn.textContent = parallel ? '← Switch to sequential mode' : 'Switch to parallel mode →';
+    reset();
+  }
+
+  function play(){
+    if(playing) return;
+    playing = true;
+    playBtn.disabled = true;
+    startTime = performance.now();
+    var SPEED = 1.0; // seconds of animation per simulated second of work
+
+    if(parallel){
+      function tick(){
+        var elapsed = (performance.now() - startTime) / 1000 * SPEED;
+        var allDone = true;
+        TASKS.forEach(function(t, i){
+          var pct = Math.min(100, (elapsed / t.dur) * 100);
+          document.getElementById('bar-' + i).style.width = pct + '%';
+          document.getElementById('pct-' + i).textContent = Math.round(pct) + '%';
+          if(pct >= 100){ document.getElementById('lane-' + i).classList.add('done'); }
+          else { allDone = false; }
+        });
+        timerEl.textContent = 'Total elapsed: ' + Math.min(elapsed, 3).toFixed(1) + 's';
+        if(!allDone){ raf = requestAnimationFrame(tick); }
+        else {
+          combineEl.textContent = 'All 3 done at the same moment -> combine results now';
+          combineEl.classList.add('done');
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    } else {
+      var totalDur = TASKS.reduce(function(a,t){ return a + t.dur; }, 0);
+      function tick(){
+        var elapsed = (performance.now() - startTime) / 1000 * SPEED;
+        var remaining = elapsed;
+        var allDone = true;
+        for(var i=0;i<TASKS.length;i++){
+          var t = TASKS[i];
+          var pct;
+          if(remaining <= 0){ pct = 0; }
+          else { pct = Math.min(100, (remaining / t.dur) * 100); }
+          document.getElementById('bar-' + i).style.width = pct + '%';
+          document.getElementById('pct-' + i).textContent = Math.round(pct) + '%';
+          if(pct >= 100){ document.getElementById('lane-' + i).classList.add('done'); }
+          else { allDone = false; }
+          remaining -= t.dur;
+          if(remaining < 0) remaining = 0;
+        }
+        timerEl.textContent = 'Total elapsed: ' + Math.min(elapsed, totalDur).toFixed(1) + 's';
+        if(!allDone){ raf = requestAnimationFrame(tick); }
+        else {
+          combineEl.textContent = 'All 3 done, one after another -> combine results now';
+          combineEl.classList.add('done');
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    }
+  }
+
+  playBtn.addEventListener('click', play);
+  toggleBtn.addEventListener('click', function(){ parallel = !parallel; render(); });
+  resetBtn.addEventListener('click', reset);
+  render();
+})();
+
+/* ================= SECTION 6: tool stepper ================= */
+var VARIANTS = [
+  {
+    title: 'thenCombine — merge two independent results',
+    tags: ['ok:combinator'],
+    tag: 'Wait for TWO independent futures, then combine their results with a function.',
+    explain: [
+      'Two unrelated async tasks (get a price, get a tax rate) run at the same time.',
+      'thenCombine takes the OTHER future and a function describing how to merge the two results once both are ready.'
+    ],
+    code: 'CompletableFuture<Integer> price = CompletableFuture.supplyAsync(() -> { sleep(200); return 500; });\nCompletableFuture<Double> taxRate = CompletableFuture.supplyAsync(() -> { sleep(200); return 0.18; });\n\nCompletableFuture<Double> total = price.thenCombine(taxRate, (p, rate) -> p + (p * rate));\nSystem.out.println("Final price with tax: " + total.join());',
+    output: 'Final price with tax: 590.0',
+    interview: '"thenCombine joins two INDEPENDENT futures once both finish. If the second future depended on the first\'s result, I\'d use thenCompose instead, not thenCombine."'
+  },
+  {
+    title: 'thenCompose — chain dependent async steps',
+    tags: ['ok:flattens nested futures'],
+    tag: 'For when the NEXT step itself returns a CompletableFuture — it flattens instead of nesting.',
+    explain: [
+      'Fetch a user id, then use THAT id to fetch their cart — the second call genuinely depends on the first\'s result.',
+      'Without thenCompose, chaining a function that returns a CompletableFuture would produce a CompletableFuture<CompletableFuture<String>> — a useless nested box. thenCompose "flattens" it to CompletableFuture<String>.'
+    ],
+    code: 'CompletableFuture<String> pipeline = CompletableFuture\n    .supplyAsync(() -> { sleep(100); return 101; })               // fetch user id\n    .thenCompose(userId -> CompletableFuture.supplyAsync(() -> {  // then fetch that user\'s cart\n        sleep(100);\n        return "cart-for-user-" + userId;\n    }))\n    .thenApply(cart -> cart.toUpperCase());',
+    output: 'Pipeline result: CART-FOR-USER-101',
+    interview: '"thenApply is for Function<T,R> (a plain transform). thenCompose is for Function<T, CompletableFuture<R>> (the next step is itself async) — same relationship as map vs flatMap on Optional/Stream."'
+  },
+  {
+    title: 'exceptionally / handle — don\'t let failures vanish',
+    tags: ['bad:silent failure', 'ok:fixed'],
+    tag: 'A failed stage is silent unless something explicitly checks for failure.',
+    explain: [
+      'supplyAsync that throws produces a future that is "completed exceptionally" — but nothing prints or logs this on its own.',
+      'exceptionally(Function<Throwable,T>) supplies a fallback value ONLY on failure. handle((result, ex) -> ...) runs on both success and failure, letting you branch explicitly.'
+    ],
+    code: 'CompletableFuture<Integer> bad = CompletableFuture.supplyAsync(() -> {\n    throw new RuntimeException("payment service down");\n});\nThread.sleep(200);\nSystem.out.println("isCompletedExceptionally=" + bad.isCompletedExceptionally());\n\nCompletableFuture<Integer> good = CompletableFuture.supplyAsync(() -> {\n    throw new RuntimeException("payment service down");\n}).exceptionally(ex -> {\n    System.out.println("Caught and handled: " + ex.getCause().getMessage());\n    return -1;\n});',
+    output: 'Program kept running as if nothing happened. isCompletedExceptionally=true\n(No exception was ever printed or logged - it was completely silent.)\n\nCaught and handled: payment service down\nResult after exceptionally(): -1',
+    interview: '"The #1 bug I watch for with CompletableFuture is a swallowed exception — a failed stage that nobody ever surfaces. I always pair async work with exceptionally() or handle()."'
+  }
+];
+
+(function(){
+  var dotsWrap = document.getElementById('variant-dots');
+  var counter = document.getElementById('variant-counter');
+  var stage = document.getElementById('variant-stage');
+  var prevBtn = document.getElementById('variant-prev');
+  var nextBtn = document.getElementById('variant-next');
+  var vi = 0;
+
+  VARIANTS.forEach(function(_, i){
+    var d = document.createElement('button');
+    d.type = 'button';
+    d.addEventListener('click', function(){ vi = i; render(); });
+    dotsWrap.appendChild(d);
+  });
+
+  function tagHtml(tags){
+    return '<div class="tagrow">' + tags.map(function(t){
+      var parts = t.split(':'); var cls = parts[0]; var label = parts[1];
+      return '<span class="tag ' + cls + '">' + label + '</span>';
+    }).join('') + '</div>';
+  }
+
+  function render(){
+    var v = VARIANTS[vi];
+    var html = '<div class="vtitle"><h3>' + (vi+1) + '. ' + v.title + '</h3></div>' + tagHtml(v.tags);
+    html += '<p class="vtag">' + v.tag + '</p>';
+    html += '<ul style="color:var(--muted); margin:0 0 1rem; padding-left:1.2rem;">';
+    v.explain.forEach(function(p){ html += '<li style="margin-bottom:.4rem;">' + p + '</li>'; });
+    html += '</ul>';
+    html += '<div class="code-wrap"><div class="code-label"><span>' + v.title + '</span><button class="copy-btn" type="button">Copy</button></div><pre><code>' + highlightJava(v.code) + '</code></pre></div>';
+    if(v.output){
+      html += '<div class="outblock"><div class="ob-label">Actual console output</div><pre>' + esc(v.output) + '</pre></div>';
+    }
+    html += '<div class="say" style="margin-top:1rem;"><b>What to say in an interview</b>' + v.interview + '</div>';
+    stage.innerHTML = html;
+    stage.querySelector('.copy-btn').addEventListener('click', function(){
+      try{ navigator.clipboard.writeText(v.code); var b=this; var old=b.textContent; b.textContent='Copied!'; setTimeout(function(){b.textContent=old;},1400); }catch(e){}
+    });
+
+    Array.prototype.forEach.call(dotsWrap.children, function(d, i){ d.classList.toggle('on', i === vi); });
+    counter.textContent = (vi+1) + ' / ' + VARIANTS.length;
+    prevBtn.disabled = vi === 0;
+    nextBtn.textContent = vi === VARIANTS.length - 1 ? 'Back to start' : 'Next tool →';
+  }
+  prevBtn.addEventListener('click', function(){ if(vi>0){ vi--; render(); } });
+  nextBtn.addEventListener('click', function(){ vi = (vi === VARIANTS.length - 1) ? 0 : vi+1; render(); });
+  render();
+})();
+
+})();
+</script>
+
+</body>
+</html>

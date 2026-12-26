@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optional — Java 8+ Features Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f7f5fc; --surface: #ffffff; --surface-2: #efebf9; --fg: #1d1a2b; --muted: #615c78; --line: #e2dcf2;
+  --accent: #6d28d9; --accent-2: #c0267a;
+  --ok: #15803d; --ok-bg: #dcfce7; --bad: #be123c; --bad-bg: #ffe4ea; --warn: #92400e; --warn-bg: #fef3c7;
+  --info: #1d4ed8; --info-bg: #dbeafe;
+  --code-bg: #ffffff; --code-border: #d7d2e8; --code-fg: #24292e; --code-dim: #6a737d; --code-str:#22863a; --code-kw:#a626a4; --code-typ:#005cc5; --code-ann:#6f42c1;
+  --out-bg: #f6f8fa; --out-border: #d7d2e8; --out-fg: #1d1a2b;
+  --hero-a: #4c1d95; --hero-b: #9d174d; --hero-fg: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+    --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+    --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+    --hero-a: #3b0f7a; --hero-b: #7a1240;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+  --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+  --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+  --hero-a: #3b0f7a; --hero-b: #7a1240;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; margin: 0; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.65rem; } h3 { font-size: 1.12rem; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.2rem; }
+ul:not(.steps) li, ol:not(.steps) li { margin-bottom: .3rem; }
+ul:not(.steps) li:last-child, ol:not(.steps) li:last-child { margin-bottom: 0; }
+code { font-family: var(--mono); font-size: .86em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+
+.wrap { max-width: 1000px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+.read { max-width: 760px; }
+.muted { color: var(--muted); }
+.backlink { display:inline-block; font-family: var(--mono); font-size: .8rem; opacity: .85; margin-bottom: .6rem; }
+
+.hero { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); padding-top: 3rem; padding-bottom: 2.5rem; }
+.hero .wrap { display: grid; gap: 1rem; }
+.hero a.backlink { color: #fff; }
+.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); }
+.hero p { max-width: 680px; opacity: .92; font-size: 1.06rem; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pill { font-size: .8rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); }
+
+.toc { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.toc .wrap { display: flex; gap: .2rem; overflow-x: auto; padding-block: .55rem; scrollbar-width: thin; align-items:center; }
+.toc a { flex: 0 0 auto; font-size: .82rem; font-weight: 600; color: var(--muted); text-decoration: none; padding: 5px 11px; border-radius: 999px; }
+.toc a:hover, .toc a.on { background: var(--surface-2); color: var(--fg); }
+.toc .theme-btn { margin-left:auto; flex:0 0 auto; border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:999px; padding:5px 12px; font-size:.78rem; cursor:pointer; font-family:var(--body); }
+
+main { display: grid; gap: 3.5rem; padding-block: 2.5rem 4rem; }
+section { display: grid; gap: 1.1rem; scroll-margin-top: 54px; min-width: 0; }
+.part { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
+.part .no { font-family: var(--mono); font-weight: 600; font-size: .8rem; color: #fff; background: linear-gradient(120deg, var(--accent), var(--accent-2)); padding: 2px 9px; border-radius: 8px; }
+.part .kicker { font-family: var(--mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); }
+.lead { font-size: 1.04rem; color: var(--muted); }
+
+.say { border-left: 4px solid var(--accent); background: var(--surface); padding: .9rem 1.1rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: .97rem; }
+.say b { display: block; font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: .25rem; }
+.note { background: var(--warn-bg); color: var(--fg); padding: .9rem 1.1rem; border-radius: var(--radius); font-size: .95rem; }
+.note strong { color: var(--warn); }
+.note.ok { background: var(--ok-bg); } .note.ok strong { color: var(--ok); }
+.note.info { background: var(--info-bg); } .note.info strong { color: var(--info); }
+.note.bad { background: var(--bad-bg); } .note.bad strong { color: var(--bad); }
+
+.cheat { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .7rem; }
+.cheat div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem; display: grid; gap: .15rem; }
+.cheat dt { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cheat dd { margin: 0; font-weight: 600; font-size: .95rem; }
+dl { margin: 0; }
+.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .6rem; }
+.words div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem .9rem; }
+.words dt { font-weight: 700; font-family: var(--display); }
+.words dd { margin: .15rem 0 0; color: var(--muted); font-size: .92rem; }
+
+.big-idea { background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); padding: 1.1rem 1.2rem; display: grid; gap: .5rem; }
+.big-idea h3 { color: var(--accent); }
+
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .91rem; min-width: 480px; }
+th, td { text-align: left; vertical-align: top; padding: .65rem .9rem; border-bottom: 1px solid var(--line); }
+th { font-family: var(--display); font-weight: 700; background: var(--surface-2); font-size: .88rem; }
+tr:last-child td { border-bottom: 0; }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: .8rem; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .8rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; display: grid; gap: .45rem; align-content: start; min-width: 0; }
+.card h3 { font-size: 1.02rem; } .card h4 { font-size: .98rem; font-family: var(--display); }
+.card p, .card li { font-size: .93rem; color: var(--muted); }
+.card li strong, .card p strong { color: var(--fg); }
+.tag { justify-self: start; font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.tag.ok { background: var(--ok-bg); color: var(--ok); } .tag.bad { background: var(--bad-bg); color: var(--bad); } .tag.warn { background: var(--warn-bg); color: var(--warn); }
+.tagrow { display:flex; gap:.4rem; flex-wrap:wrap; }
+
+.steps { list-style: none; padding: 0; display: grid; gap: .5rem; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: .8rem; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; font-size: .94rem; }
+.steps li::before { content: counter(s); font-family: var(--mono); font-weight: 600; font-size: .8rem; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
+
+.states { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; font-family: var(--mono); font-size: .9rem; }
+.states b { padding: 5px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.states b.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+.states b.bad { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+.states span { color: var(--muted); }
+
+.code-label { font-family: var(--mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display:flex; justify-content:space-between; align-items:center; margin-bottom:.4rem; }
+.code-wrap{ display:grid; gap:0; }
+pre { margin: 0; background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--code-border); border-radius: var(--radius); padding: 1rem 1.1rem; overflow-x: auto; font-family: var(--mono); font-size: .82rem; line-height: 1.55; }
+pre code { white-space:pre; background:transparent; color:inherit; padding:0; border-radius:0; font-size:1em; }
+.tok-kw{color:var(--code-kw); font-weight:600;} .tok-str{color:var(--code-str);} .tok-com{color:var(--code-dim); font-style:italic;} .tok-typ{color:var(--code-typ);} .tok-num{color:var(--code-str);}
+.outblock{ margin-top:.5rem; border-radius:var(--radius); background:var(--out-bg); border:1px solid var(--out-border); padding:.8rem 1.1rem; }
+.outblock .ob-label{font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:.4rem; font-family:var(--mono);}
+.outblock pre{background:transparent; border:none; padding:0; color:var(--out-fg); font-size:.8rem;}
+.note-small{font-size:.85rem; color:var(--muted); margin-top:.4rem;}
+
+.grid2cols{ display:grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+@media (max-width: 720px){ .grid2cols{ grid-template-columns: 1fr; } }
+
+.refwrap{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.1rem;}
+.refcap{text-align:center; font-size:.9rem; color:var(--muted); margin-bottom:.6rem; min-height:1.2rem;}
+.btnrow{display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; margin-top:.8rem;}
+.frame-count{font-size:.76rem; color:var(--muted);}
+
+/* Box animation */
+.boxstage{ display:flex; justify-content:center; align-items:center; gap:2.5rem; flex-wrap:wrap; min-height:170px; padding:1rem; }
+.bigbox{ width:150px; height:110px; border-radius:var(--radius); display:grid; place-items:center; font-family:var(--mono); font-weight:700; font-size:.95rem; text-align:center; border:2px solid var(--line); background:var(--surface-2); color:var(--muted); transition:all .4s ease; padding:.5rem; }
+.bigbox.filled{ border-color:var(--ok); background:var(--ok-bg); color:var(--ok); }
+.bigbox.emptybox{ border-style:dashed; color:var(--muted); }
+.bigbox.boom{ border-color:var(--bad); background:var(--bad-bg); color:var(--bad); animation:shake .4s; }
+.bigbox.nullref{ border-color:var(--line); background:var(--surface); color:var(--fg); }
+@keyframes shake{ 0%,100%{transform:translateX(0);} 25%{transform:translateX(-6px);} 75%{transform:translateX(6px);} }
+.boxlabel{ font-family:var(--mono); font-size:.75rem; text-transform:uppercase; color:var(--muted); text-align:center; margin-bottom:.5rem; }
+.boxcol{ display:grid; justify-items:center; }
+
+button{font-family:var(--body); font-weight:600; font-size:.9rem; border-radius:10px; padding:.55rem 1rem; cursor:pointer; border:1px solid var(--line); background:var(--surface-2); color:var(--fg);}
+button.primary{background:linear-gradient(120deg, var(--accent), var(--accent-2)); color:#fff; border-color:transparent;}
+button:hover:not(:disabled){filter:brightness(1.07);}
+button:disabled{opacity:.45; cursor:not-allowed;}
+
+details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.faq { display: grid; gap: .55rem; }
+summary { cursor: pointer; padding: .8rem 1rem; font-weight: 600; list-style: none; display: flex; gap: .7rem; align-items: baseline; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; font-family: var(--mono); color: var(--accent); font-weight: 700; }
+details[open] summary::before { content: "\2212"; }
+details .ans { padding: 0 1rem 1rem 2.2rem; color: var(--muted); font-size: .95rem; display: grid; gap: .5rem; }
+details .ans strong { color: var(--fg); }
+
+.final { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); border-radius: var(--radius); padding: 1.4rem 1.5rem; display: grid; gap: .7rem; }
+.final h2 { color: var(--hero-fg); } .final p { opacity: .94; } .final a{color:#fff; text-decoration:underline;}
+footer { color: var(--muted); font-size: .85rem; padding-bottom: 3rem; }
+
+@media (max-width: 560px) { h2 { font-size: 1.4rem; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="backlink" href="../index.html">&larr; Java Features Hub</a>
+    <span class="eyebrow">Java 8 · Working with Collections</span>
+    <h1>Optional — admitting a value might not be there</h1>
+    <p>A method returning <code>null</code> looks exactly like a method returning a real value — right up until you call a method on it and the whole program crashes. <code>Optional</code> makes "there might be nothing here" visible in the type itself, so the compiler and the reader both know to handle it.</p>
+    <div class="hero-meta">
+      <span class="pill">A box that might be empty</span>
+      <span class="pill">Forces you to check</span>
+      <span class="pill">Real NullPointerException shown live</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <div class="wrap" id="toc">
+    <a href="#s1">1 Problem</a>
+    <a href="#s2">2 Vocabulary</a>
+    <a href="#s3">3 Old vs new</a>
+    <a href="#s4">4 Box animation</a>
+    <a href="#s5">5 Basic → advanced</a>
+    <a href="#s6">6 Real usage</a>
+    <a href="#s7">7 Mistakes</a>
+    <a href="#s8">8 Internals</a>
+    <a href="#s9">9 Interview Q&amp;A</a>
+    <button class="theme-btn" id="theme-toggle" type="button">Theme: auto</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- ============ SECTION 1 ============ -->
+  <section id="s1">
+    <div class="part"><span class="no">1</span><span class="kicker">The real-world problem</span></div>
+    <h2>A null reference lies about what it is</h2>
+    <p class="lead read">Imagine asking someone "what's in this box?" and they just hand you the box. You open it later, and sometimes there's something inside, sometimes it's empty — and you only find out at the worst possible moment, mid-task, when you reach in expecting something and find nothing.</p>
+    <div class="card">
+      <p>That's <code>null</code> in Java. A method's return type says <code>User</code>, promising a real <code>User</code> object — but it might silently hand back <code>null</code> instead, and the type system gives you no warning. The crash only happens later, the moment some other code calls a method on that reference, often far from where the <code>null</code> actually came from.</p>
+      <p><code>Optional&lt;User&gt;</code> fixes the honesty problem: the return type itself now says "this might be empty — you have to check."</p>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 2 ============ -->
+  <section id="s2">
+    <div class="part"><span class="no">2</span><span class="kicker">Vocabulary</span></div>
+    <h2>One word: a wrapper</h2>
+    <dl class="words">
+      <div><dt>Optional&lt;T&gt;</dt><dd>A small, immutable container object that either holds exactly one value of type <code>T</code>, or holds nothing. It is itself never <code>null</code> — you always get a real <code>Optional</code> object back, you just ask it whether it has something inside.</dd></div>
+      <div><dt>NullPointerException (NPE)</dt><dd>The runtime crash that happens when code calls a method on a reference that turned out to be <code>null</code>. This is the exact failure <code>Optional</code> is designed to make visible and preventable at compile-time/read-time instead of at a random crash later.</dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ SECTION 3 ============ -->
+  <section id="s3">
+    <div class="part"><span class="no">3</span><span class="kicker">Old Java vs new Java</span></div>
+    <h2>Looking up a user who doesn't exist</h2>
+    <div class="grid2cols">
+      <div>
+        <div class="code-label"><span>NullWayDemo.java — the old way</span></div>
+        <pre><code class="java">static User findUserByName(List&lt;User&gt; users, String name) {
+    for (User u : users) {
+        if (u.name().equals(name)) return u;
+    }
+    return null; // silently returns nothing
+}
+
+User notFound = findUserByName(users, "Ravi");
+System.out.println(notFound.email()); // boom</code></pre>
+        <div class="outblock">
+          <div class="ob-label">Actual output (program crashes)</div>
+          <pre>Found: asha@mail.com
+About to call .email() on a null reference...
+Exception in thread "main" java.lang.NullPointerException:
+  Cannot invoke "NullWayDemo$User.email()" because "notFound" is null
+	at NullWayDemo.main(NullWayDemo.java:21)</pre>
+        </div>
+      </div>
+      <div>
+        <div class="code-label"><span>OptionalWayDemo.java — the Optional way</span></div>
+        <pre><code class="java">static Optional&lt;User&gt; findUserByName(List&lt;User&gt; users, String name) {
+    for (User u : users) {
+        if (u.name().equals(name)) return Optional.of(u);
+    }
+    return Optional.empty(); // explicit, visible "nothing"
+}
+
+Optional&lt;User&gt; notFound = findUserByName(users, "Ravi");
+System.out.println(notFound.map(User::email).orElse("no such user"));</code></pre>
+        <div class="outblock">
+          <div class="ob-label">Actual output (no crash)</div>
+          <pre>Found email: asha@mail.com
+Not-found email (no crash): no such user
+No user to process.</pre>
+        </div>
+      </div>
+    </div>
+    <div class="note-small">Nothing about the data changed — "Ravi" still doesn't exist in either version. What changed is that the <em>type</em> now tells the caller "this might be empty," and the API (<code>.map()</code>, <code>.orElse()</code>) makes handling that case the easy, default path instead of an afterthought.</div>
+  </section>
+
+  <!-- ============ SECTION 4 ============ -->
+  <section id="s4">
+    <div class="part"><span class="no">4</span><span class="kicker">Watch it happen</span></div>
+    <h2>A box that's honest about being empty</h2>
+    <p class="lead read">Watch the same "user not found" situation play out two ways.</p>
+    <div class="refwrap">
+      <div class="refcap" id="box-caption">Step 0: two approaches to "user not found," side by side.</div>
+      <div class="boxstage" id="box-stage"></div>
+      <div class="btnrow">
+        <button id="box-prev" type="button">&larr; Prev</button>
+        <button id="box-play" class="primary" type="button">Play</button>
+        <button id="box-next" type="button">Next &rarr;</button>
+        <button id="box-reset" type="button">Reset</button>
+      </div>
+      <p class="frame-count" style="text-align:center; margin-top:.4rem;" id="box-count">Step 1 of 4</p>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 5 ============ -->
+  <section id="s5">
+    <div class="part"><span class="no">5</span><span class="kicker">Examples, basic to advanced</span></div>
+    <h2>The Optional toolkit</h2>
+    <div class="code-label"><span>Basic — creating one</span></div>
+    <pre><code class="java">Optional&lt;String&gt; present = Optional.of("hello");       // must not be null
+Optional&lt;String&gt; maybeNull = Optional.ofNullable(getNameOrNull());  // safe either way
+Optional&lt;String&gt; nothing = Optional.empty();</code></pre>
+    <div class="code-label"><span>Intermediate — reading one safely</span></div>
+    <pre><code class="java">notFound.ifPresentOrElse(
+    u -&gt; System.out.println("User: " + u),
+    () -&gt; System.out.println("No user to process.")
+);</code></pre>
+    <div class="outblock"><div class="ob-label">Actual output</div><pre>No user to process.</pre></div>
+    <div class="code-label"><span>Advanced — chaining with map/orElse</span></div>
+    <pre><code class="java">String email = findUserByName(users, "Asha").map(User::email).orElse("no email");</code></pre>
+    <div class="outblock"><div class="ob-label">Actual output</div><pre>Found email: asha@mail.com</pre></div>
+    <div class="note info"><strong>Reading tip:</strong> <code>.map()</code> on an <code>Optional</code> only runs its function if there's a value inside — on an empty <code>Optional</code>, <code>.map()</code> just stays empty and does nothing, no null-check needed.</div>
+  </section>
+
+  <!-- ============ SECTION 6 ============ -->
+  <section id="s6">
+    <div class="part"><span class="no">6</span><span class="kicker">Real-world usage</span></div>
+    <h2>Where this fits this repo</h2>
+    <div class="note info"><strong>Honest note:</strong> a grep for <code>Optional&lt;</code> across this repo's <code>*.java</code> files found zero usages. Several lookup-style methods currently throw an exception directly instead (e.g. <code>ParkingLotService.findFloor()</code>, seen on the Stream API page, uses <code>.orElseThrow()</code> — which is itself built on <code>Optional</code> under the hood, just immediately unwrapped).</div>
+    <div class="grid2">
+      <div class="card">
+        <h3>A realistic fit: splitwise's "find existing balance between two users"</h3>
+        <p><strong>Scenario in plain words:</strong> before creating a new balance record between two users, you'd look up whether one already exists. It legitimately might not — <code>Optional&lt;Balance&gt; findBalance(userA, userB)</code> communicates that honestly, instead of returning <code>null</code> or throwing for a perfectly normal "not yet" case.</p>
+      </div>
+      <div class="card">
+        <h3>A realistic fit: cricinfo's "current non-striker"</h3>
+        <p><strong>Scenario in plain words:</strong> before the first ball of an innings, there may be no "previous over's bowler" to look up yet. An <code>Optional&lt;Bowler&gt; getPreviousBowler()</code> makes that startup edge case explicit instead of relying on every caller remembering to null-check.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 7 ============ -->
+  <section id="s7">
+    <div class="part"><span class="no">7</span><span class="kicker">Common mistakes</span></div>
+    <h2>Two ways people misuse Optional</h2>
+    <div class="card">
+      <h3>Mistake 1 — calling <code>.get()</code> without checking first</h3>
+      <p><code>Optional</code> doesn't automatically protect you — <code>.get()</code> on an empty <code>Optional</code> throws, just like calling a method on <code>null</code> did:</p>
+      <div class="code-label"><span>OptionalMistakes.java</span></div>
+      <pre><code class="java">Optional&lt;String&gt; empty = Optional.empty();
+String v = empty.get(); // throws</code></pre>
+      <div class="outblock"><div class="ob-label">Actual output</div><pre>Calling .get() without checking isPresent()...
+Caught expected exception: java.util.NoSuchElementException: No value present</pre></div>
+      <p class="note-small">Also real: <code>Optional.of(null)</code> throws a <code>NullPointerException</code> immediately — <code>of</code> promises a real value, so passing <code>null</code> to it is treated as a bug on the spot, not deferred. Use <code>Optional.ofNullable(x)</code> when <code>x</code> might genuinely be <code>null</code>.</p>
+      <div class="outblock"><div class="ob-label">Actual output</div><pre>Optional.of(null) threw NPE immediately: java.lang.NullPointerException
+Optional.ofNullable(null).isPresent() = false</pre></div>
+    </div>
+    <div class="card">
+      <h3>Mistake 2 — using Optional as a field or method parameter</h3>
+      <p><code>Optional</code> was designed specifically as a <em>return type</em>, to signal "the caller of this method must handle absence." Using it as a class field or a method parameter doesn't fit that design:</p>
+      <ul>
+        <li>As a <strong>field</strong>: <code>Optional</code> isn't <code>Serializable</code>, and it adds an extra wrapper object to every instance for a case (null) you could just represent directly.</li>
+        <li>As a <strong>parameter</strong>: it pushes the "handle absence" burden onto the caller of a method they're calling, which is backwards — if a parameter is genuinely optional, method overloading or a sensible default communicates that more simply than forcing every caller to wrap their argument in <code>Optional.of(...)</code>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 8 ============ -->
+  <section id="s8">
+    <div class="part"><span class="no">8</span><span class="kicker">How it works internally</span></div>
+    <h2>Optional is not compiler magic</h2>
+    <div class="steps">
+      <li><span><code>Optional&lt;T&gt;</code> is just an ordinary, final, immutable class with one private field of type <code>T</code> — there's no special JVM support for it.</span></li>
+      <li><span><code>Optional.empty()</code> actually returns a shared, cached, pre-built empty instance — Java doesn't allocate a brand-new empty box every time.</span></li>
+      <li><span>Methods like <code>.map()</code>, <code>.filter()</code>, <code>.orElse()</code> are just plain methods that internally do the <code>if (value present) ... else ...</code> check for you, once, so you don't have to repeat it at every call site.</span></li>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 9 ============ -->
+  <section id="s9">
+    <div class="part"><span class="no">9</span><span class="kicker">Interview Q&amp;A</span></div>
+    <h2>What you'll actually get asked</h2>
+    <div class="faq">
+      <details>
+        <summary><code>Optional.of</code> vs <code>Optional.ofNullable</code> vs <code>Optional.empty</code>?</summary>
+        <div class="ans"><p><code>of(value)</code> requires a non-null value and throws <code>NullPointerException</code> immediately if given <code>null</code> — use it when you're certain the value exists. <code>ofNullable(value)</code> accepts either a real value or <code>null</code>, wrapping either case safely — use it when you genuinely don't know. <code>empty()</code> explicitly creates an empty <code>Optional</code> with nothing inside.</p></div>
+      </details>
+      <details>
+        <summary>Why shouldn't <code>Optional</code> be used as a field or a method parameter?</summary>
+        <div class="ans"><p>It was designed as a return-type signal for "the caller must handle absence." As a field, it adds overhead and isn't <code>Serializable</code>, for a case plain <code>null</code> already represents on a field. As a parameter, it shifts the wrapping burden onto every caller instead of the method simply accepting the value directly (or being overloaded) — most style guides, including Oracle's own, call this out explicitly.</p></div>
+      </details>
+      <details>
+        <summary>Does <code>Optional</code> make NullPointerException impossible?</summary>
+        <div class="ans"><p>No — calling <code>.get()</code> on an empty <code>Optional</code> throws <code>NoSuchElementException</code>, not an NPE, but it's still a crash if you skip the check. <code>Optional</code> doesn't remove the need to handle the empty case; it just makes that case visible in the type and gives you safer tools (<code>.map</code>, <code>.orElse</code>, <code>.ifPresentOrElse</code>) to handle it without an explicit <code>if</code>.</p></div>
+      </details>
+      <details>
+        <summary>What's the difference between <code>.orElse(x)</code> and <code>.orElseGet(supplier)</code>?</summary>
+        <div class="ans"><p><code>.orElse(x)</code> always evaluates <code>x</code> eagerly, even if the <code>Optional</code> has a value and <code>x</code> ends up unused. <code>.orElseGet(() -&gt; ...)</code> only calls the supplier function if the <code>Optional</code> is actually empty — preferred when computing the fallback is expensive (e.g. a database call), since <code>.orElse</code> would pay that cost every single time regardless of need.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <div class="final">
+    <h2>Back to the hub</h2>
+    <p>That covers all four <a href="../index.html">Working with Collections</a> features: Stream API, Parallel Streams, Collectors, and Optional — from here, the hub links to Functional Programming, Interface Improvements, and the rest of Java's post-8 evolution.</p>
+  </div>
+
+  <footer>Part of the <a href="../index.html">Java 8+ Features Learning Hub</a>.</footer>
+
+</main>
+
+<script>
+(function(){
+  var btn = document.getElementById('theme-toggle');
+  var order = ['auto','light','dark'];
+  var saved = localStorage.getItem('java-features-theme') || 'auto';
+  function apply(mode){
+    if (mode === 'auto') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', mode);
+    btn.textContent = 'Theme: ' + mode;
+  }
+  apply(saved);
+  btn.addEventListener('click', function(){
+    var next = order[(order.indexOf(saved) + 1) % order.length];
+    saved = next;
+    localStorage.setItem('java-features-theme', next);
+    apply(next);
+  });
+
+  var links = Array.from(document.querySelectorAll('#toc a[href^="#"]'));
+  var sections = links.map(function(a){ return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  function onScroll(){
+    var pos = window.scrollY + 90;
+    var current = sections[0];
+    sections.forEach(function(sec){ if (sec.offsetTop <= pos) current = sec; });
+    links.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + current.id); });
+  }
+  document.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  function highlightJava(code){
+    var placeholders = [];
+    function marker(i){ return '\u0000' + String.fromCharCode(0xE000 + i) + '\u0001'; }
+    function stash(html){ placeholders.push(html); return marker(placeholders.length - 1); }
+    code = code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    code = code.replace(/\/\/.*$/gm, function(m){ return stash('<span class="tok-com">'+m+'</span>'); });
+    code = code.replace(/"(?:[^"\\]|\\.)*"/g, function(m){ return stash('<span class="tok-str">'+m+'</span>'); });
+    var kw = /\b(public|private|protected|static|final|void|class|interface|extends|implements|new|return|if|else|for|while|try|catch|throw|throws|import|package|this|super|enum|record|switch|case|default|break|continue|var|null|true|false|abstract|synchronized|volatile|instanceof)\b/g;
+    code = code.replace(kw, function(m){ return stash('<span class="tok-kw">'+m+'</span>'); });
+    var typ = /\b([A-Z][A-Za-z0-9_]*)\b/g;
+    code = code.replace(typ, function(m){ return stash('<span class="tok-typ">'+m+'</span>'); });
+    code = code.replace(/\b(\d+(\.\d+)?[Lf]?)\b/g, function(m){ return stash('<span class="tok-num">'+m+'</span>'); });
+    for (var i = placeholders.length - 1; i >= 0; i--){
+      code = code.split(marker(i)).join(placeholders[i]);
+    }
+    return code;
+  }
+  document.querySelectorAll('pre code.java').forEach(function(el){
+    el.innerHTML = highlightJava(el.textContent);
+  });
+
+  // ===== Box animation (Section 4) =====
+  function box(label, cls){ return '<div class="boxcol"><div class="boxlabel">'+label+'</div><div class="bigbox '+cls+'">'+ (cls==='emptybox'?'(empty)': (cls==='nullref'?'ref ??':'')) +'</div></div>'; }
+  var boxSteps = [
+    { caption: 'Step 0: two lookups for "Ravi", who does not exist in the user list.',
+      render: function(){ return box('findUserByName() — old way','nullref') + box('findUserByName() — Optional way','emptybox'); } },
+    { caption: 'Step 1: old way returns a null reference — it LOOKS like a normal reference from the outside.',
+      render: function(){ return box('returns: null','nullref') + box('returns: Optional.empty()','emptybox'); } },
+    { caption: 'Step 2: calling .email() on each. The old way crashes the instant you reach in.',
+      render: function(){ return box('.email() called → CRASH','boom') + box('.map(User::email) → stays empty','emptybox'); } },
+    { caption: 'Step 3: the Optional way recovers cleanly with .orElse(...) — no crash, no try/catch needed.',
+      render: function(){ return box('NullPointerException thrown','boom') + box('.orElse("no such user")','filled'); } }
+  ];
+
+  initStepper({
+    steps: boxSteps,
+    stageEl: document.getElementById('box-stage'),
+    captionEl: document.getElementById('box-caption'),
+    countEl: document.getElementById('box-count'),
+    prevBtn: document.getElementById('box-prev'),
+    nextBtn: document.getElementById('box-next'),
+    resetBtn: document.getElementById('box-reset'),
+    playBtn: document.getElementById('box-play')
+  });
+
+  function initStepper(cfg){
+    var idx = 0;
+    var timer = null;
+    function renderAt(i){
+      idx = i;
+      cfg.stageEl.innerHTML = cfg.steps[i].render();
+      cfg.captionEl.textContent = cfg.steps[i].caption;
+      cfg.countEl.textContent = 'Step ' + (i+1) + ' of ' + cfg.steps.length;
+      cfg.prevBtn.disabled = i === 0;
+      cfg.nextBtn.disabled = i === cfg.steps.length - 1;
+    }
+    function stopPlay(){ if (timer){ clearInterval(timer); timer = null; cfg.playBtn.textContent = 'Play'; } }
+    cfg.prevBtn.addEventListener('click', function(){ stopPlay(); if (idx > 0) renderAt(idx-1); });
+    cfg.nextBtn.addEventListener('click', function(){ stopPlay(); if (idx < cfg.steps.length-1) renderAt(idx+1); });
+    cfg.resetBtn.addEventListener('click', function(){ stopPlay(); renderAt(0); });
+    cfg.playBtn.addEventListener('click', function(){
+      if (timer){ stopPlay(); return; }
+      cfg.playBtn.textContent = 'Pause';
+      timer = setInterval(function(){
+        if (idx >= cfg.steps.length - 1){ stopPlay(); return; }
+        renderAt(idx+1);
+      }, 1400);
+    });
+    renderAt(0);
+  }
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Private Methods in Interfaces — Java 8+ Features Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f7f5fc; --surface: #ffffff; --surface-2: #efebf9; --fg: #1d1a2b; --muted: #615c78; --line: #e2dcf2;
+  --accent: #6d28d9; --accent-2: #c0267a;
+  --ok: #15803d; --ok-bg: #dcfce7; --bad: #be123c; --bad-bg: #ffe4ea; --warn: #92400e; --warn-bg: #fef3c7;
+  --info: #1d4ed8; --info-bg: #dbeafe;
+  --code-bg: #ffffff; --code-border: #d7d2e8; --code-fg: #24292e; --code-dim: #6a737d; --code-str:#22863a; --code-kw:#a626a4; --code-typ:#005cc5; --code-ann:#6f42c1;
+  --out-bg: #f6f8fa; --out-border: #d7d2e8; --out-fg: #1d1a2b;
+  --hero-a: #4c1d95; --hero-b: #9d174d; --hero-fg: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+    --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+    --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+    --hero-a: #3b0f7a; --hero-b: #7a1240;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+  --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+  --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+  --hero-a: #3b0f7a; --hero-b: #7a1240;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; margin: 0; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.65rem; } h3 { font-size: 1.12rem; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.2rem; }
+ul:not(.steps) li, ol:not(.steps) li { margin-bottom: .3rem; }
+ul:not(.steps) li:last-child, ol:not(.steps) li:last-child { margin-bottom: 0; }
+code { font-family: var(--mono); font-size: .86em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+
+.wrap { max-width: 1000px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.read { max-width: 760px; }
+.muted { color: var(--muted); }
+.backlink { display: inline-block; font-size: .85rem; font-weight: 600; margin-bottom: .6rem; text-decoration: none; }
+
+.hero { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg);
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 3rem); padding-bottom: 2.5rem; }
+.hero .wrap { display: grid; gap: 1rem; }
+.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); }
+.hero p { max-width: 680px; opacity: .92; font-size: 1.06rem; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pill { font-size: .8rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); }
+.hero .backlink { color: #fff; opacity: .85; }
+
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.toc .wrap { display: flex; gap: .2rem; overflow-x: auto; padding-block: .55rem; scrollbar-width: thin; align-items:center; }
+.toc a { flex: 0 0 auto; font-size: .82rem; font-weight: 600; color: var(--muted); text-decoration: none; padding: 5px 11px; border-radius: 999px; }
+.toc a:hover, .toc a.on { background: var(--surface-2); color: var(--fg); }
+.toc .theme-btn { margin-left:auto; flex:0 0 auto; border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:999px; padding:5px 12px; font-size:.78rem; cursor:pointer; font-family:var(--body); }
+
+main { display: grid; gap: 3.5rem; padding-block: 2.5rem 4rem; }
+section { display: grid; gap: 1.1rem; scroll-margin-top: 54px; min-width: 0; }
+.part { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
+.part .no { font-family: var(--mono); font-weight: 600; font-size: .8rem; color: #fff; background: linear-gradient(120deg, var(--accent), var(--accent-2)); padding: 2px 9px; border-radius: 8px; }
+.part .kicker { font-family: var(--mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); }
+.lead { font-size: 1.04rem; color: var(--muted); }
+
+.say { border-left: 4px solid var(--accent); background: var(--surface); padding: .9rem 1.1rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: .97rem; }
+.say b { display: block; font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: .25rem; }
+.note { background: var(--warn-bg); color: var(--fg); padding: .9rem 1.1rem; border-radius: var(--radius); font-size: .95rem; }
+.note strong { color: var(--warn); }
+.note.ok { background: var(--ok-bg); } .note.ok strong { color: var(--ok); }
+.note.info { background: var(--info-bg); } .note.info strong { color: var(--info); }
+.note.bad { background: var(--bad-bg); } .note.bad strong { color: var(--bad); }
+
+.cheat { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .7rem; }
+.cheat div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem; display: grid; gap: .15rem; }
+.cheat dt { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cheat dd { margin: 0; font-weight: 600; font-size: .95rem; }
+dl { margin: 0; }
+
+.big-idea { background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); padding: 1.1rem 1.2rem; display: grid; gap: .5rem; }
+.big-idea h3 { color: var(--accent); }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; display: grid; gap: .45rem; align-content: start; min-width: 0; }
+.card h3 { font-size: 1.02rem; } .card h4 { font-size: .98rem; font-family: var(--display); }
+.card p, .card li { font-size: .93rem; color: var(--muted); }
+.card li strong, .card p strong { color: var(--fg); }
+
+.steps { list-style: none; padding: 0; display: grid; gap: .5rem; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: .8rem; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; font-size: .94rem; }
+.steps li::before { content: counter(s); font-family: var(--mono); font-weight: 600; font-size: .8rem; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
+
+.code-label { font-family: var(--mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display:flex; justify-content:space-between; align-items:center; margin-bottom:.4rem; }
+pre { margin: 0; background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--code-border); border-radius: var(--radius); padding: 1rem 1.1rem; overflow-x: auto; font-family: var(--mono); font-size: .82rem; line-height: 1.55; }
+pre code { white-space:pre; background:transparent; color:inherit; padding:0; border-radius:0; font-size:1em; }
+.tok-kw{color:var(--code-kw); font-weight:600;} .tok-str{color:var(--code-str);} .tok-com{color:var(--code-dim); font-style:italic;} .tok-typ{color:var(--code-typ);} .tok-num{color:var(--code-str);}
+.outblock{ margin-top:.5rem; border-radius:var(--radius); background:var(--out-bg); border:1px solid var(--out-border); padding:.8rem 1.1rem; }
+.outblock .ob-label{font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:.4rem; font-family:var(--mono);}
+.outblock pre{background:transparent; border:none; padding:0; color:var(--out-fg); font-size:.8rem;}
+.outblock.err pre{color:var(--bad);}
+.note-small{font-size:.85rem; color:var(--muted); margin-top:.4rem;}
+
+.refwrap{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.1rem;}
+.refcap{text-align:center; font-size:.9rem; color:var(--muted); margin-bottom:.6rem; min-height:1.2rem;}
+.btnrow{display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; margin-top:.8rem;}
+
+.diagram{display:flex; flex-direction:column; align-items:center; gap:.6rem; min-height:170px; padding:.5rem;}
+.ifacebox{border:2px solid var(--accent); border-radius:10px; padding:.8rem 1rem; background:var(--surface-2); min-width:280px; display:grid; gap:.5rem;}
+.defmethod{border:1.5px solid var(--line); border-radius:8px; padding:.4rem .7rem; font-family:var(--mono); font-size:.76rem; background:var(--surface); text-align:left;}
+.privbox{border:1.5px dashed var(--muted); border-radius:8px; padding:.4rem .7rem; font-family:var(--mono); font-size:.76rem; background:var(--surface); text-align:center; transition:all .4s ease;}
+.privbox.shared{border-color:var(--ok); background:var(--ok-bg); color:var(--ok); border-style:solid;}
+.lockrow{display:flex; align-items:center; justify-content:center; gap:.4rem; font-size:.78rem; color:var(--muted);}
+
+button{font-family:var(--body); font-weight:600; font-size:.9rem; border-radius:10px; padding:.55rem 1rem; cursor:pointer; border:1px solid var(--line); background:var(--surface-2); color:var(--fg);}
+button.primary{background:linear-gradient(120deg, var(--accent), var(--accent-2)); color:#fff; border-color:transparent;}
+button:hover:not(:disabled){filter:brightness(1.07);}
+button:disabled{opacity:.45; cursor:not-allowed;}
+
+details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.faq { display: grid; gap: .55rem; }
+summary { cursor: pointer; padding: .8rem 1rem; font-weight: 600; list-style: none; display: flex; gap: .7rem; align-items: baseline; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; font-family: var(--mono); color: var(--accent); font-weight: 700; }
+details[open] summary::before { content: "\2212"; }
+details .ans { padding: 0 1rem 1rem 2.2rem; color: var(--muted); font-size: .95rem; display: grid; gap: .5rem; }
+details .ans strong { color: var(--fg); }
+
+.final { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); border-radius: var(--radius); padding: 1.4rem 1.5rem; display: grid; gap: .7rem; }
+.final h2 { color: var(--hero-fg); } .final p { opacity: .94; } .final a{color:#fff; text-decoration:underline;}
+footer { color: var(--muted); font-size: .85rem; padding-bottom: 3rem; }
+
+@media (max-width: 560px) { h2 { font-size: 1.4rem; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="backlink" href="../index.html">&larr; Java Features Hub</a>
+    <span class="eyebrow">Java 9 · Interface Improvements</span>
+    <h1>Private Methods in Interfaces: hiding the plumbing between default methods</h1>
+    <p>Once interfaces could have several default methods, those methods started needing to share logic — but any shared helper had to be public, leaking internal details to every implementer. Java 9 gave interfaces a way to hide it.</p>
+    <div class="hero-meta">
+      <span class="pill">Builds directly on default methods</span>
+      <span class="pill">Two real compiler-error mistakes, demonstrated</span>
+      <span class="pill">Private static vs private instance, explained</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <div class="wrap" id="toc">
+    <a href="#s1">1 Problem</a>
+    <a href="#s2">2 The fix</a>
+    <a href="#s3">3 Reading the code</a>
+    <a href="#s4">4 More examples</a>
+    <a href="#s5">5 Real usage</a>
+    <a href="#s6">6 Common mistakes</a>
+    <a href="#s7">7 How it works</a>
+    <a href="#s8">8 Interview Q&amp;A</a>
+    <button class="theme-btn" id="theme-toggle" type="button">Theme: auto</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="glance">
+    <div class="part"><span class="kicker">Read this first</span></div>
+    <h2>The whole idea at a glance</h2>
+    <div class="big-idea read">
+      <h3>The one idea to remember</h3>
+      <p><strong>A private method on an interface is a helper that only other methods inside that same interface can call</strong> — implementing classes never even know it exists. It exists purely to let default (and static) methods share logic without exposing that logic publicly.</p>
+    </div>
+    <dl class="cheat">
+      <div><dt>Keyword</dt><dd><code>private</code> on an interface method, with a body</dd></div>
+      <div><dt>Introduced in</dt><dd>Java 9</dd></div>
+      <div><dt>Depends on</dt><dd><a href="../default-methods/index.html">Default methods</a> (Java 8) existing first</dd></div>
+      <div><dt>Biggest gotcha #1</dt><dd>Cannot be abstract — must always have a body</dd></div>
+      <div><dt>Biggest gotcha #2</dt><dd>A private instance method can't be called from a static context</dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ SECTION 1 ============ -->
+  <section id="s1">
+    <div class="part"><span class="no">1</span><span class="kicker">The real-world problem</span></div>
+    <h2>What happens once an interface has TWO default methods that overlap?</h2>
+    <p class="lead read">This problem only exists because default methods (Java 8) exist. Once an interface can carry real logic, that logic inevitably starts repeating itself across more than one default method.</p>
+
+    <div class="card">
+      <p>Picture a <code>Notifier</code> interface with two default methods: <code>sendUrgent(message)</code> and <code>sendNormal(message)</code>. Both need to build the same kind of tagged, formatted message before sending it — add a label, look up the recipient, clean up the text. That's duplicated logic sitting in two places.</p>
+      <p>Before Java 9, there was no way to pull that duplicated piece out into its own helper method <em>without making it public</em> (or at best, <code>default</code>) — and a public helper method becomes part of the interface's contract, visible and callable by every class that implements it, forever. That's internal plumbing leaking out as a permanent public promise.</p>
+    </div>
+
+    <div class="refwrap">
+      <div class="refcap" id="pm-caption">Two default methods, each with its own copy of the same formatting logic.</div>
+      <div class="diagram" id="pm-stage"></div>
+      <div class="btnrow">
+        <button class="primary" id="pm-toggle" type="button">Extract the shared logic into a private method &rarr;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 2 ============ -->
+  <section id="s2">
+    <div class="part"><span class="no">2</span><span class="kicker">Old Java vs new Java</span></div>
+    <h2>The same program, two ways — both really compiled</h2>
+
+    <div class="card">
+      <h3>Before — duplicated formatting logic in two default methods</h3>
+      <div class="code-label"><span>Notifier.java</span></div>
+      <pre><code>public interface Notifier {
+    String getRecipient();
+
+    default void sendUrgent(String message) {
+        String tagged = "[URGENT] to:" + getRecipient() + " -&gt; " + message.trim().toUpperCase();
+        System.out.println("LOG: " + tagged);
+        System.out.println("SEND: " + tagged);
+    }
+
+    default void sendNormal(String message) {
+        String tagged = "[NOTICE] to:" + getRecipient() + " -&gt; " + message.trim().toUpperCase();
+        System.out.println("LOG: " + tagged);
+        System.out.println("SEND: " + tagged);
+    }
+}</code></pre>
+      <div class="outblock"><div class="ob-label">Real output</div><pre>LOG: [URGENT] to:shashank@example.com -> SERVER IS DOWN
+SEND: [URGENT] to:shashank@example.com -> SERVER IS DOWN
+LOG: [NOTICE] to:shashank@example.com -> WEEKLY REPORT READY
+SEND: [NOTICE] to:shashank@example.com -> WEEKLY REPORT READY</pre></div>
+      <p class="note-small">It works. But the "build a tagged message" logic is copy-pasted, and the only way to de-duplicate it pre-Java-9 would be to make it a public (or default) method — exposing internal formatting details to every class that ever implements <code>Notifier</code>.</p>
+    </div>
+
+    <div class="card">
+      <h3>After — Java 9's private method, shared and hidden</h3>
+      <div class="code-label"><span>Notifier.java</span></div>
+      <pre><code>public interface Notifier {
+    String getRecipient();
+
+    default void sendUrgent(String message) {
+        String tagged = tag("URGENT", message);
+        System.out.println("LOG: " + tagged);
+        System.out.println("SEND: " + tagged);
+    }
+
+    default void sendNormal(String message) {
+        String tagged = tag("NOTICE", message);
+        System.out.println("LOG: " + tagged);
+        System.out.println("SEND: " + tagged);
+    }
+
+    <span class="tok-com">// Java 9+: shared logic, invisible outside the interface.</span>
+    private String tag(String label, String message) {
+        return "[" + label + "] to:" + getRecipient() + " -&gt; " + message.trim().toUpperCase();
+    }
+}</code></pre>
+      <div class="outblock"><div class="ob-label">Real output (identical)</div><pre>LOG: [URGENT] to:shashank@example.com -> SERVER IS DOWN
+SEND: [URGENT] to:shashank@example.com -> SERVER IS DOWN
+LOG: [NOTICE] to:shashank@example.com -> WEEKLY REPORT READY
+SEND: [NOTICE] to:shashank@example.com -> WEEKLY REPORT READY</pre></div>
+      <div class="note ok"><strong>Same output, cleaner interface.</strong> <code>tag()</code> cannot be called from <code>EmailNotifier</code> or any other implementer — it only exists for <code>sendUrgent</code> and <code>sendNormal</code> to share.</div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 3 ============ -->
+  <section id="s3">
+    <div class="part"><span class="no">3</span><span class="kicker">Reading the code, line by line</span></div>
+    <h2>What exactly makes a method "private" on an interface?</h2>
+    <ol class="steps">
+      <li><span>Write <code>private</code> before the return type, inside the interface — same spot <code>default</code> or <code>static</code> would go.</span></li>
+      <li><span>It MUST have a body — there is no such thing as a private abstract method (see Section 6).</span></li>
+      <li><span>It can only be called from other methods defined in that same interface — never from outside, not even by a class implementing the interface.</span></li>
+      <li><span>It comes in two flavors: a private <strong>instance</strong> method (callable from default methods) and a private <strong>static</strong> method (callable from both static and default methods) — see Section 6 for the difference that actually matters.</span></li>
+    </ol>
+    <div class="say"><b>How to say it in an interview</b>A private interface method is a helper method that default (or static) methods on the same interface can share, without exposing that helper to anything outside the interface. It exists to let interfaces avoid duplicating logic across multiple default methods — something that was impossible before Java 9 without making the helper public.</div>
+  </section>
+
+  <!-- ============ SECTION 4 ============ -->
+  <section id="s4">
+    <div class="part"><span class="no">4</span><span class="kicker">Basic to advanced</span></div>
+    <h2>A few more examples, each a bit more advanced</h2>
+
+    <div class="card">
+      <h3>Basic — a private instance method used by one default method</h3>
+      <div class="code-label"><span>Validating input before doing the real work</span></div>
+      <pre><code>interface Account {
+    double getBalance();
+
+    default void withdraw(double amount) {
+        validate(amount);
+        System.out.println("Withdrawing " + amount);
+    }
+
+    private void validate(double amount) {
+        if (amount &lt;= 0) throw new IllegalArgumentException("amount must be positive");
+        if (amount &gt; getBalance()) throw new IllegalArgumentException("insufficient funds");
+    }
+}</code></pre>
+    </div>
+
+    <div class="card">
+      <h3>Intermediate — a private static method shared by a static factory and a default method</h3>
+      <p>This is the one genuinely subtle case: a private STATIC helper can be reused from BOTH a <code>static</code> method and a <code>default</code> method on the same interface, because it never depends on any particular instance.</p>
+      <div class="code-label"><span>Calc.java</span></div>
+      <pre><code>interface Calc {
+    private static int square(int x) { return x * x; }
+
+    static int sumOfSquares(int a, int b) {
+        return square(a) + square(b);          <span class="tok-com">// called from a static context</span>
+    }
+
+    default int sumOfSquaresInstance(int a, int b) {
+        return square(a) + square(b);          <span class="tok-com">// called from an instance (default) context too</span>
+    }
+}</code></pre>
+      <div class="outblock"><div class="ob-label">Real output (java Calc, running its own main)</div><pre>static call: 25</pre></div>
+    </div>
+
+    <div class="card">
+      <h3>Advanced — chaining several small private helpers inside one default method</h3>
+      <p>Once you have private methods, there's nothing stopping you from building a small internal pipeline of them, exactly like you would inside an ordinary class — the interface just never exposes any of the intermediate steps.</p>
+      <div class="code-label"><span>Composing private helpers</span></div>
+      <pre><code>interface Report {
+    String rawData();
+
+    default String summary() {
+        return format(clean(rawData()));
+    }
+
+    private String clean(String s) { return s.trim().replaceAll("\\s+", " "); }
+    private String format(String s) { return "SUMMARY: " + s; }
+}</code></pre>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 5 ============ -->
+  <section id="s5">
+    <div class="part"><span class="no">5</span><span class="kicker">Real usage</span></div>
+    <h2>Where this shows up for real</h2>
+
+    <div class="card">
+      <h3>Industry pattern — validation helpers behind multiple default methods</h3>
+      <p><strong>Plain-English scenario:</strong> think of a <code>Repository</code>-style interface with several default convenience methods (<code>saveIfValid</code>, <code>updateIfValid</code>) that each need the same validation pass before doing their real work. A private method is exactly the tool for "don't repeat this check, and don't let anyone outside call the check directly either."</p>
+    </div>
+
+    <div class="card">
+      <h3>This repo's related pattern — <code>AtmState</code> and <code>GameState</code> (Sections covered on the earlier two pages)</h3>
+      <p>Neither of this repo's default/static interface examples (<code>atm/src/state/AtmState.java</code>, <code>chess/src/state/GameState.java</code>) currently needs a private interface method, because their default methods don't share duplicated logic with each other — each default method in <code>AtmState</code> is independent (just "throw with this specific message"). That's worth noting honestly: private interface methods become useful specifically once an interface's default methods start repeating themselves, which hasn't happened yet in this repo's own state interfaces. The <code>Notifier</code> example in Sections 1–4 is a realistic case where it would.</p>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 6 ============ -->
+  <section id="s6">
+    <div class="part"><span class="no">6</span><span class="kicker">Common mistakes</span></div>
+    <h2>Where this trips people up</h2>
+
+    <div class="card">
+      <h3>Mistake 1 — trying to make a private method abstract</h3>
+      <p>A private method must always have a body. There is no way for anything to ever supply one later, since nothing outside the interface can even see that the method exists — so an abstract private method would be permanently un-implementable.</p>
+      <div class="code-label"><span>BadInterface.java</span></div>
+      <pre><code>public interface BadInterface {
+    private void helper();  <span class="tok-com">// no body</span>
+}</code></pre>
+      <div class="outblock err"><div class="ob-label">Real javac output</div><pre>BadInterface.java:5: error: missing method body, or declare abstract
+    private void helper();
+                 ^
+1 error</pre></div>
+    </div>
+
+    <div class="card">
+      <h3>Mistake 2 — calling a private INSTANCE method from a static context</h3>
+      <p>A private instance method still needs an implicit "this" to run against, exactly like any other instance method. A <code>static</code> method has no "this," so it cannot call one.</p>
+      <div class="code-label"><span>Calc.java (broken version)</span></div>
+      <pre><code>public interface Calc {
+    private int square(int x) { return x * x; }   <span class="tok-com">// instance method</span>
+
+    static int sumOfSquares(int a, int b) {
+        return square(a) + square(b);   <span class="tok-com">// MISTAKE: no "this" in a static context</span>
+    }
+}</code></pre>
+      <div class="outblock err"><div class="ob-label">Real javac output</div><pre>Calc.java:10: error: non-static method square(int) cannot be referenced from a static context
+        return square(a) + square(b);
+               ^
+Calc.java:10: error: non-static method square(int) cannot be referenced from a static context
+        return square(a) + square(b);
+                           ^
+2 errors</pre></div>
+      <div class="note bad"><strong>The fix:</strong> make the helper <code>private static</code> instead (see the Section 4 "Calc" example) — then it can be called from both static and instance contexts, because it never needed a "this" to begin with.</div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 7 ============ -->
+  <section id="s7">
+    <div class="part"><span class="no">7</span><span class="kicker">How it works internally</span></div>
+    <h2>Private instance vs. private static — the rule that actually matters</h2>
+    <div class="states">
+      <b class="ok">private static method</b><span>callable from static methods AND default/instance methods</span>
+    </div>
+    <div class="states">
+      <b class="bad">private instance method</b><span>callable ONLY from default/instance methods, never from static ones</span>
+    </div>
+    <p>This mirrors the exact same rule for private methods on an ordinary class: an instance method needs an object to run against, a static method doesn't. Interfaces didn't invent a new rule here — Java 9 simply let interfaces use the rule classes already had, for the first time.</p>
+    <p>Bytecode-wise, a private interface method compiles down in basically the same shape as a private method on a class would — it's invisible outside the class file's own defining type, enforced by the same access-control mechanism, not some new special-cased "interface-only" construct.</p>
+  </section>
+
+  <!-- ============ SECTION 8 ============ -->
+  <section id="s8">
+    <div class="part"><span class="no">8</span><span class="kicker">Interview Q&amp;A</span></div>
+    <h2>Questions you might actually get asked</h2>
+    <div class="faq">
+      <details>
+        <summary>Why were private interface methods added in Java 9, specifically — what problem remained after Java 8's default methods?</summary>
+        <div class="ans"><p>Java 8's default methods let an interface carry real logic, but as soon as an interface had two or more default methods that needed to share some of that logic, there was no way to extract a helper without making it public (or default) — which would expose implementation details as a permanent part of the interface's public contract. Java 9 let that shared logic be <code>private</code>, hidden from everything outside the interface.</p></div>
+      </details>
+      <details>
+        <summary>Can a private interface method be abstract?</summary>
+        <div class="ans"><p>No. It must always have a body. Since nothing outside the interface can see it, there is no mechanism by which anything could ever supply that body later — an abstract private method would be permanently impossible to implement, so Java's compiler rejects it outright.</p></div>
+      </details>
+      <details>
+        <summary>What's the difference between a private static method and a private instance method on an interface?</summary>
+        <div class="ans"><p>A private static method can be called from both other static methods and default/instance methods on the interface, because it never depends on a particular implementing object. A private instance method can only be called from default (instance-context) methods — calling it from a static method fails to compile with "non-static method cannot be referenced from a static context," the exact same rule that applies to private methods on ordinary classes.</p></div>
+      </details>
+      <details>
+        <summary>Are private interface methods visible to implementing classes?</summary>
+        <div class="ans"><p>No, never. They exist purely for other methods within the same interface to share logic. An implementing class has no way to call, override, or even see that a private interface method exists.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <div class="final">
+    <h2>That's Interface Improvements covered</h2>
+    <p>Default methods (Java 8) let interfaces evolve without breaking implementers. Static methods (Java 8) gave helper logic a proper home. Private methods (Java 9) let default/static methods share logic without exposing it. Back to the hub for the next category.</p>
+    <p><a href="../index.html">&larr; Back to Java Features Hub</a></p>
+  </div>
+
+</main>
+
+<footer class="wrap">
+  <a href="../index.html">&larr; Back to Java Features Hub</a>
+</footer>
+
+<script>
+(function(){
+  var btn = document.getElementById('theme-toggle');
+  var order = ['auto','light','dark'];
+  var saved = localStorage.getItem('private-methods-theme') || 'auto';
+  function apply(mode){
+    if (mode === 'auto') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', mode);
+    btn.textContent = 'Theme: ' + mode;
+  }
+  apply(saved);
+  btn.addEventListener('click', function(){
+    var next = order[(order.indexOf(saved) + 1) % order.length];
+    saved = next;
+    localStorage.setItem('private-methods-theme', next);
+    apply(next);
+  });
+})();
+
+(function(){
+  var stage = document.getElementById('pm-stage');
+  var caption = document.getElementById('pm-caption');
+  var toggleBtn = document.getElementById('pm-toggle');
+  var extracted = false;
+
+  function render(){
+    if (!extracted) {
+      stage.innerHTML =
+        '<div class="ifacebox">' +
+          '<div class="defmethod">default sendUrgent() { tag = "[URGENT] " + ... }</div>' +
+          '<div class="defmethod">default sendNormal() { tag = "[NOTICE] " + ... }</div>' +
+        '</div>';
+      caption.textContent = 'Two default methods, each with its own copy of the same formatting logic.';
+      toggleBtn.textContent = 'Extract the shared logic into a private method \u2192';
+    } else {
+      stage.innerHTML =
+        '<div class="ifacebox">' +
+          '<div class="defmethod">default sendUrgent() { tag("URGENT", msg) }</div>' +
+          '<div class="defmethod">default sendNormal() { tag("NOTICE", msg) }</div>' +
+          '<div class="privbox shared">private tag(label, msg) { ...shared logic... }</div>' +
+          '<div class="lockrow">\uD83D\uDD12 invisible to any class implementing this interface</div>' +
+        '</div>';
+      caption.textContent = 'Both default methods now call ONE shared private method \u2014 hidden from implementers.';
+      toggleBtn.textContent = '\u2190 Back to duplicated logic';
+    }
+  }
+  toggleBtn.addEventListener('click', function(){ extracted = !extracted; render(); });
+  render();
+})();
+</script>
+
+</body>
+</html>

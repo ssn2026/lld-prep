@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>var, explained simply</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f7f5fc; --surface: #ffffff; --surface-2: #efebf9; --fg: #1d1a2b; --muted: #615c78; --line: #e2dcf2;
+  --accent: #6d28d9; --accent-2: #c0267a;
+  --ok: #15803d; --ok-bg: #dcfce7; --bad: #be123c; --bad-bg: #ffe4ea; --warn: #92400e; --warn-bg: #fef3c7;
+  --info: #1d4ed8; --info-bg: #dbeafe;
+  --code-bg: #ffffff; --code-border: #d7d2e8; --code-fg: #24292e; --code-dim: #6a737d; --code-str:#22863a; --code-kw:#a626a4; --code-typ:#005cc5; --code-ann:#6f42c1;
+  --out-bg: #f6f8fa; --out-border: #d7d2e8; --out-fg: #1d1a2b;
+  --hero-a: #4c1d95; --hero-b: #9d174d; --hero-fg: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+    --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+    --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+    --hero-a: #3b0f7a; --hero-b: #7a1240;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+  --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+  --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+  --hero-a: #3b0f7a; --hero-b: #7a1240;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; margin: 0; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.65rem; } h3 { font-size: 1.12rem; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.2rem; }
+ul:not(.steps) li, ol:not(.steps) li { margin-bottom: .3rem; }
+ul:not(.steps) li:last-child, ol:not(.steps) li:last-child { margin-bottom: 0; }
+code { font-family: var(--mono); font-size: .86em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+
+.wrap { max-width: 1000px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.read { max-width: 760px; }
+.muted { color: var(--muted); }
+.backlink { display:inline-block; font-size:.82rem; font-weight:600; color: var(--hero-fg); opacity:.85; text-decoration:none; margin-bottom:.4rem; }
+.backlink:hover { opacity:1; text-decoration:underline; }
+
+.hero { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg);
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 2.4rem); padding-bottom: 2.5rem; }
+.hero .wrap { display: grid; gap: .6rem; }
+.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); margin-top:.4rem; }
+.hero p { max-width: 680px; opacity: .92; font-size: 1.06rem; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: .5rem; margin-top:.4rem; }
+.pill { font-size: .8rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); }
+
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.toc .wrap { display: flex; gap: .2rem; overflow-x: auto; padding-block: .55rem; scrollbar-width: thin; align-items:center; }
+.toc a { flex: 0 0 auto; font-size: .82rem; font-weight: 600; color: var(--muted); text-decoration: none; padding: 5px 11px; border-radius: 999px; }
+.toc a:hover, .toc a.on { background: var(--surface-2); color: var(--fg); }
+.toc .theme-btn { margin-left:auto; flex:0 0 auto; border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:999px; padding:5px 12px; font-size:.78rem; cursor:pointer; font-family:var(--body); }
+
+main { display: grid; gap: 3.5rem; padding-block: 2.5rem 4rem; }
+section { display: grid; gap: 1.1rem; scroll-margin-top: 54px; min-width: 0; }
+.part { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
+.part .no { font-family: var(--mono); font-weight: 600; font-size: .8rem; color: #fff; background: linear-gradient(120deg, var(--accent), var(--accent-2)); padding: 2px 9px; border-radius: 8px; }
+.part .kicker { font-family: var(--mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); }
+.lead { font-size: 1.04rem; color: var(--muted); }
+
+.say { border-left: 4px solid var(--accent); background: var(--surface); padding: .9rem 1.1rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: .97rem; }
+.say b { display: block; font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: .25rem; }
+.note { background: var(--warn-bg); color: var(--fg); padding: .9rem 1.1rem; border-radius: var(--radius); font-size: .95rem; }
+.note strong { color: var(--warn); }
+.note.ok { background: var(--ok-bg); } .note.ok strong { color: var(--ok); }
+.note.info { background: var(--info-bg); } .note.info strong { color: var(--info); }
+.note.bad { background: var(--bad-bg); } .note.bad strong { color: var(--bad); }
+
+.cheat { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .7rem; }
+.cheat div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem; display: grid; gap: .15rem; }
+.cheat dt { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cheat dd { margin: 0; font-weight: 600; font-size: .95rem; }
+dl { margin: 0; }
+.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .6rem; }
+.words div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem .9rem; }
+.words dt { font-weight: 700; font-family: var(--display); }
+.words dd { margin: .15rem 0 0; color: var(--muted); font-size: .92rem; }
+
+.big-idea { background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); padding: 1.1rem 1.2rem; display: grid; gap: .5rem; }
+.big-idea h3 { color: var(--accent); }
+
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .91rem; min-width: 480px; }
+th, td { text-align: left; vertical-align: top; padding: .65rem .9rem; border-bottom: 1px solid var(--line); }
+th { font-family: var(--display); font-weight: 700; background: var(--surface-2); font-size: .88rem; }
+tr:last-child td { border-bottom: 0; }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: .8rem; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .8rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; display: grid; gap: .45rem; align-content: start; min-width: 0; }
+.card h3 { font-size: 1.02rem; } .card h4 { font-size: .98rem; font-family: var(--display); }
+.card p, .card li { font-size: .93rem; color: var(--muted); }
+.card li strong, .card p strong { color: var(--fg); }
+.tag { justify-self: start; font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.tag.ok { background: var(--ok-bg); color: var(--ok); } .tag.bad { background: var(--bad-bg); color: var(--bad); } .tag.warn { background: var(--warn-bg); color: var(--warn); }
+.tagrow { display:flex; gap:.4rem; flex-wrap:wrap; }
+
+.steps { list-style: none; padding: 0; display: grid; gap: .5rem; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: .8rem; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; font-size: .94rem; }
+.steps li::before { content: counter(s); font-family: var(--mono); font-weight: 600; font-size: .8rem; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
+
+.states { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; font-family: var(--mono); font-size: .9rem; }
+.states b { padding: 5px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.states b.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+.states b.bad { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+.states span { color: var(--muted); }
+
+.code-label { font-family: var(--mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display:flex; justify-content:space-between; align-items:center; margin-bottom:.4rem; }
+.code-label button { font-family: var(--body); font-size: .72rem; font-weight:600; padding:2px 9px; border-radius:7px; border:1px solid var(--line); background:var(--surface); color:var(--muted); cursor:pointer; }
+.code-wrap{ display:grid; gap:0; }
+pre { margin: 0; background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--code-border); border-radius: var(--radius); padding: 1rem 1.1rem; overflow-x: auto; font-family: var(--mono); font-size: .82rem; line-height: 1.55; }
+pre code { white-space:pre; background:transparent; color:inherit; padding:0; border-radius:0; font-size:1em; }
+.tok-kw{color:var(--code-kw); font-weight:600;} .tok-str{color:var(--code-str);} .tok-com{color:var(--code-dim); font-style:italic;} .tok-typ{color:var(--code-typ);} .tok-num{color:var(--code-str);}
+.outblock{ margin-top:.5rem; border-radius:var(--radius); background:var(--out-bg); border:1px solid var(--out-border); padding:.8rem 1.1rem; }
+.outblock .ob-label{font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:.4rem; font-family:var(--mono);}
+.outblock pre{background:transparent; border:none; padding:0; color:var(--out-fg); font-size:.8rem;}
+.outblock pre.err{color:var(--bad);}
+.note-small{font-size:.85rem; color:var(--muted); margin-top:.4rem;}
+
+.refwrap{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.1rem;}
+.refcap{text-align:center; font-size:.9rem; color:var(--muted); margin-bottom:.6rem; min-height:1.2rem;}
+.btnrow{display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; margin-top:.8rem;}
+
+.stepper-head{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem;}
+.dots{display:flex; gap:.4rem;}
+.dots button{width:9px; height:9px; border-radius:50%; border:none; background:var(--line); cursor:pointer; padding:0;}
+.dots button.on{background:var(--accent); width:22px; border-radius:5px;}
+.variant-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.3rem;}
+.variant-card .vtitle{display:flex; align-items:center; gap:.6rem; flex-wrap:wrap;}
+.variant-card .vtitle h3{font-size:1.2rem;}
+.vtag{color:var(--muted); margin:.4rem 0 .9rem; font-size:.94rem;}
+.frame-count{font-size:.76rem; color:var(--muted);}
+
+button{font-family:var(--body); font-weight:600; font-size:.9rem; border-radius:10px; padding:.55rem 1rem; cursor:pointer; border:1px solid var(--line); background:var(--surface-2); color:var(--fg);}
+button.primary{background:linear-gradient(120deg, var(--accent), var(--accent-2)); color:#fff; border-color:transparent;}
+button:hover:not(:disabled){filter:brightness(1.07);}
+button:disabled{opacity:.45; cursor:not-allowed;}
+
+details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.faq { display: grid; gap: .55rem; }
+summary { cursor: pointer; padding: .8rem 1rem; font-weight: 600; list-style: none; display: flex; gap: .7rem; align-items: baseline; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; font-family: var(--mono); color: var(--accent); font-weight: 700; }
+details[open] summary::before { content: "\2212"; }
+details .ans { padding: 0 1rem 1rem 2.2rem; color: var(--muted); font-size: .95rem; display: grid; gap: .5rem; }
+details .ans strong { color: var(--fg); }
+
+.final { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); border-radius: var(--radius); padding: 1.4rem 1.5rem; display: grid; gap: .7rem; }
+.final h2 { color: var(--hero-fg); } .final p { opacity: .94; } .final a{color:#fff; text-decoration:underline;}
+footer { color: var(--muted); font-size: .85rem; padding-bottom: 3rem; }
+
+@media (max-width: 560px) { h2 { font-size: 1.4rem; } }
+
+/* ---- var shrink animation ---- */
+.shrinkbox { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem; text-align: center; }
+.shrinkline { font-family: var(--mono); font-size: 1rem; transition: all .4s ease; }
+.shrinkline .ghost { opacity: .3; text-decoration: line-through; transition: all .4s ease; }
+.shrinkline.shrunk .ghost { opacity: 0; display: none; }
+.staticbox { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; margin-top: 1rem; }
+.staticbox .half { flex: 1; min-width: 220px; background: var(--surface-2); border-radius: 10px; padding: .8rem; font-size: .85rem; }
+.staticbox .half.dynamic { opacity: .5; }
+.staticbox h5 { margin:0 0 .4rem; font-family: var(--display); font-size: .9rem; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="backlink" href="../index.html">&larr; Java Features Hub</a>
+    <span class="eyebrow">Java 10 · Local variable type inference</span>
+    <h1><code style="background:rgba(255,255,255,.18); color:#fff;">var</code>, explained like you're hearing it for the first time</h1>
+    <p>Writing a type once instead of twice. Still fully static typing — just less typing (pun intended) for the compiler to figure out what it already knows.</p>
+    <div class="hero-meta">
+      <span class="pill">Compile-time only, zero runtime cost</span>
+      <span class="pill">Not dynamic typing — proven with real bytecode</span>
+      <span class="pill">Real compiler errors captured</span>
+      <span class="pill">Local variables only</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <div class="wrap" id="toc">
+    <a href="#s1">1 Problem</a>
+    <a href="#s2">2 Vocabulary</a>
+    <a href="#s3">3 Without var</a>
+    <a href="#s4">4 Introduce var</a>
+    <a href="#s5">5 Still static</a>
+    <a href="#s6">6 Where it can't go</a>
+    <a href="#s7">7 Internals</a>
+    <a href="#s8">8 Real usage</a>
+    <a href="#s9">9 Mistakes</a>
+    <a href="#s10">10 Interview Q&amp;A</a>
+    <button class="theme-btn" id="theme-toggle" type="button">Theme: auto</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="glance">
+    <div class="part"><span class="kicker">Read this first</span></div>
+    <h2>The whole idea at a glance</h2>
+    <div class="big-idea read">
+      <h3>The one idea to remember</h3>
+      <p><strong><code>var</code> lets the compiler figure out a local variable's type from the right-hand side, instead of you writing it on both sides.</strong> The type is still locked in at compile time — <code>var</code> is a shortcut for YOU to type less, not a signal that Java became dynamically typed.</p>
+    </div>
+    <dl class="cheat">
+      <div><dt>Before</dt><dd><code>Map&lt;String,Integer&gt; m = new HashMap&lt;String,Integer&gt;();</code></dd></div>
+      <div><dt>After</dt><dd><code>var m = new HashMap&lt;String,Integer&gt;();</code></dd></div>
+      <div><dt>Still static?</dt><dd>Yes — proven via real compiler error &amp; bytecode below</dd></div>
+      <div><dt>Works for</dt><dd>Local variables, for-loop variables, try-with-resources</dd></div>
+      <div><dt>Does NOT work for</dt><dd>Fields, method parameters, return types</dd></div>
+      <div><dt>Runtime cost</dt><dd>Zero — the concrete type is baked into the bytecode</dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ SECTION 1 ============ -->
+  <section id="s1">
+    <div class="part"><span class="no">1</span><span class="kicker">The real-world problem</span></div>
+    <h2>Why does writing a type twice matter?</h2>
+    <p class="lead read">No code yet. Just look at how a line like this reads out loud before Java 10.</p>
+
+    <div class="shrinkbox">
+      <div class="shrinkline" id="shrink-line">
+        <span class="ghost">Map&lt;String, List&lt;Order&gt;&gt;</span> ordersByCustomer = new <span class="ghost">HashMap&lt;String, List&lt;Order&gt;&gt;</span>();
+      </div>
+      <div class="btnrow"><button class="primary" id="shrink-toggle" type="button">Shrink the repeated type →</button></div>
+    </div>
+
+    <div class="card">
+      <p>The type <code>Map&lt;String, List&lt;Order&gt;&gt;</code> is written out in full, TWICE, in the same line — once to declare the variable, once to construct the object. The right-hand side already makes the type completely obvious. Java 7's diamond operator (<code>&lt;&gt;</code>) only removed the repetition on the RIGHT side; the left side still spelled out the full generic type.</p>
+    </div>
+
+    <div class="note ok"><strong>Why should I care?</strong> This isn't just about saving keystrokes. Long generic types (nested collections, long class names from a framework) make a declaration line visually noisy, pushing the actually-important part — the variable's NAME — further to the right and making it harder to scan a method quickly.</div>
+  </section>
+
+  <!-- ============ SECTION 2 ============ -->
+  <section id="s2">
+    <div class="part"><span class="no">2</span><span class="kicker">Vocabulary</span></div>
+    <h2>A few words, in plain English</h2>
+    <dl class="words">
+      <div><dt>Static typing</dt><dd>Every variable's type is fixed and checked at COMPILE time, before the program ever runs. Java has always been statically typed.</dd></div>
+      <div><dt>Dynamic typing</dt><dd>A variable's type is only known at RUNTIME, and can even change (like in Python or JavaScript's <code>var</code>). Java is NOT this, with or without <code>var</code>.</dd></div>
+      <div><dt>Type inference</dt><dd>The compiler figuring out a type for you, from context, instead of you writing it explicitly. <code>var</code> is Java's local variable type inference.</dd></div>
+      <div><dt>Diamond operator <code>&lt;&gt;</code></dt><dd>Java 7's earlier improvement — lets you write <code>new HashMap&lt;&gt;()</code> instead of repeating the generic parameters on the right. <code>var</code> goes further by removing the LEFT side too.</dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ SECTION 3 ============ -->
+  <section id="s3">
+    <div class="part"><span class="no">3</span><span class="kicker">Without var</span></div>
+    <h2>The old way: write the type twice</h2>
+    <p class="lead read">Real, compiled, runnable Java.</p>
+    <div class="code-wrap">
+      <div class="code-label"><span>VarOldVsNewDemo.java — old way</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Map&lt;String, List&lt;Integer&gt;&gt; ordersByCustomerOld = new HashMap&lt;String, List&lt;Integer&gt;&gt;();
+ordersByCustomerOld.put("alice", Arrays.asList(1, 2, 3));</code></pre>
+    </div>
+    <div class="note"><strong>What just happened:</strong> nothing wrong, it compiles and runs fine. The cost isn't correctness — it's that the type is spelled out in full twice in one line, and the second copy adds nothing the first didn't already say.</div>
+  </section>
+
+  <!-- ============ SECTION 4 ============ -->
+  <section id="s4">
+    <div class="part"><span class="no">4</span><span class="kicker">Introduce var</span></div>
+    <h2>The fix: say the type once</h2>
+    <div class="code-wrap">
+      <div class="code-label"><span>VarOldVsNewDemo.java — with var</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>var ordersByCustomerNew = new HashMap&lt;String, List&lt;Integer&gt;&gt;();
+ordersByCustomerNew.put("bob", Arrays.asList(4, 5));</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Actual console output</div><pre>old map: {alice=[1, 2, 3]}
+new map (var): {bob=[4, 5]}
+Actual runtime type of ordersByCustomerNew: java.util.HashMap</pre></div>
+    <div class="say"><b>What to say in an interview</b>"<code>var</code> asks the compiler to infer the local variable's type from the initializer expression. It's purely a source-code convenience — the compiled type is exactly as if I'd written <code>HashMap&lt;String, List&lt;Integer&gt;&gt;</code> by hand."</div>
+  </section>
+
+  <!-- ============ SECTION 5 ============ -->
+  <section id="s5">
+    <div class="part"><span class="no">5</span><span class="kicker">Still static typing</span></div>
+    <h2>The misconception this ALWAYS raises</h2>
+    <p class="lead read">"Doesn't <code>var</code> mean Java is dynamically typed now, like Python?" No — and here's real proof, not just an assertion.</p>
+
+    <div class="staticbox">
+      <div class="half"><h5>Java's var (static)</h5>Type is fixed the moment the line compiles. Reassigning to an incompatible type is a COMPILE ERROR — the program never even runs.</div>
+      <div class="half dynamic"><h5>Genuinely dynamic typing (e.g. Python)</h5>A variable can hold a completely different type at runtime; it's checked only when that line actually executes, if at all.</div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>VarReassignErrorDemo.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>var message = "hello";
+message = 42; // this WILL fail to compile - proving var locked the type as String</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Actual compiler output</div><pre class="err">VarReassignErrorDemo.java:4: error: incompatible types: int cannot be converted to String
+        message = 42;
+                  ^
+1 error</pre></div>
+    <div class="note ok"><strong>Why should I care?</strong> This is the single most common <code>var</code> misconception in interviews. The compiler error above is real proof: the moment <code>var message = "hello"</code> compiles, <code>message</code>'s type is permanently <code>String</code> for the rest of that scope — exactly like writing <code>String message = "hello"</code> by hand.</div>
+  </section>
+
+  <!-- ============ SECTION 6 ============ -->
+  <section id="s6">
+    <div class="part"><span class="no">6</span><span class="kicker">Where var can't go</span></div>
+    <h2>One at a time: the real restrictions</h2>
+    <div class="stepper-head">
+      <div class="dots" id="variant-dots"></div>
+      <span class="frame-count" id="variant-counter"></span>
+    </div>
+    <div class="variant-card" id="variant-stage"></div>
+    <div class="btnrow">
+      <button id="variant-prev" type="button">← Previous</button>
+      <button class="primary" id="variant-next" type="button">Next restriction →</button>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 7 ============ -->
+  <section id="s7">
+    <div class="part"><span class="no">7</span><span class="kicker">How it works internally</span></div>
+    <h2>Proof: zero runtime cost, type baked into bytecode</h2>
+    <p class="lead read">We compiled <code>VarOldVsNewDemo.java</code> with debug info and inspected it with <code>javap</code> — the tool that disassembles compiled <code>.class</code> files.</p>
+    <div class="code-wrap">
+      <div class="code-label"><span>javap -v -p VarOldVsNewDemo.class (LocalVariableTable)</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>LocalVariableTable:
+  Start  Length  Slot  Name                  Signature
+      0     130     0  args                  [Ljava/lang/String;
+      8     122     1  ordersByCustomerOld   Ljava/util/Map;
+     53      77     2  ordersByCustomerNew   Ljava/util/HashMap;</code></pre>
+    </div>
+    <div class="note"><strong>What this proves:</strong> slot 2, <code>ordersByCustomerNew</code> — the one declared with <code>var</code> — has signature <code>Ljava/util/HashMap;</code> in the compiled bytecode. That's the CONCRETE class <code>HashMap</code>, not <code>Object</code>, not some dynamic placeholder. The compiler fully resolved the type at compile time and <code>var</code> left no trace in the runtime behavior at all.</div>
+  </section>
+
+  <!-- ============ SECTION 8 ============ -->
+  <section id="s8">
+    <div class="part"><span class="no">8</span><span class="kicker">Real-world applications</span></div>
+    <h2>Where this shows up for real</h2>
+    <div class="note info"><strong>Honest note on this repo:</strong> searching this repo for explicit <code>var</code> usage found none — every finished problem here uses explicit types throughout. The examples below are genuine common patterns.</div>
+
+    <div class="grid2">
+      <div class="card">
+        <h4>Scenario: iterating a genuinely long generic type</h4>
+        <p>In plain English: looping over a map whose values are themselves lists of pairs is common in real data-processing code. Writing out <code>Map.Entry&lt;String, List&lt;Map.Entry&lt;String, Integer&gt;&gt;&gt;</code> in a for-loop header is pure noise — <code>var</code> keeps the loop readable.</p>
+      </div>
+      <div class="card">
+        <h4>Scenario: chained Stream results</h4>
+        <p>In plain English: the result of a <code>.filter().map().collect()</code> chain is usually obvious from reading the chain itself — the exact generic collection type adds little. <code>var</code> is a natural fit here, which is why many real codebases default to it for stream results.</p>
+      </div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>VarRealWorldDemo.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>for (var entry : complex.entrySet()) { // without var: Map.Entry&lt;String, List&lt;Map.Entry&lt;String, Integer&gt;&gt;&gt; entry
+    System.out.println(entry.getKey() + " -&gt; " + entry.getValue());
+}
+
+var fruitNames = Stream.of("apple", "banana", "cherry")
+    .filter(s -&gt; s.length() &gt; 5)
+    .collect(Collectors.toList());</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Actual console output</div><pre>fruits -> [apple=3, banana=5]
+Filtered: [banana, cherry]</pre></div>
+  </section>
+
+  <!-- ============ SECTION 9 ============ -->
+  <section id="s9">
+    <div class="part"><span class="no">9</span><span class="kicker">Common mistakes</span></div>
+    <h2>Where this goes wrong in real code</h2>
+
+    <div class="card">
+      <h4>Mistake: using var so much it hurts readability</h4>
+      <p>If the right-hand side doesn't make the type obvious, <code>var</code> hides useful information from the reader.</p>
+    </div>
+    <div class="code-wrap">
+      <div class="code-label"><span>VarRealWorldDemo.java — bad example</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>var result = process(); // what does process() return?? var hides it here
+System.out.println("Bad-readability example result: " + result);</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Actual console output</div><pre>Bad-readability example result: 42</pre></div>
+    <div class="note"><strong>Common confusion:</strong> the output "42" came from a method named <code>process()</code> returning type <code>Object</code> — a reader has no way to know that from the call site alone when <code>var</code> is used here. If a method name and return type together don't make the result obvious, keep the explicit type.</div>
+
+    <div class="grid2">
+      <div class="card">
+        <h4>Mistake: trying to use var on a field</h4>
+        <div class="outblock" style="margin-top:0;"><div class="ob-label">Real compiler output</div><pre class="err">VarFieldErrorDemo.java:2: error: 'var' is not allowed here
+    var count = 0;
+    ^
+1 error</pre></div>
+      </div>
+      <div class="card">
+        <h4>Mistake: trying to use var on a parameter</h4>
+        <div class="outblock" style="margin-top:0;"><div class="ob-label">Real compiler output</div><pre class="err">VarParamErrorDemo.java:2: error: 'var' is not allowed here
+    static void greet(var name) {
+                      ^
+1 error</pre></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 10 ============ -->
+  <section id="s10">
+    <div class="part"><span class="no">10</span><span class="kicker">Interview prep</span></div>
+    <h2>Interview questions</h2>
+    <div class="faq">
+      <details><summary>Is var the same as JavaScript's var, or dynamic typing in general?</summary>
+        <div class="ans"><p>No. Java's <code>var</code> is purely compile-time type inference — the type is fixed once and forever at the point of declaration, and is enforced by the compiler from then on (proven in Section 5 with a real compile error from reassigning an incompatible type). JavaScript's <code>var</code> and genuinely dynamic languages check types at runtime and allow a variable to hold different types over its lifetime.</p></div>
+      </details>
+      <details><summary>Where can't you use var?</summary>
+        <div class="ans"><p>Fields (instance or static), method parameters, method return types, and catch-block exception types all reject <code>var</code> — it's restricted to local variables, enhanced for-loop variables, and try-with-resources variables, where an initializer gives the compiler something concrete to infer from.</p></div>
+      </details>
+      <details><summary>Does var have any runtime performance cost?</summary>
+        <div class="ans"><p>None. As shown via <code>javap</code> in Section 7, the compiled bytecode stores the fully resolved concrete type — there is no extra indirection, boxing, or runtime type-checking introduced by using <code>var</code> instead of an explicit type.</p></div>
+      </details>
+      <details><summary>When would you NOT use var, even though you could?</summary>
+        <div class="ans"><p>When the right-hand side doesn't make the type obvious — e.g. a method call whose return type isn't clear from its name — explicit types keep code readable. Many style guides also avoid <code>var</code> for primitives with ambiguous literals, like <code>var x = 1L;</code> vs <code>var x = 1;</code>, where the suffix is easy to miss.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <div class="final">
+    <h2>That's var, start to finish.</h2>
+    <p>Back to the <a href="../index.html">Java Features Hub</a> to pick the next one.</p>
+  </div>
+
+  <footer>docs/java-features/var · every snippet compiled with <code>javac</code> and run with <code>java</code>, including real captured compiler errors.</footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------- theme ---------------- */
+var themeBtn = document.getElementById('theme-toggle');
+var THEME_KEY = 'var-explainer-theme';
+function applyTheme(mode){
+  if(mode === 'dark' || mode === 'light'){ document.documentElement.setAttribute('data-theme', mode); }
+  else { document.documentElement.removeAttribute('data-theme'); }
+  themeBtn.textContent = 'Theme: ' + (mode || 'auto');
+}
+var savedTheme = null;
+try{ savedTheme = localStorage.getItem(THEME_KEY); }catch(e){}
+applyTheme(savedTheme);
+themeBtn.addEventListener('click', function(){
+  var cur = null;
+  try{ cur = localStorage.getItem(THEME_KEY); }catch(e){}
+  var next = cur === 'dark' ? 'light' : (cur === 'light' ? null : 'dark');
+  try{ if(next) localStorage.setItem(THEME_KEY, next); else localStorage.removeItem(THEME_KEY); }catch(e){}
+  applyTheme(next);
+});
+
+/* ---------------- syntax highlighter ---------------- */
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+var JAVA_KEYWORDS = ['public','private','protected','static','final','class','interface','enum','extends','implements',
+  'new','return','void','if','else','for','while','try','catch','throw','throws','this','super','synchronized',
+  'volatile','abstract','package','import','int','boolean','long','double','float','char','byte','short','null',
+  'true','false','instanceof','break','continue','default','switch','case','var','record'];
+function highlightJava(code){
+  var out = esc(code);
+  out = out.replace(/(\/\/.*$)/gm, '\u0001$1\u0002');
+  out = out.replace(/("(?:[^"\\]|\\.)*")/g, '\u0003$1\u0002');
+  out = out.replace(/\b(\d+)\b/g, '\u0004$1\u0002');
+  var kwPattern = new RegExp('\\b(' + JAVA_KEYWORDS.join('|') + ')\\b', 'g');
+  out = out.replace(kwPattern, '\u0005$1\u0002');
+  out = out.replace(/\b([A-Z][A-Za-z0-9_]*)\b/g, '\u0006$1\u0002');
+  out = out
+    .replace(/\u0001/g, '<span class="tok-com">').replace(/\u0002/g, '</span>')
+    .replace(/\u0003/g, '<span class="tok-str">').replace(/\u0004/g, '<span class="tok-num">')
+    .replace(/\u0005/g, '<span class="tok-kw">').replace(/\u0006/g, '<span class="tok-typ">');
+  return out;
+}
+document.querySelectorAll('.code-wrap pre code').forEach(function(el){
+  el.innerHTML = highlightJava(el.textContent);
+});
+document.querySelectorAll('.copy-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pre = btn.closest('.code-wrap').querySelector('pre');
+    var text = pre ? pre.textContent : '';
+    try{
+      navigator.clipboard.writeText(text).then(function(){
+        var old = btn.textContent; btn.textContent = 'Copied!';
+        setTimeout(function(){ btn.textContent = old; }, 1400);
+      });
+    }catch(e){}
+  });
+});
+
+/* ---------------- scroll spy ---------------- */
+var sections = Array.prototype.slice.call(document.querySelectorAll('main section[id^="s"]'));
+var tocLinks = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+function onScroll(){
+  var current = sections[0];
+  for(var i=0;i<sections.length;i++){
+    if(sections[i].getBoundingClientRect().top - 70 <= 0) current = sections[i];
+  }
+  if(!current) return;
+  tocLinks.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + current.id); });
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+
+/* ================= SECTION 1: shrink animation ================= */
+(function(){
+  var line = document.getElementById('shrink-line');
+  var btn = document.getElementById('shrink-toggle');
+  var shrunk = false;
+  btn.addEventListener('click', function(){
+    shrunk = !shrunk;
+    if(shrunk){
+      line.innerHTML = '<span class="tok-kw" style="color:var(--accent); font-weight:700;">var</span> ordersByCustomer = new HashMap&lt;String, List&lt;Order&gt;&gt;();';
+      btn.textContent = '← Show the repeated type again';
+    } else {
+      line.innerHTML = '<span class="ghost">Map&lt;String, List&lt;Order&gt;&gt;</span> ordersByCustomer = new <span class="ghost">HashMap&lt;String, List&lt;Order&gt;&gt;</span>();';
+      btn.textContent = 'Shrink the repeated type →';
+    }
+  });
+})();
+
+/* ================= SECTION 6: restrictions stepper ================= */
+var VARIANTS = [
+  {
+    title: 'Local variables — where var WORKS',
+    tags: ['ok:allowed'],
+    tag: 'Any local variable with an initializer expression the compiler can infer a type from.',
+    explain: [
+      'This includes plain locals, enhanced for-loop variables, and try-with-resources variables.',
+      'The initializer is mandatory - var cannot be used for a variable declared without a value, since there would be nothing to infer from.'
+    ],
+    code: 'var count = 0;\nvar name = "Alice";\nfor (var item : someList) { /* ... */ }\ntry (var reader = new BufferedReader(new FileReader("f.txt"))) { /* ... */ }\n\n// var pending; // would NOT compile - "cannot infer type: variable initializer is required"',
+    output: null,
+    interview: '"var works anywhere a local variable has an initializer the compiler can resolve a concrete type from - plain locals, for-loops, and try-with-resources."'
+  },
+  {
+    title: 'Fields — where var is REJECTED',
+    tags: ['bad:compile error'],
+    tag: 'Instance fields and static fields can never use var - they must always declare an explicit type.',
+    explain: [
+      'A field\'s type needs to be knowable without looking at a constructor or initializer block - Java\'s class file format requires it.'
+    ],
+    code: 'public class VarFieldErrorDemo {\n    var count = 0; // var cannot be used for a field\n}',
+    output: "VarFieldErrorDemo.java:2: error: 'var' is not allowed here\n    var count = 0;\n    ^\n1 error",
+    interview: '"var is explicitly restricted to LOCAL variables. Fields always need an explicit, declared type - that restriction is enforced by the compiler, not a style guideline."'
+  },
+  {
+    title: 'Method parameters & return types — also REJECTED',
+    tags: ['bad:compile error'],
+    tag: 'A method\'s signature is its public contract - var would make that contract impossible to read without seeing the caller.',
+    explain: [
+      'Callers need to know a parameter\'s type without reading the method body - var would break that.'
+    ],
+    code: 'static void greet(var name) { // var cannot be used for a method parameter\n    System.out.println("Hello " + name);\n}',
+    output: "VarParamErrorDemo.java:2: error: 'var' is not allowed here\n    static void greet(var name) {\n                      ^\n1 error",
+    interview: '"Method signatures are part of a class\'s public API - var is deliberately disallowed there so a method\'s contract stays readable from its signature alone."'
+  }
+];
+
+(function(){
+  var dotsWrap = document.getElementById('variant-dots');
+  var counter = document.getElementById('variant-counter');
+  var stage = document.getElementById('variant-stage');
+  var prevBtn = document.getElementById('variant-prev');
+  var nextBtn = document.getElementById('variant-next');
+  var vi = 0;
+
+  VARIANTS.forEach(function(_, i){
+    var d = document.createElement('button');
+    d.type = 'button';
+    d.addEventListener('click', function(){ vi = i; render(); });
+    dotsWrap.appendChild(d);
+  });
+
+  function tagHtml(tags){
+    return '<div class="tagrow">' + tags.map(function(t){
+      var parts = t.split(':'); var cls = parts[0]; var label = parts[1];
+      return '<span class="tag ' + cls + '">' + label + '</span>';
+    }).join('') + '</div>';
+  }
+
+  function render(){
+    var v = VARIANTS[vi];
+    var html = '<div class="vtitle"><h3>' + (vi+1) + '. ' + v.title + '</h3></div>' + tagHtml(v.tags);
+    html += '<p class="vtag">' + v.tag + '</p>';
+    html += '<ul style="color:var(--muted); margin:0 0 1rem; padding-left:1.2rem;">';
+    v.explain.forEach(function(p){ html += '<li style="margin-bottom:.4rem;">' + p + '</li>'; });
+    html += '</ul>';
+    html += '<div class="code-wrap"><div class="code-label"><span>' + v.title + '</span><button class="copy-btn" type="button">Copy</button></div><pre><code>' + highlightJava(v.code) + '</code></pre></div>';
+    if(v.output){
+      var errClass = v.tags.some(function(t){return t.indexOf('bad')===0;}) ? ' class="err"' : '';
+      html += '<div class="outblock"><div class="ob-label">Actual compiler output</div><pre' + errClass + '>' + esc(v.output) + '</pre></div>';
+    }
+    html += '<div class="say" style="margin-top:1rem;"><b>What to say in an interview</b>' + v.interview + '</div>';
+    stage.innerHTML = html;
+    stage.querySelector('.copy-btn').addEventListener('click', function(){
+      try{ navigator.clipboard.writeText(v.code); var b=this; var old=b.textContent; b.textContent='Copied!'; setTimeout(function(){b.textContent=old;},1400); }catch(e){}
+    });
+
+    Array.prototype.forEach.call(dotsWrap.children, function(d, i){ d.classList.toggle('on', i === vi); });
+    counter.textContent = (vi+1) + ' / ' + VARIANTS.length;
+    prevBtn.disabled = vi === 0;
+    nextBtn.textContent = vi === VARIANTS.length - 1 ? 'Back to start' : 'Next restriction →';
+  }
+  prevBtn.addEventListener('click', function(){ if(vi>0){ vi--; render(); } });
+  nextBtn.addEventListener('click', function(){ vi = (vi === VARIANTS.length - 1) ? 0 : vi+1; render(); });
+  render();
+})();
+
+})();
+</script>
+
+</body>
+</html>

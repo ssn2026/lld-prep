@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Method References — Java 8+ Features Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f7f5fc; --surface: #ffffff; --surface-2: #efebf9; --fg: #1d1a2b; --muted: #615c78; --line: #e2dcf2;
+  --accent: #6d28d9; --accent-2: #c0267a;
+  --ok: #15803d; --ok-bg: #dcfce7; --bad: #be123c; --bad-bg: #ffe4ea; --warn: #92400e; --warn-bg: #fef3c7;
+  --info: #1d4ed8; --info-bg: #dbeafe;
+  --code-bg: #ffffff; --code-border: #d7d2e8; --code-fg: #24292e; --code-dim: #6a737d; --code-str:#22863a; --code-kw:#a626a4; --code-typ:#005cc5; --code-ann:#6f42c1;
+  --out-bg: #f6f8fa; --out-border: #d7d2e8; --out-fg: #1d1a2b;
+  --hero-a: #4c1d95; --hero-b: #9d174d; --hero-fg: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+    --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+    --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+    --hero-a: #3b0f7a; --hero-b: #7a1240;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+  --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+  --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+  --hero-a: #3b0f7a; --hero-b: #7a1240;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; margin: 0; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.65rem; } h3 { font-size: 1.12rem; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.2rem; }
+ul:not(.steps) li, ol:not(.steps) li { margin-bottom: .3rem; }
+ul:not(.steps) li:last-child, ol:not(.steps) li:last-child { margin-bottom: 0; }
+code { font-family: var(--mono); font-size: .86em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+
+.wrap { max-width: 1000px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+.read { max-width: 760px; }
+.muted { color: var(--muted); }
+.backlink { display:inline-block; font-family: var(--mono); font-size: .8rem; opacity: .85; margin-bottom: .6rem; color: var(--hero-fg); text-decoration: none; }
+.backlink:hover { text-decoration: underline; }
+
+.hero { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); padding-top: 3rem; padding-bottom: 2.5rem; }
+.hero .wrap { display: grid; gap: 1rem; }
+.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); }
+.hero p { max-width: 680px; opacity: .92; font-size: 1.06rem; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pill { font-size: .8rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); }
+
+.toc { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.toc .wrap { display: flex; gap: .2rem; overflow-x: auto; padding-block: .55rem; align-items:center; }
+.toc a { flex: 0 0 auto; font-size: .82rem; font-weight: 600; color: var(--muted); text-decoration: none; padding: 5px 11px; border-radius: 999px; }
+.toc a:hover, .toc a.on { background: var(--surface-2); color: var(--fg); }
+.toc .theme-btn { margin-left:auto; flex:0 0 auto; border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:999px; padding:5px 12px; font-size:.78rem; cursor:pointer; font-family:var(--body); }
+
+main { display: grid; gap: 3.5rem; padding-block: 2.5rem 4rem; }
+section { display: grid; gap: 1.1rem; scroll-margin-top: 54px; min-width: 0; }
+.part { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
+.part .no { font-family: var(--mono); font-weight: 600; font-size: .8rem; color: #fff; background: linear-gradient(120deg, var(--accent), var(--accent-2)); padding: 2px 9px; border-radius: 8px; }
+.part .kicker { font-family: var(--mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); }
+.lead { font-size: 1.04rem; color: var(--muted); }
+
+.say { border-left: 4px solid var(--accent); background: var(--surface); padding: .9rem 1.1rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: .97rem; }
+.say b { display: block; font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: .25rem; }
+.note { background: var(--warn-bg); color: var(--fg); padding: .9rem 1.1rem; border-radius: var(--radius); font-size: .95rem; }
+.note strong { color: var(--warn); }
+.note.ok { background: var(--ok-bg); } .note.ok strong { color: var(--ok); }
+.note.info { background: var(--info-bg); } .note.info strong { color: var(--info); }
+.note.bad { background: var(--bad-bg); } .note.bad strong { color: var(--bad); }
+
+.cheat { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .7rem; }
+.cheat div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem; display: grid; gap: .15rem; }
+.cheat dt { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cheat dd { margin: 0; font-weight: 600; font-size: .95rem; }
+dl { margin: 0; }
+
+.big-idea { background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); padding: 1.1rem 1.2rem; display: grid; gap: .5rem; }
+.big-idea h3 { color: var(--accent); }
+
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .91rem; min-width: 480px; }
+th, td { text-align: left; vertical-align: top; padding: .65rem .9rem; border-bottom: 1px solid var(--line); }
+th { font-family: var(--display); font-weight: 700; background: var(--surface-2); font-size: .88rem; }
+tr:last-child td { border-bottom: 0; }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: .8rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; display: grid; gap: .45rem; align-content: start; min-width: 0; }
+.card h3 { font-size: 1.02rem; } .card h4 { font-size: .98rem; font-family: var(--display); }
+.card p, .card li { font-size: .93rem; color: var(--muted); }
+.card li strong, .card p strong { color: var(--fg); }
+.tag { justify-self: start; font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.tag.ok { background: var(--ok-bg); color: var(--ok); } .tag.bad { background: var(--bad-bg); color: var(--bad); } .tag.warn { background: var(--warn-bg); color: var(--warn); }
+
+.steps { list-style: none; padding: 0; display: grid; gap: .5rem; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: .8rem; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; font-size: .94rem; }
+.steps li::before { content: counter(s); font-family: var(--mono); font-weight: 600; font-size: .8rem; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
+
+.code-label { font-family: var(--mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display:flex; justify-content:space-between; align-items:center; margin-bottom:.4rem; }
+.code-label button { font-family: var(--body); font-size: .72rem; font-weight:600; padding:2px 9px; border-radius:7px; border:1px solid var(--line); background:var(--surface); color:var(--muted); cursor:pointer; }
+.code-wrap{ display:grid; gap:0; }
+pre { margin: 0; background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--code-border); border-radius: var(--radius); padding: 1rem 1.1rem; overflow-x: auto; font-family: var(--mono); font-size: .82rem; line-height: 1.55; }
+pre code { white-space:pre; background:transparent; color:inherit; padding:0; border-radius:0; font-size:1em; }
+.tok-kw{color:var(--code-kw); font-weight:600;} .tok-str{color:var(--code-str);} .tok-com{color:var(--code-dim); font-style:italic;} .tok-typ{color:var(--code-typ);} .tok-num{color:var(--code-str);}
+.outblock{ margin-top:.5rem; border-radius:var(--radius); background:var(--out-bg); border:1px solid var(--out-border); padding:.8rem 1.1rem; }
+.outblock .ob-label{font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:.4rem; font-family:var(--mono);}
+.outblock pre{background:transparent; border:none; padding:0; color:var(--out-fg); font-size:.8rem;}
+.note-small{font-size:.85rem; color:var(--muted); margin-top:.4rem;}
+
+.refwrap{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.1rem;}
+.refcap{text-align:center; font-size:.9rem; color:var(--muted); margin-bottom:.6rem; min-height:1.2rem;}
+.btnrow{display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; margin-top:.8rem;}
+
+.collapse-stage{display:flex; align-items:center; justify-content:center; min-height:120px;}
+.collapse-box{font-family:var(--mono); font-size:1.1rem; padding:1rem 1.6rem; border-radius:14px; border:2px solid var(--accent); background:var(--surface); color:var(--accent); transition:all .6s ease;}
+.collapse-box.short{background:var(--ok-bg); border-color:var(--ok); color:var(--ok);}
+
+button{font-family:var(--body); font-weight:600; font-size:.9rem; border-radius:10px; padding:.55rem 1rem; cursor:pointer; border:1px solid var(--line); background:var(--surface-2); color:var(--fg);}
+button.primary{background:linear-gradient(120deg, var(--accent), var(--accent-2)); color:#fff; border-color:transparent;}
+button:hover:not(:disabled){filter:brightness(1.07);}
+button:disabled{opacity:.45; cursor:not-allowed;}
+
+details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.faq { display: grid; gap: .55rem; }
+summary { cursor: pointer; padding: .8rem 1rem; font-weight: 600; list-style: none; display: flex; gap: .7rem; align-items: baseline; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; font-family: var(--mono); color: var(--accent); font-weight: 700; }
+details[open] summary::before { content: "\2212"; }
+details .ans { padding: 0 1rem 1rem 2.2rem; color: var(--muted); font-size: .95rem; display: grid; gap: .5rem; }
+details .ans strong { color: var(--fg); }
+
+.final { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); border-radius: var(--radius); padding: 1.4rem 1.5rem; display: grid; gap: .7rem; }
+.final h2 { color: var(--hero-fg); } .final p { opacity: .94; } .final a{color:#fff; text-decoration:underline;}
+footer { color: var(--muted); font-size: .85rem; padding-bottom: 3rem; }
+
+@media (max-width: 560px) { h2 { font-size: 1.4rem; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="backlink" href="../index.html">&larr; Java Features Hub</a>
+    <span class="eyebrow">Functional Programming · Java 8</span>
+    <h1>Method References: when a lambda is just pointing at something that already exists</h1>
+    <p>Sometimes a lambda's entire job is to call one existing method, nothing more. Java lets you skip the lambda wrapper and point directly at that method instead.</p>
+    <div class="hero-meta">
+      <span class="pill">Introduced in Java 8</span>
+      <span class="pill">4 kinds of method reference</span>
+      <span class="pill">Every snippet compiled &amp; run</span>
+      <span class="pill">A real ambiguous-overload error</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <div class="wrap" id="toc">
+    <a href="#s1">1 Problem</a>
+    <a href="#s2">2 Why Java added it</a>
+    <a href="#s3">3 Old vs new</a>
+    <a href="#s4">4 Collapsing</a>
+    <a href="#s5">5 Four kinds</a>
+    <a href="#s6">6 Real usage</a>
+    <a href="#s7">7 Mistakes</a>
+    <a href="#s8">8 Internals</a>
+    <a href="#s9">9 Interview Q&amp;A</a>
+    <button class="theme-btn" id="theme-toggle" type="button">Theme: auto</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="glance">
+    <div class="part"><span class="kicker">Read this first</span></div>
+    <h2>The whole idea at a glance</h2>
+    <div class="big-idea read">
+      <h3>The one idea to remember</h3>
+      <p><strong>A method reference is a shorthand for a lambda whose body is nothing but one method call.</strong> If you ever catch yourself writing <code>x -&gt; someMethod(x)</code>, Java lets you write <code>Class::someMethod</code> instead — same behavior, shorter syntax.</p>
+    </div>
+    <dl class="cheat">
+      <div><dt>Syntax</dt><dd><code>Class::method</code> or <code>object::method</code></dd></div>
+      <div><dt>Static</dt><dd><code>Integer::parseInt</code></dd></div>
+      <div><dt>Bound instance</dt><dd><code>myList::add</code></dd></div>
+      <div><dt>Unbound instance</dt><dd><code>String::length</code></dd></div>
+      <div><dt>Compiles to</dt><dd>The exact same mechanism as a lambda</dd></div>
+      <div><dt>Biggest gotcha</dt><dd>Ambiguous overloads the compiler can't resolve</dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ SECTION 1 ============ -->
+  <section id="s1">
+    <div class="part"><span class="no">1</span><span class="kicker">The real-world problem</span></div>
+    <h2>Why write a lambda at all, if it just forwards to something else?</h2>
+    <p class="lead read">Think about giving someone directions. If the destination is literally "go to the address on this card," you don't need to describe the route yourself — you just hand over the card. Writing out turn-by-turn directions for something that already has a label is extra, unnecessary work.</p>
+    <div class="card">
+      <p>A lot of lambdas end up looking like this: <code>name -&gt; System.out.println(name)</code>, or <code>s -&gt; s.toUpperCase()</code>. In both cases, the lambda isn't doing any original thinking — it's just forwarding its one argument straight into an existing method. Writing the lambda wrapper around that forwarding is the "turn-by-turn directions" when you already have the address.</p>
+    </div>
+    <div class="say"><b>Say it simply</b>If your lambda's entire body is "take the input, pass it to this one existing method," just point at that method directly. That's a method reference.</div>
+  </section>
+
+  <!-- ============ SECTION 2 ============ -->
+  <section id="s2">
+    <div class="part"><span class="no">2</span><span class="kicker">Why Java actually added it</span></div>
+    <h2>Lambdas already solved this. So why add ANOTHER syntax?</h2>
+    <p class="lead read">Method references aren't solving a new problem lambdas couldn't — they're purely about <strong>readability</strong> for a very common special case.</p>
+    <div class="grid2">
+      <div class="card">
+        <h4>Less noise</h4>
+        <p><code>names.forEach(name -&gt; System.out.println(name))</code> vs. <code>names.forEach(System.out::println)</code> — the second drops the redundant parameter name entirely, since there's nothing extra being done with it.</p>
+      </div>
+      <div class="card">
+        <h4>Signals intent instantly</h4>
+        <p>Seeing <code>String::toUpperCase</code> tells a reader immediately "this calls an existing, well-known method" — no need to parse a lambda body to confirm there's no extra logic hiding inside it.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 3 ============ -->
+  <section id="s3">
+    <div class="part"><span class="no">3</span><span class="kicker">Old Java vs new Java</span></div>
+    <h2>The same program, two ways</h2>
+    <p class="lead read">Both versions below were actually compiled and run.</p>
+
+    <h3>Old way: lambdas that only forward to an existing method</h3>
+    <div class="code-wrap">
+      <div class="code-label"><span>OldWay.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>List&lt;String&gt; names = Arrays.asList("ravi", "ANJALI", "Deepak");
+
+// Old way: a lambda whose ENTIRE body is just calling one existing method.
+Function&lt;String, String&gt; toUpper = s -&gt; s.toUpperCase();
+System.out.println(toUpper.apply("hello"));
+
+names.forEach(name -&gt; System.out.println(name));
+
+Comparator&lt;String&gt; byLength = (a, b) -&gt; Integer.compare(a.length(), b.length());
+List&lt;String&gt; sorted = new ArrayList&lt;&gt;(names);
+sorted.sort(byLength);
+System.out.println("Sorted by length (old way): " + sorted);</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Real output</div><pre>HELLO
+ravi
+ANJALI
+Deepak
+Sorted by length (old way): [ravi, ANJALI, Deepak]</pre></div>
+
+    <h3>New way: method references</h3>
+    <div class="code-wrap">
+      <div class="code-label"><span>NewWay.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>List&lt;String&gt; names = Arrays.asList("ravi", "ANJALI", "Deepak");
+
+// New way: point straight at the method instead of wrapping it in a lambda.
+Function&lt;String, String&gt; toUpper = String::toUpperCase; // unbound instance method reference
+System.out.println(toUpper.apply("hello"));
+
+names.forEach(System.out::println); // bound instance method reference (System.out is the target object)
+
+Comparator&lt;String&gt; byLength = Comparator.comparingInt(String::length);
+List&lt;String&gt; sorted = new ArrayList&lt;&gt;(names);
+sorted.sort(byLength);
+System.out.println("Sorted by length (new way): " + sorted);</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Real output</div><pre>HELLO
+ravi
+ANJALI
+Deepak
+Sorted by length (new way): [ravi, ANJALI, Deepak]</pre></div>
+  </section>
+
+  <!-- ============ SECTION 4 ============ -->
+  <section id="s4">
+    <div class="part"><span class="no">4</span><span class="kicker">Watch it happen</span></div>
+    <h2>Watch a lambda collapse into a method reference</h2>
+    <p class="lead read">Same behavior both times — click to see the shorthand appear.</p>
+    <div class="refwrap">
+      <div class="refcap" id="collapse-caption">This is a lambda that forwards its argument to String.toUpperCase().</div>
+      <div class="collapse-stage"><div class="collapse-box" id="collapse-box">s -&gt; s.toUpperCase()</div></div>
+      <div class="btnrow">
+        <button class="primary" type="button" id="collapse-btn">Collapse it &rarr;</button>
+        <button type="button" id="collapse-reset">Reset</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 5 ============ -->
+  <section id="s5">
+    <div class="part"><span class="no">5</span><span class="kicker">The four kinds</span></div>
+    <h2>Every method reference is one of these four shapes</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Kind</th><th>Syntax</th><th>Equivalent lambda</th></tr></thead>
+        <tbody>
+          <tr><td>Static method</td><td><code>ClassName::staticMethod</code></td><td><code>x -&gt; ClassName.staticMethod(x)</code></td></tr>
+          <tr><td>Bound instance method</td><td><code>specificObject::instanceMethod</code></td><td><code>x -&gt; specificObject.instanceMethod(x)</code></td></tr>
+          <tr><td>Unbound instance method</td><td><code>ClassName::instanceMethod</code></td><td><code>(obj, x) -&gt; obj.instanceMethod(x)</code> — the object becomes the first parameter</td></tr>
+          <tr><td>Constructor reference</td><td><code>ClassName::new</code></td><td><code>x -&gt; new ClassName(x)</code> — full depth on the next page</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="code-wrap">
+      <div class="code-label"><span>FourKinds.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>static int square(int x) { return x * x; } // static method
+int add(int x) { return x + this.base; }   // instance method
+int base = 10;
+
+public static void main(String[] args) {
+    // 1. Static method reference: ClassName::staticMethod
+    Function&lt;Integer, Integer&gt; squareFn = FourKinds::square;
+    System.out.println("Static ref: square(5) = " + squareFn.apply(5));
+
+    // 2. Bound instance method reference: specificObject::instanceMethod
+    FourKinds instance = new FourKinds();
+    Function&lt;Integer, Integer&gt; addFn = instance::add;
+    System.out.println("Bound instance ref: addFn(5) = " + addFn.apply(5));
+
+    // 3. Unbound instance method reference: ClassName::instanceMethod
+    //    The object becomes the FIRST parameter at call time.
+    Function&lt;String, Integer&gt; lengthFn = String::length;
+    System.out.println("Unbound instance ref: lengthFn(\"hello\") = " + lengthFn.apply("hello"));
+
+    // 4. Constructor reference (full depth on this is the next page in this series)
+    Supplier&lt;StringBuilder&gt; newBuilder = StringBuilder::new;
+    System.out.println("Constructor ref: " + newBuilder.get().append("built via ::new"));
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Real output</div><pre>Static ref: square(5) = 25
+Bound instance ref: addFn(5) = 15
+Unbound instance ref: lengthFn("hello") = 5
+Constructor ref: built via ::new</pre></div>
+    <p class="note-small">The trickiest one is <strong>unbound instance method reference</strong>: <code>String::length</code> looks like it's calling a static method, but it isn't — <code>length()</code> is an instance method. The "missing" object becomes the first parameter of the functional interface instead, which is why it fits <code>Function&lt;String, Integer&gt;</code> (String in, Integer out) rather than <code>Supplier&lt;Integer&gt;</code>.</p>
+  </section>
+
+  <!-- ============ SECTION 6 ============ -->
+  <section id="s6">
+    <div class="part"><span class="no">6</span><span class="kicker">Real-world usage</span></div>
+    <h2>Where this shows up</h2>
+    <div class="grid2">
+      <div class="card">
+        <h4>Printing/logging in a loop</h4>
+        <p><code>list.forEach(System.out::println)</code> is probably the single most common method reference in real Java code.</p>
+      </div>
+      <div class="card">
+        <h4>Parsing and converting</h4>
+        <p><code>strings.stream().map(Integer::parseInt)</code> — turning a stream of text into a stream of numbers using a static method reference, no custom lambda needed.</p>
+      </div>
+      <div class="card">
+        <h4>Sorting with <code>Comparator</code> helpers</h4>
+        <p><code>Comparator.comparingInt(String::length)</code> — as shown in Section 3 above, pairs naturally with method references since you're almost always comparing by "some existing getter."</p>
+      </div>
+      <div class="card">
+        <h4>Factory-style code</h4>
+        <p>When a repo factory method's whole body is "call this one constructor," a constructor reference (next page) often replaces it entirely — relevant context if you also look at this repo's <code>docs/design-patterns/factory/index.html</code> page.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 7 ============ -->
+  <section id="s7">
+    <div class="part"><span class="no">7</span><span class="kicker">Common mistakes</span></div>
+    <h2>What trips people up</h2>
+    <div class="grid2">
+      <div class="card">
+        <h4>Ambiguous overloads</h4>
+        <p>If two overloaded methods have the exact same shape and neither is more specific than the other, the compiler cannot pick which one a method reference should bind to.</p>
+        <span class="tag bad">Compile error</span>
+      </div>
+      <div class="card">
+        <h4>Confusing bound vs. unbound instance references</h4>
+        <p><code>instance::method</code> (bound — object already fixed) and <code>ClassName::method</code> (unbound — object becomes a parameter) look superficially similar but behave very differently. Mixing them up produces a type mismatch, usually with a confusing compiler message at first glance.</p>
+      </div>
+      <div class="card">
+        <h4>Forcing a method reference where a lambda reads better</h4>
+        <p>Not every one-liner should become a method reference. <code>x -&gt; x * 2</code> has no existing method to point at — trying to force a reference here just isn't possible, and that's fine.</p>
+      </div>
+    </div>
+    <h3>A real ambiguous-overload compile error</h3>
+    <div class="code-wrap">
+      <div class="code-label"><span>AmbiguousBad.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>interface StringSink { void accept(String s); }
+interface StringLogger { void accept(String s); }
+
+static void process(StringSink s) { System.out.println("StringSink version"); }
+static void process(StringLogger l) { System.out.println("StringLogger version"); }
+
+public static void main(String[] args) {
+    // StringSink and StringLogger have the identical shape (String -&gt; void) and
+    // neither is a subtype of the other, so the compiler cannot decide which
+    // overload System.out::println should bind to - a real ambiguity error.
+    process(System.out::println);
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Real javac output</div><pre>AmbiguousBad.java:12: error: reference to process is ambiguous
+        process(System.out::println);
+        ^
+  both method process(StringSink) in AmbiguousBad and method process(StringLogger) in AmbiguousBad match
+1 error</pre></div>
+  </section>
+
+  <!-- ============ SECTION 8 ============ -->
+  <section id="s8">
+    <div class="part"><span class="no">8</span><span class="kicker">How it works internally</span></div>
+    <h2>Same mechanism as a lambda — just a different source syntax</h2>
+    <p class="lead read">A method reference is NOT a separate runtime feature from lambdas. The compiler translates <code>Class::method</code> into essentially the same <code>invokedynamic</code> + lambda-metafactory machinery used for lambdas (covered on the Lambda Expressions page). The only real work happens at <strong>compile time</strong>: resolving exactly which method and which overload the reference points to, using the target functional interface's method signature as the filter — which is exactly why overload ambiguity is a compile-time error, not a runtime one.</p>
+  </section>
+
+  <!-- ============ SECTION 9 ============ -->
+  <section id="s9">
+    <div class="part"><span class="no">9</span><span class="kicker">Interview preparation</span></div>
+    <h2>Questions that actually come up</h2>
+    <div class="faq">
+      <details>
+        <summary>When can't you use a method reference instead of a lambda?</summary>
+        <div class="ans"><p>Whenever the lambda body does more than call one existing method — extra logic, multiple statements, or combining several calls. A method reference only works when the lambda is a pure, direct forward to something that already exists.</p></div>
+      </details>
+      <details>
+        <summary>What's the difference between a bound and an unbound instance method reference?</summary>
+        <div class="ans"><p>A bound reference (<code>str::toUpperCase</code>) already has its target object fixed — calling it needs zero extra arguments for the object itself. An unbound reference (<code>String::toUpperCase</code>) has no fixed object — the object is supplied as the first argument when the functional interface is actually invoked.</p></div>
+      </details>
+      <details>
+        <summary>Is a method reference evaluated eagerly or lazily?</summary>
+        <div class="ans"><p>Like a lambda, it's lazy — writing <code>System.out::println</code> doesn't call <code>println</code>; it creates a functional-interface instance that will call it later, whenever the interface's abstract method is actually invoked.</p></div>
+      </details>
+      <details>
+        <summary>Can a method reference point to a private method?</summary>
+        <div class="ans"><p>Yes, as long as the method reference is written somewhere that already has access to that private method (same class, or a nested class with access) — normal Java access rules apply, there's no special exemption or restriction for method references.</p></div>
+      </details>
+      <details>
+        <summary>Why does <code>String::length</code> work with <code>Function&lt;String,Integer&gt;</code> and not <code>Supplier&lt;Integer&gt;</code>?</summary>
+        <div class="ans"><p>Because it's an unbound instance method reference — there's no fixed <code>String</code> object yet, so the interface must supply one as an argument. That means the target interface needs one input parameter (to receive the String) and one output (the Integer result), which is exactly <code>Function&lt;String,Integer&gt;</code>'s shape, not <code>Supplier&lt;Integer&gt;</code>'s (which takes no input at all).</p></div>
+      </details>
+    </div>
+  </section>
+
+  <div class="final">
+    <h2>Next: the same shortcut, for building objects</h2>
+    <p>There's a fifth-ish case worth its own close look: pointing at a constructor instead of a method.</p>
+    <p><a href="../constructor-references/index.html">Continue to Constructor References &rarr;</a></p>
+  </div>
+
+  <footer>Part of the <a href="../index.html">Java 8+ Features Learning Hub</a>.</footer>
+
+</main>
+
+<script>
+(function(){
+"use strict";
+
+var themeBtn = document.getElementById('theme-toggle');
+var THEME_KEY = 'methodref-explainer-theme';
+function applyTheme(mode){
+  if(mode === 'dark' || mode === 'light'){ document.documentElement.setAttribute('data-theme', mode); }
+  else { document.documentElement.removeAttribute('data-theme'); }
+  themeBtn.textContent = 'Theme: ' + (mode || 'auto');
+}
+var savedTheme = null;
+try{ savedTheme = localStorage.getItem(THEME_KEY); }catch(e){}
+applyTheme(savedTheme);
+themeBtn.addEventListener('click', function(){
+  var cur = null;
+  try{ cur = localStorage.getItem(THEME_KEY); }catch(e){}
+  var next = cur === 'dark' ? 'light' : (cur === 'light' ? null : 'dark');
+  try{ if(next) localStorage.setItem(THEME_KEY, next); else localStorage.removeItem(THEME_KEY); }catch(e){}
+  applyTheme(next);
+});
+
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+var JAVA_KEYWORDS = ['public','private','protected','static','final','class','interface','enum','extends','implements',
+  'new','return','void','if','else','for','while','try','catch','throw','throws','this','super','synchronized',
+  'volatile','abstract','package','import','int','boolean','long','double','float','char','byte','short','null',
+  'true','false','instanceof','break','continue','default','switch','case'];
+function highlightJava(code){
+  var out = esc(code);
+  out = out.replace(/(\/\/.*$)/gm, '\u0001$1\u0002');
+  out = out.replace(/("(?:[^"\\]|\\.)*")/g, '\u0003$1\u0002');
+  out = out.replace(/\b(\d+)\b/g, '\u0004$1\u0002');
+  var kwPattern = new RegExp('\\b(' + JAVA_KEYWORDS.join('|') + ')\\b', 'g');
+  out = out.replace(kwPattern, '\u0005$1\u0002');
+  out = out.replace(/\b([A-Z][A-Za-z0-9_]*)\b/g, '\u0006$1\u0002');
+  out = out
+    .replace(/\u0001/g, '<span class="tok-com">').replace(/\u0002/g, '</span>')
+    .replace(/\u0003/g, '<span class="tok-str">').replace(/\u0004/g, '<span class="tok-num">')
+    .replace(/\u0005/g, '<span class="tok-kw">').replace(/\u0006/g, '<span class="tok-typ">');
+  return out;
+}
+document.querySelectorAll('.code-wrap pre code').forEach(function(el){
+  el.innerHTML = highlightJava(el.textContent);
+});
+document.querySelectorAll('.copy-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pre = btn.closest('.code-wrap').querySelector('pre');
+    var text = pre ? pre.textContent : '';
+    try{
+      navigator.clipboard.writeText(text).then(function(){
+        var old = btn.textContent; btn.textContent = 'Copied!';
+        setTimeout(function(){ btn.textContent = old; }, 1400);
+      });
+    }catch(e){}
+  });
+});
+
+var sections = Array.prototype.slice.call(document.querySelectorAll('main section[id^="s"]'));
+var tocLinks = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+function onScroll(){
+  var current = sections[0];
+  for(var i=0;i<sections.length;i++){
+    if(sections[i].getBoundingClientRect().top - 70 <= 0) current = sections[i];
+  }
+  if(!current) return;
+  tocLinks.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + current.id); });
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+
+/* ===== Section 4: collapse animation ===== */
+(function(){
+  var box = document.getElementById('collapse-box');
+  var caption = document.getElementById('collapse-caption');
+  var btn = document.getElementById('collapse-btn');
+  var reset = document.getElementById('collapse-reset');
+  var collapsed = false;
+  function render(){
+    if(collapsed){
+      box.textContent = 'String::toUpperCase';
+      box.classList.add('short');
+      caption.textContent = 'Same behavior, shorter syntax. "s ->" disappeared because String::toUpperCase already says "take a String, call toUpperCase on it."';
+      btn.disabled = true;
+    } else {
+      box.textContent = 's -> s.toUpperCase()';
+      box.classList.remove('short');
+      caption.textContent = 'This is a lambda that forwards its argument to String.toUpperCase().';
+      btn.disabled = false;
+    }
+  }
+  btn.addEventListener('click', function(){ collapsed = true; render(); });
+  reset.addEventListener('click', function(){ collapsed = false; render(); });
+  render();
+})();
+
+})();
+</script>
+
+</body>
+</html>

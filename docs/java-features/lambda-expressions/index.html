@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lambda Expressions — Java 8+ Features Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f7f5fc; --surface: #ffffff; --surface-2: #efebf9; --fg: #1d1a2b; --muted: #615c78; --line: #e2dcf2;
+  --accent: #6d28d9; --accent-2: #c0267a;
+  --ok: #15803d; --ok-bg: #dcfce7; --bad: #be123c; --bad-bg: #ffe4ea; --warn: #92400e; --warn-bg: #fef3c7;
+  --info: #1d4ed8; --info-bg: #dbeafe;
+  --code-bg: #ffffff; --code-border: #d7d2e8; --code-fg: #24292e; --code-dim: #6a737d; --code-str:#22863a; --code-kw:#a626a4; --code-typ:#005cc5; --code-ann:#6f42c1;
+  --out-bg: #f6f8fa; --out-border: #d7d2e8; --out-fg: #1d1a2b;
+  --hero-a: #4c1d95; --hero-b: #9d174d; --hero-fg: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+    --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+    --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+    --hero-a: #3b0f7a; --hero-b: #7a1240;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+  --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+  --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+  --hero-a: #3b0f7a; --hero-b: #7a1240;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; margin: 0; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.65rem; } h3 { font-size: 1.12rem; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.2rem; }
+ul:not(.steps) li, ol:not(.steps) li { margin-bottom: .3rem; }
+ul:not(.steps) li:last-child, ol:not(.steps) li:last-child { margin-bottom: 0; }
+code { font-family: var(--mono); font-size: .86em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+
+.wrap { max-width: 1000px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+.read { max-width: 760px; }
+.muted { color: var(--muted); }
+.backlink { display:inline-block; font-family: var(--mono); font-size: .8rem; opacity: .85; margin-bottom: .6rem; color: var(--hero-fg); text-decoration: none; }
+.backlink:hover { text-decoration: underline; }
+
+.hero { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); padding-top: 3rem; padding-bottom: 2.5rem; }
+.hero .wrap { display: grid; gap: 1rem; }
+.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); }
+.hero p { max-width: 680px; opacity: .92; font-size: 1.06rem; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pill { font-size: .8rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); }
+
+.toc { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.toc .wrap { display: flex; gap: .2rem; overflow-x: auto; padding-block: .55rem; align-items:center; }
+.toc a { flex: 0 0 auto; font-size: .82rem; font-weight: 600; color: var(--muted); text-decoration: none; padding: 5px 11px; border-radius: 999px; }
+.toc a:hover, .toc a.on { background: var(--surface-2); color: var(--fg); }
+.toc .theme-btn { margin-left:auto; flex:0 0 auto; border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:999px; padding:5px 12px; font-size:.78rem; cursor:pointer; font-family:var(--body); }
+
+main { display: grid; gap: 3.5rem; padding-block: 2.5rem 4rem; }
+section { display: grid; gap: 1.1rem; scroll-margin-top: 54px; min-width: 0; }
+.part { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
+.part .no { font-family: var(--mono); font-weight: 600; font-size: .8rem; color: #fff; background: linear-gradient(120deg, var(--accent), var(--accent-2)); padding: 2px 9px; border-radius: 8px; }
+.part .kicker { font-family: var(--mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); }
+.lead { font-size: 1.04rem; color: var(--muted); }
+
+.say { border-left: 4px solid var(--accent); background: var(--surface); padding: .9rem 1.1rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: .97rem; }
+.say b { display: block; font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: .25rem; }
+.note { background: var(--warn-bg); color: var(--fg); padding: .9rem 1.1rem; border-radius: var(--radius); font-size: .95rem; }
+.note strong { color: var(--warn); }
+.note.ok { background: var(--ok-bg); } .note.ok strong { color: var(--ok); }
+.note.info { background: var(--info-bg); } .note.info strong { color: var(--info); }
+.note.bad { background: var(--bad-bg); } .note.bad strong { color: var(--bad); }
+
+.cheat { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .7rem; }
+.cheat div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem; display: grid; gap: .15rem; }
+.cheat dt { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cheat dd { margin: 0; font-weight: 600; font-size: .95rem; }
+dl { margin: 0; }
+.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .6rem; }
+.words div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem .9rem; }
+.words dt { font-weight: 700; font-family: var(--display); }
+.words dd { margin: .15rem 0 0; color: var(--muted); font-size: .92rem; }
+
+.big-idea { background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); padding: 1.1rem 1.2rem; display: grid; gap: .5rem; }
+.big-idea h3 { color: var(--accent); }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: .8rem; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .8rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; display: grid; gap: .45rem; align-content: start; min-width: 0; }
+.card h3 { font-size: 1.02rem; } .card h4 { font-size: .98rem; font-family: var(--display); }
+.card p, .card li { font-size: .93rem; color: var(--muted); }
+.card li strong, .card p strong { color: var(--fg); }
+.tag { justify-self: start; font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.tag.ok { background: var(--ok-bg); color: var(--ok); } .tag.bad { background: var(--bad-bg); color: var(--bad); } .tag.warn { background: var(--warn-bg); color: var(--warn); }
+.tagrow { display:flex; gap:.4rem; flex-wrap:wrap; }
+
+.steps { list-style: none; padding: 0; display: grid; gap: .5rem; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: .8rem; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; font-size: .94rem; }
+.steps li::before { content: counter(s); font-family: var(--mono); font-weight: 600; font-size: .8rem; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
+
+.states { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; font-family: var(--mono); font-size: .9rem; }
+.states b { padding: 5px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.states b.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+.states b.bad { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+.states span { color: var(--muted); }
+
+.code-label { font-family: var(--mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display:flex; justify-content:space-between; align-items:center; margin-bottom:.4rem; }
+.code-label button { font-family: var(--body); font-size: .72rem; font-weight:600; padding:2px 9px; border-radius:7px; border:1px solid var(--line); background:var(--surface); color:var(--muted); cursor:pointer; }
+.code-wrap{ display:grid; gap:0; }
+pre { margin: 0; background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--code-border); border-radius: var(--radius); padding: 1rem 1.1rem; overflow-x: auto; font-family: var(--mono); font-size: .82rem; line-height: 1.55; }
+pre code { white-space:pre; background:transparent; color:inherit; padding:0; border-radius:0; font-size:1em; }
+.tok-kw{color:var(--code-kw); font-weight:600;} .tok-str{color:var(--code-str);} .tok-com{color:var(--code-dim); font-style:italic;} .tok-typ{color:var(--code-typ);} .tok-num{color:var(--code-str);}
+.outblock{ margin-top:.5rem; border-radius:var(--radius); background:var(--out-bg); border:1px solid var(--out-border); padding:.8rem 1.1rem; }
+.outblock .ob-label{font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:.4rem; font-family:var(--mono);}
+.outblock pre{background:transparent; border:none; padding:0; color:var(--out-fg); font-size:.8rem;}
+.note-small{font-size:.85rem; color:var(--muted); margin-top:.4rem;}
+
+.refwrap{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.1rem;}
+.refcap{text-align:center; font-size:.9rem; color:var(--muted); margin-bottom:.6rem; min-height:1.2rem;}
+.btnrow{display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; margin-top:.8rem;}
+
+.lambda-stage{position:relative; min-height:170px; display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;}
+.lbox{border:2px solid var(--line); border-radius:12px; padding:.8rem 1rem; background:var(--surface-2); font-family:var(--mono); font-size:.82rem; text-align:center; transition:all .5s ease; min-width:150px;}
+.lbox.behavior{border-color:var(--accent); color:var(--accent); background:var(--surface);}
+.lbox.caller{} .lbox.method{} .lbox.invoked{border-color:var(--ok); background:var(--ok-bg); color:var(--ok);}
+.lambda-arrow{font-size:1.6rem; color:var(--accent); transition:opacity .4s ease;}
+
+.stepper-head{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem;}
+.dots{display:flex; gap:.4rem;}
+.dots button{width:9px; height:9px; border-radius:50%; border:none; background:var(--line); cursor:pointer; padding:0;}
+.dots button.on{background:var(--accent); width:22px; border-radius:5px;}
+
+button{font-family:var(--body); font-weight:600; font-size:.9rem; border-radius:10px; padding:.55rem 1rem; cursor:pointer; border:1px solid var(--line); background:var(--surface-2); color:var(--fg);}
+button.primary{background:linear-gradient(120deg, var(--accent), var(--accent-2)); color:#fff; border-color:transparent;}
+button:hover:not(:disabled){filter:brightness(1.07);}
+button:disabled{opacity:.45; cursor:not-allowed;}
+
+details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.faq { display: grid; gap: .55rem; }
+summary { cursor: pointer; padding: .8rem 1rem; font-weight: 600; list-style: none; display: flex; gap: .7rem; align-items: baseline; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; font-family: var(--mono); color: var(--accent); font-weight: 700; }
+details[open] summary::before { content: "\2212"; }
+details .ans { padding: 0 1rem 1rem 2.2rem; color: var(--muted); font-size: .95rem; display: grid; gap: .5rem; }
+details .ans strong { color: var(--fg); }
+
+.final { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); border-radius: var(--radius); padding: 1.4rem 1.5rem; display: grid; gap: .7rem; }
+.final h2 { color: var(--hero-fg); } .final p { opacity: .94; } .final a{color:#fff; text-decoration:underline;}
+footer { color: var(--muted); font-size: .85rem; padding-bottom: 3rem; }
+
+@media (max-width: 560px) { h2 { font-size: 1.4rem; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="backlink" href="../index.html">&larr; Java Features Hub</a>
+    <span class="eyebrow">Functional Programming · Java 8</span>
+    <h1>Lambda Expressions, explained like you're hearing it for the first time</h1>
+    <p>A lambda is just a small block of behavior you can hand to someone else, the same way you'd hand them a number or a string. We'll see the old, clunky way to do that first, then the three-character fix.</p>
+    <div class="hero-meta">
+      <span class="pill">Introduced in Java 8</span>
+      <span class="pill">Old anonymous-class code vs lambda code</span>
+      <span class="pill">Every snippet compiled &amp; run</span>
+      <span class="pill">invokedynamic under the hood</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <div class="wrap" id="toc">
+    <a href="#s1">1 Problem</a>
+    <a href="#s2">2 Why Java added it</a>
+    <a href="#s3">3 Old vs new</a>
+    <a href="#s4">4 Passing behavior</a>
+    <a href="#s5">5 More examples</a>
+    <a href="#s6">6 Real usage</a>
+    <a href="#s7">7 Mistakes</a>
+    <a href="#s8">8 Internals</a>
+    <a href="#s9">9 Interview Q&amp;A</a>
+    <button class="theme-btn" id="theme-toggle" type="button">Theme: auto</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="glance">
+    <div class="part"><span class="kicker">Read this first</span></div>
+    <h2>The whole idea at a glance</h2>
+    <div class="big-idea read">
+      <h3>The one idea to remember</h3>
+      <p><strong>A lambda expression is behavior, written down as a value.</strong> Before Java 8, if you wanted to pass "what to do" into a method, you had to wrap that behavior inside a whole class. A lambda lets you skip the wrapping and just write the behavior itself.</p>
+    </div>
+    <dl class="cheat">
+      <div><dt>What it replaces</dt><dd>Anonymous inner classes with one method</dd></div>
+      <div><dt>Syntax</dt><dd><code>(parameters) -&gt; expression</code></dd></div>
+      <div><dt>Needs</dt><dd>A target functional interface (next page in this series)</dd></div>
+      <div><dt>Can capture</dt><dd>Only effectively-final local variables</dd></div>
+      <div><dt>Compiles to</dt><dd><code>invokedynamic</code>, not a named class file</dd></div>
+      <div><dt>Biggest gotcha</dt><dd>Trying to reassign a captured variable</dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ SECTION 1 ============ -->
+  <section id="s1">
+    <div class="part"><span class="no">1</span><span class="kicker">The real-world problem</span></div>
+    <h2>Why would you ever need to "pass behavior" around?</h2>
+    <p class="lead read">No code yet. Just think about this for a second.</p>
+    <div class="card">
+      <p>Imagine you're organizing a cleaning crew. You don't personally clean every room — you tell each worker <em>what to do</em>, and they do it later, on their own schedule. You're not handing them a finished, cleaned room. You're handing them an <strong>instruction</strong> — a small piece of behavior — that they'll run when the time comes.</p>
+      <p>Software does this constantly. A button needs to know what to do <em>when clicked</em>. A list needs to know <em>how to compare</em> two items to sort them. A background job needs to know <em>what task</em> to run once it starts. In every one of these cases, you're not handing over data — you're handing over a little chunk of "do this" that gets run later, possibly by completely different code than the code that wrote it.</p>
+    </div>
+    <div class="say">
+      <b>Say it simply</b>
+      A lambda is just that chunk of "do this," written directly where you need it, without having to wrap it in a whole class first.
+    </div>
+  </section>
+
+  <!-- ============ SECTION 2 ============ -->
+  <section id="s2">
+    <div class="part"><span class="no">2</span><span class="kicker">Why Java actually added it</span></div>
+    <h2>The old way technically worked. So what was the pain?</h2>
+    <p class="lead read">Before Java 8, the only way to pass behavior as a value was an <strong>anonymous inner class</strong> — a nameless class, defined on the spot, that implements some interface with one method.</p>
+    <div class="grid2">
+      <div class="card">
+        <h4>The ceremony problem</h4>
+        <p>To pass one line of real logic, you had to write <code>new SomeInterface() { @Override public void method(...) { ... } }</code> — about six lines of boilerplate surrounding one line that actually matters.</p>
+      </div>
+      <div class="card">
+        <h4>The class-file problem</h4>
+        <p>Every anonymous class is a real, separate <code>.class</code> file on disk (like <code>Outer$1.class</code>). An app with hundreds of these little one-off classes ships hundreds of extra class files, just for tiny snippets of behavior.</p>
+      </div>
+      <div class="card">
+        <h4>The readability problem</h4>
+        <p>Nested anonymous classes inside method calls are hard to scan — your eye has to hunt through declaration syntax just to find the one line of logic buried inside.</p>
+      </div>
+    </div>
+    <div class="note info"><strong>Why it matters:</strong> Java wasn't missing "behavior as a value" as a concept — <code>Runnable</code>, <code>Comparator</code>, and friends already worked this way. What was missing was a short, lightweight way to write that behavior. Lambdas are a syntax fix layered on a concept Java already had.</div>
+  </section>
+
+  <!-- ============ SECTION 3 ============ -->
+  <section id="s3">
+    <div class="part"><span class="no">3</span><span class="kicker">Old Java vs new Java</span></div>
+    <h2>The same program, two ways</h2>
+    <p class="lead read">Both versions below were actually compiled and run — this is real output, not invented.</p>
+
+    <h3>Old way: an anonymous inner class</h3>
+    <div class="code-wrap">
+      <div class="code-label"><span>OldWay.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>interface Greeter {
+    void greet(String name);
+}
+
+public static void runWithGreeter(Greeter g) {
+    g.greet("Priya");
+}
+
+public static void main(String[] args) {
+    // Old way (pre-Java 8): behavior is passed as an object,
+    // built with a whole anonymous inner class just to carry one method.
+    Greeter g = new Greeter() {
+        @Override
+        public void greet(String name) {
+            System.out.println("Hello, " + name + " (from an anonymous class)");
+        }
+    };
+    runWithGreeter(g);
+
+    List&lt;String&gt; names = new ArrayList&lt;&gt;(Arrays.asList("Charlie", "Alice", "Bob"));
+    Collections.sort(names, new Comparator&lt;String&gt;() {
+        @Override
+        public int compare(String a, String b) {
+            return a.compareTo(b);
+        }
+    });
+    System.out.println("Sorted (old way): " + names);
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Real output</div><pre>Hello, Priya (from an anonymous class)
+Sorted (old way): [Alice, Bob, Charlie]</pre></div>
+
+    <h3>New way: a lambda</h3>
+    <div class="code-wrap">
+      <div class="code-label"><span>NewWay.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>interface Greeter {
+    void greet(String name);
+}
+
+public static void runWithGreeter(Greeter g) {
+    g.greet("Priya");
+}
+
+public static void main(String[] args) {
+    // New way (Java 8+): the behavior itself, no wrapper class needed.
+    Greeter g = name -> System.out.println("Hello, " + name + " (from a lambda)");
+    runWithGreeter(g);
+
+    List&lt;String&gt; names = new ArrayList&lt;&gt;(Arrays.asList("Charlie", "Alice", "Bob"));
+    names.sort((a, b) -&gt; a.compareTo(b));
+    System.out.println("Sorted (new way): " + names);
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Real output</div><pre>Hello, Priya (from a lambda)
+Sorted (new way): [Alice, Bob, Charlie]</pre></div>
+
+    <h3>Which interface is <code>(a, b) -&gt; a.compareTo(b)</code> actually implementing?</h3>
+    <p class="lead read"><code>Greeter</code> above is a custom interface we wrote ourselves, so you can already see its one method. <code>names.sort((a, b) -&gt; ...)</code> targets <code>Comparator&lt;T&gt;</code> instead — a functional interface Java already ships, so its declaration never appears in our source. Here's what it actually looks like:</p>
+    <div class="code-wrap">
+      <div class="code-label"><span>java.util.Comparator (JDK source, abstract method only)</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>public interface Comparator&lt;T&gt; {
+    int compare(T o1, T o2); // the ONE abstract method a lambda must match
+    // (Comparator also ships several default methods, like reversed()
+    //  and thenComparing() — those don't count against the "one abstract
+    //  method" rule, which is the whole topic of the next page.)
+}</code></pre>
+    </div>
+    <p class="note-small">That's why <code>(a, b) -&gt; a.compareTo(b)</code> is legal here: it takes exactly two parameters and returns an <code>int</code> — the same shape as <code>compare(T o1, T o2)</code>. The lambda's parameter names (<code>a</code>, <code>b</code>) don't have to match the interface's (<code>o1</code>, <code>o2</code>) — only the number of parameters, their types, and the return type have to line up.</p>
+
+    <div class="say"><b>What actually changed</b>The behavior is identical — same interface, same method called later. Only the way we wrote the behavior got shorter: one line instead of six, no class name, no <code>@Override</code>, no method name even needed.</div>
+  </section>
+
+  <!-- ============ SECTION 4 ============ -->
+  <section id="s4">
+    <div class="part"><span class="no">4</span><span class="kicker">Watch it happen</span></div>
+    <h2>A lambda is created once, handed off, and run later</h2>
+    <p class="lead read">Click through the steps to see a lambda travel from where it's written to where it's actually called.</p>
+    <div class="refwrap">
+      <div class="refcap" id="lambda-caption">Step 1 of 4</div>
+      <div class="lambda-stage" id="lambda-stage"></div>
+      <div class="btnrow">
+        <button type="button" id="lambda-prev">&larr; Back</button>
+        <button class="primary" type="button" id="lambda-next">Next step &rarr;</button>
+        <button type="button" id="lambda-reset">Reset</button>
+      </div>
+    </div>
+    <div class="note-small">This mirrors <code>CaptureDemo.java</code> below — lambdas go into a <code>List&lt;Runnable&gt;</code> now, and get called one by one later, by code that has no idea how they were built.</div>
+  </section>
+
+  <!-- ============ SECTION 5 ============ -->
+  <section id="s5">
+    <div class="part"><span class="no">5</span><span class="kicker">More examples, basic to advanced</span></div>
+    <h2>From one-liners to real capture rules</h2>
+
+    <h3>Basic: a lambda that captures a local variable</h3>
+    <p class="lead read">This lambda has zero parameters and returns a value, so its target is <code>Supplier&lt;T&gt;</code> — here's the interface it's implementing:</p>
+    <div class="code-wrap">
+      <div class="code-label"><span>java.util.function.Supplier (JDK source, abstract method only)</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>public interface Supplier&lt;T&gt; {
+    T get(); // the ONE abstract method a lambda must match — no inputs, one output
+}</code></pre>
+    </div>
+    <div class="code-wrap">
+      <div class="code-label"><span>CaptureDemo.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>int discountPercent = 10; // effectively final: never reassigned after this line
+Supplier&lt;String&gt; label = () -&gt; "Discount applied: " + discountPercent + "%";
+System.out.println(label.get());</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Real output</div><pre>Discount applied: 10%</pre></div>
+
+    <h3>Intermediate: lambdas stored now, run later, by someone else</h3>
+    <p class="lead read">This one has zero parameters and returns nothing, so its target is <code>Runnable</code> — a functional interface from way before Java 8 (it's how threads always worked):</p>
+    <div class="code-wrap">
+      <div class="code-label"><span>java.lang.Runnable (JDK source, abstract method only)</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>public interface Runnable {
+    void run(); // the ONE abstract method a lambda must match — no inputs, no output
+}</code></pre>
+    </div>
+    <div class="code-wrap">
+      <div class="code-label"><span>CaptureDemo.java (continued)</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>List&lt;Runnable&gt; tasksToRunLater = new ArrayList&lt;&gt;();
+for (int i = 1; i &lt;= 3; i++) {
+    final int taskNumber = i;
+    tasksToRunLater.add(() -&gt; System.out.println("Running queued task #" + taskNumber));
+}
+System.out.println("Queued " + tasksToRunLater.size() + " tasks, none have run yet.");
+for (Runnable task : tasksToRunLater) {
+    task.run();
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Real output</div><pre>Queued 3 tasks, none have run yet.
+Running queued task #1
+Running queued task #2
+Running queued task #3</pre></div>
+    <p class="note-small">Notice <code>i</code> itself couldn't be captured directly (it keeps changing as the loop runs) — that's why we copy it into a fresh <code>final int taskNumber</code> on every iteration. Each lambda gets its own frozen copy.</p>
+
+    <h3>Advanced: what happens if you break the effectively-final rule</h3>
+    <p class="note-small">Same <code>Supplier&lt;T&gt;</code> shape as the Basic example above — zero parameters in, one value out. The problem here isn't the interface, it's the captured variable.</p>
+    <div class="code-wrap">
+      <div class="code-label"><span>CaptureBad.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>int counter = 0;
+counter = counter + 1; // reassigned -&gt; no longer effectively final
+Supplier&lt;Integer&gt; getCounter = () -&gt; counter; // COMPILE ERROR
+System.out.println(getCounter.get());</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Real javac output</div><pre>CaptureBad.java:7: error: local variables referenced from a lambda expression must be final or effectively final
+        Supplier&lt;Integer&gt; getCounter = () -&gt; counter; // COMPILE ERROR
+                                             ^
+1 error</pre></div>
+    <div class="note bad"><strong>Why this fails:</strong> the lambda might outlive the method it was created in (it could be stored and called much later). Java needs a guaranteed, frozen value to capture — if <code>counter</code> could still change after the lambda was built, which value should the lambda see? Rather than guess, Java refuses to compile it.</div>
+  </section>
+
+  <!-- ============ SECTION 6 ============ -->
+  <section id="s6">
+    <div class="part"><span class="no">6</span><span class="kicker">Real-world usage</span></div>
+    <h2>Where lambdas show up constantly</h2>
+    <div class="grid2">
+      <div class="card">
+        <h4>Sorting with a custom rule</h4>
+        <p>Any time you call <code>list.sort(...)</code> or pass a <code>Comparator</code>, a lambda is the natural way to describe "how should these two things be ordered" — exactly like the <code>Collections.sort</code> example in Section 3.</p>
+        <p class="note-small">Interface shape: <code>int compare(T o1, T o2)</code> — two params in, an <code>int</code> out.</p>
+        <span class="tag">Comparator&lt;T&gt;</span>
+      </div>
+      <div class="card">
+        <h4>Background work and threads</h4>
+        <p><code>new Thread(() -&gt; doSomeWork())</code> replaces <code>new Thread(new Runnable() { public void run() { doSomeWork(); } })</code>. Same idea as "hand off an instruction," just shorter.</p>
+        <p class="note-small">Interface shape: <code>void run()</code> — no params, no return value.</p>
+        <span class="tag">Runnable</span>
+      </div>
+      <div class="card">
+        <h4>Event handlers / callbacks</h4>
+        <p>A button's "on click" handler, or a callback for "when this async call finishes," is naturally a lambda — a small piece of behavior to run when something happens later.</p>
+        <p class="note-small">No fixed shape — "callback" just means a custom functional interface whose one method you define, matched to whatever data the event needs to hand back.</p>
+        <span class="tag">Callback</span>
+      </div>
+      <div class="card">
+        <h4>Stream pipelines</h4>
+        <p><code>list.stream().filter(x -&gt; x.isActive()).map(x -&gt; x.getName())</code> — each step of a <code>Stream</code> pipeline (its own page in this hub) takes a lambda describing what to do to each element.</p>
+        <p class="note-small">Interface shapes: <code>filter</code> takes a <code>Predicate&lt;T&gt;</code> (<code>boolean test(T t)</code>); <code>map</code> takes a <code>Function&lt;T,R&gt;</code> (<code>R apply(T t)</code>).</p>
+        <span class="tag">Stream API</span>
+      </div>
+    </div>
+    <div class="note-small">This repo's own <code>docs/design-patterns/solid/index.html</code> page shows the Strategy-pattern idea that lambdas make lightweight: instead of a full <code>PricingStrategy</code> implementation class per rule, a one-line lambda can often <em>be</em> the strategy.</div>
+  </section>
+
+  <!-- ============ SECTION 7 ============ -->
+  <section id="s7">
+    <div class="part"><span class="no">7</span><span class="kicker">Common mistakes</span></div>
+    <h2>What trips people up</h2>
+    <div class="grid2">
+      <div class="card">
+        <h4>Trying to mutate a captured variable</h4>
+        <p>Seen above — you can't reassign a local variable that a lambda captures. The fix is usually a final copy, or an external mutable holder like <code>AtomicInteger</code> if you genuinely need to accumulate state across calls.</p>
+        <span class="tag bad">Compile error</span>
+      </div>
+      <div class="card">
+        <h4>Confusing <code>this</code> inside a lambda vs. an anonymous class</h4>
+        <p>Inside an anonymous class, <code>this</code> refers to the anonymous class instance itself. Inside a lambda, <code>this</code> refers to the <strong>enclosing</strong> instance — lambdas don't create their own <code>this</code>. This is a real behavioral difference, not just syntax sugar.</p>
+        <span class="tag warn">Behavioral trap</span>
+      </div>
+      <div class="card">
+        <h4>Overusing lambdas for readability's sake</h4>
+        <p>A 15-line lambda crammed into a method call is harder to read than a well-named method reference or a small named method. Lambdas are great for short behavior, not a replacement for clear method names everywhere.</p>
+      </div>
+      <div class="card">
+        <h4>Forgetting the target type must be a functional interface</h4>
+        <p>You can't assign a lambda to just any interface — it must have exactly one abstract method. (Full depth on this is the next page in this series: Functional Interfaces.)</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 8 ============ -->
+  <section id="s8">
+    <div class="part"><span class="no">8</span><span class="kicker">How it works internally</span></div>
+    <h2>A lambda is NOT secretly an anonymous class</h2>
+    <p class="lead read">This surprises a lot of people — even though lambdas and anonymous classes look interchangeable, the compiler does not turn a lambda into an anonymous class behind the scenes.</p>
+    <ol class="steps">
+      <li><span>An anonymous class compiles to a real, separate <code>.class</code> file (like <code>Main$1.class</code>) that exists on disk the moment you build the program.</span></li>
+      <li><span>A lambda instead compiles to a special bytecode instruction called <code>invokedynamic</code>, plus a tiny recipe describing the lambda's body.</span></li>
+      <li><span>The very first time that lambda is actually needed at runtime, the JVM asks a "lambda metafactory" to generate the real class for it, on the fly, in memory.</span></li>
+      <li><span>That generated class is cached — later calls to the same lambda site reuse it instead of regenerating it.</span></li>
+    </ol>
+    <div class="note info"><strong>Why Java bothered:</strong> this avoids bloating every compiled program with dozens of tiny anonymous-class files for things that may not even be used in every run, and it gives the JVM room to optimize lambda creation differently than object construction. It's an implementation detail you don't have to manage yourself — but it's worth knowing the mental model "lambda == anonymous class" is technically wrong, even though they behave almost the same from the outside.</div>
+  </section>
+
+  <!-- ============ SECTION 9 ============ -->
+  <section id="s9">
+    <div class="part"><span class="no">9</span><span class="kicker">Interview preparation</span></div>
+    <h2>Questions that actually come up</h2>
+    <div class="faq">
+      <details>
+        <summary>Why can lambdas only capture effectively final variables?</summary>
+        <div class="ans"><p>Because the lambda might be called long after the method that created it has already returned — its stack frame is gone. Java captures the <em>value</em> of the variable at creation time, not a live reference to it. If the variable could still change, the captured value would be ambiguous or stale, so Java requires it to never change after being captured (effectively final).</p></div>
+      </details>
+      <details>
+        <summary>Is a lambda the same thing as an anonymous class under the hood?</summary>
+        <div class="ans"><p>No. An anonymous class is a real compiled class file. A lambda compiles to an <code>invokedynamic</code> call, and the actual implementation class is generated at runtime by the lambda metafactory the first time it's needed, not at compile time.</p></div>
+      </details>
+      <details>
+        <summary>Does <code>this</code> mean the same thing inside a lambda as inside an anonymous class?</summary>
+        <div class="ans"><p>No — inside an anonymous class, <code>this</code> refers to that anonymous class instance. Inside a lambda, there's no new instance for the lambda itself, so <code>this</code> refers to whatever enclosing instance it would have meant outside the lambda.</p></div>
+      </details>
+      <details>
+        <summary>Can a lambda throw a checked exception?</summary>
+        <div class="ans"><p>Only if the functional interface's abstract method declares that it throws one. If the target interface's method signature has no <code>throws</code> clause, the lambda body can't throw a checked exception either — this is a common source of friction when using lambdas with APIs like <code>Stream</code> that don't declare checked exceptions.</p></div>
+      </details>
+      <details>
+        <summary>What's the real difference between a lambda and a method reference?</summary>
+        <div class="ans"><p>They're two syntaxes for the exact same mechanism (both become a functional-interface implementation via <code>invokedynamic</code>). A method reference is just a shorthand you can use when the lambda's entire body would be nothing but a single call to an existing method. See the Method References page in this hub for the full breakdown.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <div class="final">
+    <h2>Next: what makes a lambda legal at all</h2>
+    <p>A lambda can't be assigned to just any interface — it needs a <strong>functional interface</strong>: one with exactly one abstract method. That's the next page.</p>
+    <p><a href="../functional-interfaces/index.html">Continue to Functional Interfaces &rarr;</a></p>
+  </div>
+
+  <footer>Part of the <a href="../index.html">Java 8+ Features Learning Hub</a>.</footer>
+
+</main>
+
+<script>
+(function(){
+"use strict";
+
+/* theme */
+var themeBtn = document.getElementById('theme-toggle');
+var THEME_KEY = 'lambda-explainer-theme';
+function applyTheme(mode){
+  if(mode === 'dark' || mode === 'light'){ document.documentElement.setAttribute('data-theme', mode); }
+  else { document.documentElement.removeAttribute('data-theme'); }
+  themeBtn.textContent = 'Theme: ' + (mode || 'auto');
+}
+var savedTheme = null;
+try{ savedTheme = localStorage.getItem(THEME_KEY); }catch(e){}
+applyTheme(savedTheme);
+themeBtn.addEventListener('click', function(){
+  var cur = null;
+  try{ cur = localStorage.getItem(THEME_KEY); }catch(e){}
+  var next = cur === 'dark' ? 'light' : (cur === 'light' ? null : 'dark');
+  try{ if(next) localStorage.setItem(THEME_KEY, next); else localStorage.removeItem(THEME_KEY); }catch(e){}
+  applyTheme(next);
+});
+
+/* syntax highlighter */
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+var JAVA_KEYWORDS = ['public','private','protected','static','final','class','interface','enum','extends','implements',
+  'new','return','void','if','else','for','while','try','catch','throw','throws','this','super','synchronized',
+  'volatile','abstract','package','import','int','boolean','long','double','float','char','byte','short','null',
+  'true','false','instanceof','break','continue','default','switch','case'];
+function highlightJava(code){
+  var out = esc(code);
+  out = out.replace(/(\/\/.*$)/gm, '\u0001$1\u0002');
+  out = out.replace(/("(?:[^"\\]|\\.)*")/g, '\u0003$1\u0002');
+  out = out.replace(/\b(\d+)\b/g, '\u0004$1\u0002');
+  var kwPattern = new RegExp('\\b(' + JAVA_KEYWORDS.join('|') + ')\\b', 'g');
+  out = out.replace(kwPattern, '\u0005$1\u0002');
+  out = out.replace(/\b([A-Z][A-Za-z0-9_]*)\b/g, '\u0006$1\u0002');
+  out = out
+    .replace(/\u0001/g, '<span class="tok-com">').replace(/\u0002/g, '</span>')
+    .replace(/\u0003/g, '<span class="tok-str">').replace(/\u0004/g, '<span class="tok-num">')
+    .replace(/\u0005/g, '<span class="tok-kw">').replace(/\u0006/g, '<span class="tok-typ">');
+  return out;
+}
+document.querySelectorAll('.code-wrap pre code').forEach(function(el){
+  el.innerHTML = highlightJava(el.textContent);
+});
+document.querySelectorAll('.copy-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pre = btn.closest('.code-wrap').querySelector('pre');
+    var text = pre ? pre.textContent : '';
+    try{
+      navigator.clipboard.writeText(text).then(function(){
+        var old = btn.textContent; btn.textContent = 'Copied!';
+        setTimeout(function(){ btn.textContent = old; }, 1400);
+      });
+    }catch(e){}
+  });
+});
+
+/* scroll spy */
+var sections = Array.prototype.slice.call(document.querySelectorAll('main section[id^="s"]'));
+var tocLinks = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+function onScroll(){
+  var current = sections[0];
+  for(var i=0;i<sections.length;i++){
+    if(sections[i].getBoundingClientRect().top - 70 <= 0) current = sections[i];
+  }
+  if(!current) return;
+  tocLinks.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + current.id); });
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+
+/* ===== Section 4: lambda travel animation ===== */
+(function(){
+  var stage = document.getElementById('lambda-stage');
+  var caption = document.getElementById('lambda-caption');
+  var prevBtn = document.getElementById('lambda-prev');
+  var nextBtn = document.getElementById('lambda-next');
+  var resetBtn = document.getElementById('lambda-reset');
+  var step = 0;
+  var captions = [
+    'The lambda is written at the call site: name -> println(...). It is just a value right now, not run yet.',
+    'The lambda travels into runWithGreeter(Greeter g) as an ARGUMENT - the method receives a box of behavior, not a result.',
+    'Inside runWithGreeter, the parameter g now holds that behavior. It still has not run.',
+    'g.greet("Priya") finally RUNS the behavior - the lambda body executes here, possibly far from where it was written.'
+  ];
+  function render(){
+    stage.innerHTML = '';
+    caption.textContent = 'Step ' + (step+1) + ' of 4: ' + captions[step];
+    var callerBox = document.createElement('div');
+    callerBox.className = 'lbox caller' + (step===0 ? ' behavior' : '');
+    callerBox.textContent = step===0 ? 'name -> println(...)\n(just written)' : 'caller code\n(lambda already sent)';
+
+    var arrow1 = document.createElement('div');
+    arrow1.className = 'lambda-arrow';
+    arrow1.textContent = step>=1 ? '\u2192' : '\u00B7\u00B7\u00B7';
+    arrow1.style.opacity = step>=1 ? '1' : '.3';
+
+    var methodBox = document.createElement('div');
+    methodBox.className = 'lbox method' + (step>=1 ? ' behavior' : '');
+    methodBox.textContent = step===0 ? 'runWithGreeter(Greeter g)\n(waiting)' :
+      (step===1 ? 'runWithGreeter(Greeter g)\nreceiving the lambda now' : 'runWithGreeter(Greeter g)\nholds g = the lambda');
+
+    var arrow2 = document.createElement('div');
+    arrow2.className = 'lambda-arrow';
+    arrow2.textContent = step>=3 ? '\u2192' : '\u00B7\u00B7\u00B7';
+    arrow2.style.opacity = step>=3 ? '1' : '.3';
+
+    var invokeBox = document.createElement('div');
+    invokeBox.className = 'lbox' + (step===3 ? ' invoked' : '');
+    invokeBox.textContent = step===3 ? 'g.greet("Priya")\nRUNNING NOW ->\nHello, Priya' : 'g.greet("Priya")\n(not called yet)';
+
+    [callerBox, arrow1, methodBox, arrow2, invokeBox].forEach(function(el){ stage.appendChild(el); });
+    prevBtn.disabled = step===0;
+    nextBtn.disabled = step===3;
+  }
+  nextBtn.addEventListener('click', function(){ if(step<3){ step++; render(); } });
+  prevBtn.addEventListener('click', function(){ if(step>0){ step--; render(); } });
+  resetBtn.addEventListener('click', function(){ step=0; render(); });
+  render();
+})();
+
+})();
+</script>
+
+</body>
+</html>

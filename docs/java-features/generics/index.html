@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generics — Java 8+ Features Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f7f5fc; --surface: #ffffff; --surface-2: #efebf9; --fg: #1d1a2b; --muted: #615c78; --line: #e2dcf2;
+  --accent: #6d28d9; --accent-2: #c0267a;
+  --ok: #15803d; --ok-bg: #dcfce7; --bad: #be123c; --bad-bg: #ffe4ea; --warn: #92400e; --warn-bg: #fef3c7;
+  --info: #1d4ed8; --info-bg: #dbeafe;
+  --code-bg: #ffffff; --code-border: #d7d2e8; --code-fg: #24292e; --code-dim: #6a737d; --code-str:#22863a; --code-kw:#a626a4; --code-typ:#005cc5; --code-ann:#6f42c1;
+  --out-bg: #f6f8fa; --out-border: #d7d2e8; --out-fg: #1d1a2b;
+  --hero-a: #4c1d95; --hero-b: #9d174d; --hero-fg: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+    --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+    --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+    --hero-a: #3b0f7a; --hero-b: #7a1240;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+  --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+  --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+  --hero-a: #3b0f7a; --hero-b: #7a1240;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; margin: 0; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.65rem; } h3 { font-size: 1.12rem; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.2rem; }
+ul:not(.steps) li, ol:not(.steps) li { margin-bottom: .3rem; }
+ul:not(.steps) li:last-child, ol:not(.steps) li:last-child { margin-bottom: 0; }
+code { font-family: var(--mono); font-size: .86em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+
+.wrap { max-width: 1000px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+.read { max-width: 760px; }
+.muted { color: var(--muted); }
+.backlink { display:inline-block; font-family: var(--mono); font-size: .8rem; opacity: .85; margin-bottom: .6rem; color: var(--hero-fg); text-decoration: none; }
+.backlink:hover { text-decoration: underline; }
+
+.hero { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); padding-top: 3rem; padding-bottom: 2.5rem; }
+.hero .wrap { display: grid; gap: 1rem; }
+.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); }
+.hero p { max-width: 680px; opacity: .92; font-size: 1.06rem; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pill { font-size: .8rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); }
+
+.toc { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.toc .wrap { display: flex; gap: .2rem; overflow-x: auto; padding-block: .55rem; align-items:center; }
+.toc a { flex: 0 0 auto; font-size: .82rem; font-weight: 600; color: var(--muted); text-decoration: none; padding: 5px 11px; border-radius: 999px; }
+.toc a:hover, .toc a.on { background: var(--surface-2); color: var(--fg); }
+.toc .theme-btn { margin-left:auto; flex:0 0 auto; border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:999px; padding:5px 12px; font-size:.78rem; cursor:pointer; font-family:var(--body); }
+
+main { display: grid; gap: 3.5rem; padding-block: 2.5rem 4rem; }
+section { display: grid; gap: 1.1rem; scroll-margin-top: 54px; min-width: 0; }
+.part { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
+.part .no { font-family: var(--mono); font-weight: 600; font-size: .8rem; color: #fff; background: linear-gradient(120deg, var(--accent), var(--accent-2)); padding: 2px 9px; border-radius: 8px; }
+.part .kicker { font-family: var(--mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); }
+.lead { font-size: 1.04rem; color: var(--muted); }
+
+.say { border-left: 4px solid var(--accent); background: var(--surface); padding: .9rem 1.1rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: .97rem; }
+.say b { display: block; font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: .25rem; }
+.note { background: var(--warn-bg); color: var(--fg); padding: .9rem 1.1rem; border-radius: var(--radius); font-size: .95rem; }
+.note strong { color: var(--warn); }
+.note.ok { background: var(--ok-bg); } .note.ok strong { color: var(--ok); }
+.note.info { background: var(--info-bg); } .note.info strong { color: var(--info); }
+.note.bad { background: var(--bad-bg); } .note.bad strong { color: var(--bad); }
+
+.cheat { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .7rem; }
+.cheat div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem; display: grid; gap: .15rem; }
+.cheat dt { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cheat dd { margin: 0; font-weight: 600; font-size: .95rem; }
+dl { margin: 0; }
+
+.big-idea { background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); padding: 1.1rem 1.2rem; display: grid; gap: .5rem; }
+.big-idea h3 { color: var(--accent); }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: .8rem; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .8rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; display: grid; gap: .45rem; align-content: start; min-width: 0; }
+.card h3 { font-size: 1.02rem; } .card h4 { font-size: .98rem; font-family: var(--display); }
+.card p, .card li { font-size: .93rem; color: var(--muted); }
+.card li strong, .card p strong { color: var(--fg); }
+.tag { justify-self: start; font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.tag.ok { background: var(--ok-bg); color: var(--ok); } .tag.bad { background: var(--bad-bg); color: var(--bad); } .tag.warn { background: var(--warn-bg); color: var(--warn); }
+.tagrow { display:flex; gap:.4rem; flex-wrap:wrap; }
+
+.steps { list-style: none; padding: 0; display: grid; gap: .5rem; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: .8rem; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; font-size: .94rem; }
+.steps li::before { content: counter(s); font-family: var(--mono); font-weight: 600; font-size: .8rem; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
+
+.states { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; font-family: var(--mono); font-size: .9rem; }
+.states b { padding: 5px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.states b.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+.states b.bad { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+.states span { color: var(--muted); }
+
+.code-label { font-family: var(--mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display:flex; justify-content:space-between; align-items:center; margin-bottom:.4rem; }
+.code-label button { font-family: var(--body); font-size: .72rem; font-weight:600; padding:2px 9px; border-radius:7px; border:1px solid var(--line); background:var(--surface); color:var(--muted); cursor:pointer; }
+.code-wrap{ display:grid; gap:0; }
+pre { margin: 0; background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--code-border); border-radius: var(--radius); padding: 1rem 1.1rem; overflow-x: auto; font-family: var(--mono); font-size: .82rem; line-height: 1.55; }
+pre code { white-space:pre; background:transparent; color:inherit; padding:0; border-radius:0; font-size:1em; }
+.tok-kw{color:var(--code-kw); font-weight:600;} .tok-str{color:var(--code-str);} .tok-com{color:var(--code-dim); font-style:italic;} .tok-typ{color:var(--code-typ);} .tok-num{color:var(--code-str);}
+.outblock{ margin-top:.5rem; border-radius:var(--radius); background:var(--out-bg); border:1px solid var(--out-border); padding:.8rem 1.1rem; }
+.outblock .ob-label{font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:.4rem; font-family:var(--mono);}
+.outblock pre{background:transparent; border:none; padding:0; color:var(--out-fg); font-size:.8rem;}
+.note-small{font-size:.85rem; color:var(--muted); margin-top:.4rem;}
+
+.refwrap{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.1rem;}
+.refcap{text-align:center; font-size:.9rem; color:var(--muted); margin-bottom:.6rem; min-height:1.2rem;}
+.btnrow{display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; margin-top:.8rem;}
+
+.erasure-stage{position:relative; min-height:180px; display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;}
+.ebox{border:2px solid var(--line); border-radius:12px; padding:.8rem 1rem; background:var(--surface-2); font-family:var(--mono); font-size:.78rem; text-align:center; transition:all .5s ease; min-width:160px; white-space:pre-line;}
+.ebox.active{border-color:var(--accent); color:var(--accent); background:var(--surface);}
+.ebox.danger{border-color:var(--bad); background:var(--bad-bg); color:var(--bad);}
+.ebox.safe{border-color:var(--ok); background:var(--ok-bg); color:var(--ok);}
+.erasure-arrow{font-size:1.6rem; color:var(--accent); transition:opacity .4s ease;}
+
+button{font-family:var(--body); font-weight:600; font-size:.9rem; border-radius:10px; padding:.55rem 1rem; cursor:pointer; border:1px solid var(--line); background:var(--surface-2); color:var(--fg);}
+button.primary{background:linear-gradient(120deg, var(--accent), var(--accent-2)); color:#fff; border-color:transparent;}
+button:hover:not(:disabled){filter:brightness(1.07);}
+button:disabled{opacity:.45; cursor:not-allowed;}
+
+details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.faq { display: grid; gap: .55rem; }
+summary { cursor: pointer; padding: .8rem 1rem; font-weight: 600; list-style: none; display: flex; gap: .7rem; align-items: baseline; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; font-family: var(--mono); color: var(--accent); font-weight: 700; }
+details[open] summary::before { content: "\2212"; }
+details .ans { padding: 0 1rem 1rem 2.2rem; color: var(--muted); font-size: .95rem; display: grid; gap: .5rem; }
+details .ans strong { color: var(--fg); }
+
+.final { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); border-radius: var(--radius); padding: 1.4rem 1.5rem; display: grid; gap: .7rem; }
+.final h2 { color: var(--hero-fg); } .final p { opacity: .94; } .final a{color:#fff; text-decoration:underline;}
+footer { color: var(--muted); font-size: .85rem; padding-bottom: 3rem; }
+
+@media (max-width: 560px) { h2 { font-size: 1.4rem; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="backlink" href="../index.html">&larr; Java Features Hub</a>
+    <span class="eyebrow">Prerequisite · Java 5 (2004) · older than "Java 8+", explained because it's used everywhere in this hub</span>
+    <h1>Generics, explained like you're hearing it for the first time</h1>
+    <p>Every <code>List&lt;String&gt;</code>, <code>Supplier&lt;T&gt;</code>, and <code>Comparator&lt;T&gt;</code> on this entire site leans on one feature that's never actually been explained: the angle brackets. Generics predate Java 8 by a decade, but almost nothing in this hub makes sense without them — so this is the one "bonus" page that breaks the Java-8-only rule.</p>
+    <div class="hero-meta">
+      <span class="pill">Introduced in Java 5 (2004)</span>
+      <span class="pill">Raw-type casting vs generics, compiled &amp; run</span>
+      <span class="pill">Type erasure, demonstrated for real</span>
+      <span class="pill">PECS wildcards</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <div class="wrap" id="toc">
+    <a href="#s1">1 Problem</a>
+    <a href="#s2">2 Why Java added it</a>
+    <a href="#s3">3 Old vs new</a>
+    <a href="#s4">4 Type erasure</a>
+    <a href="#s5">5 More examples</a>
+    <a href="#s6">6 Real usage</a>
+    <a href="#s7">7 Mistakes</a>
+    <a href="#s8">8 Internals</a>
+    <a href="#s9">9 Interview Q&amp;A</a>
+    <button class="theme-btn" id="theme-toggle" type="button">Theme: auto</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="glance">
+    <div class="part"><span class="kicker">Read this first</span></div>
+    <h2>The whole idea at a glance</h2>
+    <div class="big-idea read">
+      <h3>The one idea to remember</h3>
+      <p><strong>Generics let a class or method say, up front, exactly what type it works with — and the compiler checks that promise everywhere, before the program ever runs.</strong> Before Java 5, a <code>List</code> could hold literally anything, and you found out you'd put the wrong thing in it only when the program crashed. Generics move that discovery from "a crash at runtime" to "a red squiggle while you're still typing."</p>
+    </div>
+    <dl class="cheat">
+      <div><dt>What it replaces</dt><dd>Raw types + manual casts everywhere</dd></div>
+      <div><dt>Syntax</dt><dd><code>class Box&lt;T&gt; { ... }</code></dd></div>
+      <div><dt>Where it's enforced</dt><dd>Compile time only</dd></div>
+      <div><dt>What survives to runtime</dt><dd>Almost nothing — see "type erasure"</dd></div>
+      <div><dt>Used by</dt><dd><code>List&lt;T&gt;</code>, <code>Map&lt;K,V&gt;</code>, <code>Supplier&lt;T&gt;</code>, <code>Comparator&lt;T&gt;</code>, this repo's <code>BoundedBuffer&lt;T&gt;</code></dd></div>
+      <div><dt>Biggest gotcha</dt><dd>You can't do <code>new T[10]</code></dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ SECTION 1 ============ -->
+  <section id="s1">
+    <div class="part"><span class="no">1</span><span class="kicker">The real-world problem</span></div>
+    <h2>Why would a container need to know what type it holds?</h2>
+    <p class="lead read">No code yet. Just think about a box.</p>
+    <div class="card">
+      <p>Imagine a shoebox labeled "shoes." If someone sneaks a sandwich into it, nothing stops them — a box doesn't check what goes inside. You only find out something's wrong later, when you reach in expecting a shoe and pull out a sandwich instead. By then, you've already lost track of <em>when</em> the sandwich got in there.</p>
+      <p>A <code>List</code> in old Java worked exactly like that unlabeled box. It was declared to hold <code>Object</code> — which, in Java, means "literally anything." You could put a <code>String</code> in, then accidentally put an <code>Integer</code> in too, and the compiler would wave both through happily. The mistake wouldn't surface until something tried to treat that <code>Integer</code> as a <code>String</code> — possibly in a completely different method, written by a different person, months later.</p>
+    </div>
+    <div class="say">
+      <b>Say it simply</b>
+      Generics let you put a label on the box — <code>List&lt;String&gt;</code> instead of just <code>List</code> — so the compiler itself refuses to let a sandwich in, right where the mistake happens, instead of you finding out later.
+    </div>
+  </section>
+
+  <!-- ============ SECTION 2 ============ -->
+  <section id="s2">
+    <div class="part"><span class="no">2</span><span class="kicker">Why Java actually added it</span></div>
+    <h2>Generics arrived in Java 5 (2004) — a decade before this hub's other features</h2>
+    <p class="lead read">Every other page in this learning hub covers something from Java 8 or later. Generics is the one exception, and it's worth being upfront about why it's here anyway.</p>
+    <div class="grid2">
+      <div class="card">
+        <h4>The safety problem</h4>
+        <p>Before generics, "what type is actually in this collection" was a convention you kept in your head (or a comment), not something the compiler verified. Wrong-type bugs surfaced as <code>ClassCastException</code> at runtime, often far from the line that actually caused them.</p>
+      </div>
+      <div class="card">
+        <h4>The readability problem</h4>
+        <p>A method signature like <code>Object process(Object input)</code> tells you nothing about what it actually expects or returns. Every caller has to go read the implementation (or the docs) to find out.</p>
+      </div>
+      <div class="card">
+        <h4>The cast-everywhere problem</h4>
+        <p>Every single read from a raw-typed collection needed an explicit cast, cluttering code with <code>(String)</code>, <code>(Integer)</code>, and so on, repeated at every call site that ever touched the collection.</p>
+      </div>
+    </div>
+    <div class="note info"><strong>Why it's in this hub anyway:</strong> this entire learning hub is full of <code>List&lt;T&gt;</code>, <code>Supplier&lt;T&gt;</code>, <code>Function&lt;T,R&gt;</code>, and <code>Comparator&lt;T&gt;</code> — all generic types. Explaining Stream API or Optional without ever explaining what <code>&lt;T&gt;</code> means would leave a real gap, so this one page breaks the "Java 8+" rule on purpose.</div>
+  </section>
+
+  <!-- ============ SECTION 3 ============ -->
+  <section id="s3">
+    <div class="part"><span class="no">3</span><span class="kicker">Old Java vs new Java</span></div>
+    <h2>The same mistake, caught at two very different times</h2>
+    <p class="lead read">Both programs below were actually compiled and run — this is real output, not invented.</p>
+
+    <h3>Old way (pre-Java 5): a raw-typed list</h3>
+    <div class="code-wrap">
+      <div class="code-label"><span>OldWay.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>import java.util.ArrayList;
+import java.util.List;
+
+public class OldWay {
+    public static void main(String[] args) {
+        // Pre-generics: a List holds plain Object references.
+        List box = new ArrayList();
+        box.add("Priya");
+        box.add("Alex");
+        box.add(42); // compiles fine! an int (boxed to Integer) silently slips in
+
+        // Every read needs a manual cast, because the compiler only knows "Object" is in there.
+        String first = (String) box.get(0);
+        System.out.println("First name: " + first);
+
+        String second = (String) box.get(1);
+        System.out.println("Second name: " + second);
+
+        // The real mistake (box.add(42)) happened several lines ABOVE.
+        // The CRASH happens here instead, far away, as a runtime exception.
+        String third = (String) box.get(2);
+        System.out.println("Third name: " + third);
+    }
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Real output</div><pre>First name: Priya
+Second name: Alex
+Exception in thread "main" java.lang.ClassCastException: class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap')
+	at OldWay.main(OldWay.java:21)</pre></div>
+    <div class="note bad"><strong>Notice the gap:</strong> the mistake (<code>box.add(42)</code>) and the crash (<code>(String) box.get(2)</code>) are on different lines, and in a real program could be in entirely different files. The compiler never objected — this only fails once the program is actually running.</div>
+
+    <h3>New way (Java 5+): a generic list</h3>
+    <div class="code-wrap">
+      <div class="code-label"><span>NewWay.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>import java.util.ArrayList;
+import java.util.List;
+
+public class NewWay {
+    public static void main(String[] args) {
+        // Java 5+: a List&lt;String&gt; holds ONLY Strings - the compiler enforces it.
+        List&lt;String&gt; box = new ArrayList&lt;&gt;();
+        box.add("Priya");
+        box.add("Alex");
+        box.add(42); // COMPILE ERROR - caught right here, not at runtime
+
+        String first = box.get(0); // no cast needed - the compiler already knows the type
+        System.out.println("First name: " + first);
+    }
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Real javac output</div><pre>NewWay.java:10: error: incompatible types: int cannot be converted to String
+        box.add(42); // COMPILE ERROR - caught right here, not at runtime
+                ^
+1 error</pre></div>
+    <div class="say"><b>What actually changed</b>The mistake is now caught on the exact line that causes it, before the program ever runs — and note the second improvement too: <code>box.get(0)</code> needs no cast at all. The compiler already knows every element is a <code>String</code>, so it hands one back directly.</div>
+  </section>
+
+  <!-- ============ SECTION 4 ============ -->
+  <section id="s4">
+    <div class="part"><span class="no">4</span><span class="kicker">Watch it happen</span></div>
+    <h2>Generics are a compile-time promise — then they vanish</h2>
+    <p class="lead read">Click through the steps to see what happens to <code>&lt;T&gt;</code> between the source code you write and the program that actually runs.</p>
+    <div class="refwrap">
+      <div class="refcap" id="erasure-caption">Step 1 of 4</div>
+      <div class="erasure-stage" id="erasure-stage"></div>
+      <div class="btnrow">
+        <button type="button" id="erasure-prev">&larr; Back</button>
+        <button class="primary" type="button" id="erasure-next">Next step &rarr;</button>
+        <button type="button" id="erasure-reset">Reset</button>
+      </div>
+    </div>
+    <div class="note-small">This mirrors <code>stringList.getClass() == integerList.getClass()</code> in the example below — two lists declared with completely different type arguments turn out to be running the exact same class at runtime.</div>
+  </section>
+
+  <!-- ============ SECTION 5 ============ -->
+  <section id="s5">
+    <div class="part"><span class="no">5</span><span class="kicker">More examples, basic to advanced</span></div>
+    <h2>From a simple box to two type parameters at once</h2>
+
+    <h3>Basic: a generic class</h3>
+    <div class="code-wrap">
+      <div class="code-label"><span>GenericBasics.java (class Box&lt;T&gt;)</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>class Box&lt;T&gt; {
+    private T content;
+    public void put(T item) { this.content = item; }
+    public T get() { return content; }
+}
+
+Box&lt;String&gt; nameBox = new Box&lt;&gt;();
+nameBox.put("Priya");
+System.out.println("nameBox holds: " + nameBox.get());
+
+Box&lt;Integer&gt; ageBox = new Box&lt;&gt;();
+ageBox.put(29);
+System.out.println("ageBox holds: " + ageBox.get());</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Real output</div><pre>nameBox holds: Priya
+ageBox holds: 29</pre></div>
+    <p class="note-small">One class definition, <code>Box&lt;T&gt;</code>, reused for two completely unrelated types — <code>String</code> and <code>Integer</code> — with full compile-time type safety for both, and zero duplicated code.</p>
+
+    <h3>Intermediate: a generic method, and a bounded type parameter</h3>
+    <div class="code-wrap">
+      <div class="code-label"><span>GenericBasics.java (generic method + bound)</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>// A generic METHOD: its own &lt;T&gt;, independent of any class it lives in.
+static &lt;T&gt; T firstElement(List&lt;T&gt; list) {
+    return list.get(0);
+}
+
+// A BOUNDED type parameter: T must be a Number (or a subclass of Number).
+// This is what lets us call .doubleValue() inside - Object wouldn't have it.
+static &lt;T extends Number&gt; double sum(List&lt;T&gt; list) {
+    double total = 0;
+    for (T n : list) {
+        total += n.doubleValue();
+    }
+    return total;
+}
+
+List&lt;String&gt; names = List.of("Charlie", "Alice", "Bob");
+System.out.println("firstElement(names) = " + firstElement(names));
+
+List&lt;Integer&gt; scores = List.of(91, 85, 77);
+System.out.println("firstElement(scores) = " + firstElement(scores));
+
+List&lt;Integer&gt; ints = List.of(10, 20, 30);
+List&lt;Double&gt; doubles = List.of(1.5, 2.5);
+System.out.println("sum(ints) = " + sum(ints));
+System.out.println("sum(doubles) = " + sum(doubles));</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Real output</div><pre>firstElement(names) = Charlie
+firstElement(scores) = 91
+sum(ints) = 60.0
+sum(doubles) = 4.0</pre></div>
+    <p class="note-small"><code>&lt;T extends Number&gt;</code> doesn't mean "T IS Number" — it means "T must be Number or something that extends it" (<code>Integer</code>, <code>Double</code>, and so on). That bound is exactly what makes <code>n.doubleValue()</code> legal inside <code>sum</code>: without it, <code>T</code> could be anything, and <code>Object</code> has no <code>doubleValue()</code> method.</p>
+
+    <h3>Advanced: two type parameters, and proving type erasure for real</h3>
+    <div class="code-wrap">
+      <div class="code-label"><span>GenericBasics.java (Pair&lt;K,V&gt; + erasure proof)</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>class Pair&lt;K, V&gt; {
+    private final K key;
+    private final V value;
+    public Pair(K key, V value) { this.key = key; this.value = value; }
+    @Override public String toString() { return key + " -&gt; " + value; }
+}
+
+Pair&lt;String, Integer&gt; ageEntry = new Pair&lt;&gt;("Priya", 29);
+System.out.println("pair = " + ageEntry);
+
+// Proof of type erasure: at RUNTIME, List&lt;String&gt; and List&lt;Integer&gt;
+// are literally the same class - the &lt;T&gt; only existed at compile time.
+List&lt;String&gt; stringList = new ArrayList&lt;&gt;();
+List&lt;Integer&gt; integerList = new ArrayList&lt;&gt;();
+System.out.println("stringList.getClass()  = " + stringList.getClass());
+System.out.println("integerList.getClass() = " + integerList.getClass());
+System.out.println("Same runtime class? " + (stringList.getClass() == integerList.getClass()));</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Real output</div><pre>pair = Priya -> 29
+stringList.getClass()  = class java.util.ArrayList
+integerList.getClass() = class java.util.ArrayList
+Same runtime class? true</pre></div>
+    <div class="note info"><strong>This is the single most surprising fact about generics:</strong> <code>stringList.getClass()</code> and <code>integerList.getClass()</code> print the exact same thing, and <code>==</code> between them is <code>true</code>. The <code>&lt;String&gt;</code> and <code>&lt;Integer&gt;</code> you wrote never make it into the compiled class at all. Section 8 explains exactly why.</div>
+
+    <h3>Bonus: wildcards — the "PECS" rule</h3>
+    <div class="code-wrap">
+      <div class="code-label"><span>WildcardDemo.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>// PECS: "Producer Extends, Consumer Super"
+// src only ever gives us items OUT of it (it PRODUCES Numbers) -&gt; "? extends Number"
+// dest only ever receives items INTO it (it CONSUMES Numbers)  -&gt; "? super Number"
+static void copyNumbers(List&lt;? extends Number&gt; src, List&lt;? super Number&gt; dest) {
+    for (Number n : src) {
+        dest.add(n);
+    }
+}
+
+List&lt;Integer&gt; integers = List.of(1, 2, 3);
+List&lt;Object&gt; destination = new ArrayList&lt;&gt;();
+copyNumbers(integers, destination); // List&lt;Integer&gt; and List&lt;Object&gt; - unrelated type args, still legal
+System.out.println("Copied into destination: " + destination);
+
+List&lt;Double&gt; doubles = List.of(1.1, 2.2);
+List&lt;Number&gt; numberDestination = new ArrayList&lt;&gt;();
+copyNumbers(doubles, numberDestination);
+System.out.println("Copied doubles into Number list: " + numberDestination);</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Real output</div><pre>Copied into destination: [1, 2, 3]
+Copied doubles into Number list: [1.1, 2.2]</pre></div>
+    <p class="note-small">Without the wildcards, <code>copyNumbers</code> would have to be written separately for every combination of list types you might pass in. <code>? extends Number</code> says "I only read from this, I don't know or care about the exact type, as long as it's some kind of Number." <code>? super Number</code> says "I only write Numbers into this, I don't care what broader type it actually holds."</p>
+  </section>
+
+  <!-- ============ SECTION 6 ============ -->
+  <section id="s6">
+    <div class="part"><span class="no">6</span><span class="kicker">Real-world usage</span></div>
+    <h2>Where generics show up — including in this repo</h2>
+
+    <h3>This repo's own generic class</h3>
+    <p class="lead read"><code>producer-consumer/stage1-spsc-wait-notify/src/buffer/BoundedBuffer.java</code> is a genuine generic class from this repo, quoted verbatim below (minus its package line). It's reused unmodified with two completely unrelated types to prove it's really generic, not just written for one use case:</p>
+    <div class="code-wrap">
+      <div class="code-label"><span>BoundedBuffer.java (verbatim from the repo)</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>public class BoundedBuffer&lt;T&gt; {
+
+    private final Queue&lt;T&gt; queue = new LinkedList&lt;&gt;();
+    private final int capacity;
+
+    public BoundedBuffer(int capacity) {
+        this.capacity = capacity;
+    }
+
+    public synchronized void put(T item) throws InterruptedException {
+        while (queue.size() == capacity) {
+            wait();
+        }
+        queue.add(item);
+        notifyAll();
+    }
+
+    public synchronized T take() throws InterruptedException {
+        while (queue.isEmpty()) {
+            wait();
+        }
+        T item = queue.poll();
+        notifyAll();
+        return item;
+    }
+
+    public synchronized int size() {
+        return queue.size();
+    }
+}</code></pre>
+    </div>
+    <div class="code-wrap">
+      <div class="code-label"><span>BoundedBufferDemo.java (same class, two unrelated T's)</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>BoundedBuffer&lt;String&gt; orderQueue = new BoundedBuffer&lt;&gt;(5);
+orderQueue.put("order-101");
+orderQueue.put("order-102");
+System.out.println("orderQueue.take() = " + orderQueue.take());
+System.out.println("orderQueue.size() = " + orderQueue.size());
+
+BoundedBuffer&lt;Integer&gt; readingQueue = new BoundedBuffer&lt;&gt;(5);
+readingQueue.put(98);
+readingQueue.put(101);
+System.out.println("readingQueue.take() = " + readingQueue.take());
+System.out.println("readingQueue.size() = " + readingQueue.size());</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Real output</div><pre>orderQueue.take() = order-101
+orderQueue.size() = 1
+readingQueue.take() = 98
+readingQueue.size() = 1</pre></div>
+    <p class="note-small">Without <code>&lt;T&gt;</code>, this repo would have needed a separate <code>StringBoundedBuffer</code> and <code>IntegerBoundedBuffer</code> (or a buffer of raw <code>Object</code>, with casts at every <code>take()</code> call). One generic class covers both, safely.</p>
+
+    <h3>Everywhere else on this hub</h3>
+    <div class="grid2">
+      <div class="card">
+        <h4>Functional interfaces</h4>
+        <p>Every functional interface explained on this hub's Functional Programming pages is generic: <code>Supplier&lt;T&gt;</code>, <code>Function&lt;T,R&gt;</code>, <code>Predicate&lt;T&gt;</code>, <code>Comparator&lt;T&gt;</code>. The <code>&lt;T&gt;</code> is what lets one interface describe a lambda for any type, instead of needing a separate interface per type.</p>
+        <span class="tag">See: Functional Interfaces page</span>
+      </div>
+      <div class="card">
+        <h4>Optional&lt;T&gt;</h4>
+        <p><code>Optional&lt;T&gt;</code>'s whole job is to safely wrap "a value of type T, or nothing" — it's a generic class for exactly one reason: so it can wrap any type without needing a separate <code>OptionalString</code>, <code>OptionalInt</code> (well — almost; <code>OptionalInt</code> does exist as a primitive-friendly exception, see Section 7).</p>
+        <span class="tag">See: Optional page</span>
+      </div>
+      <div class="card">
+        <h4>Collections &amp; Streams</h4>
+        <p><code>List&lt;E&gt;</code>, <code>Map&lt;K,V&gt;</code>, <code>Stream&lt;T&gt;</code>, <code>Collectors.toMap(...)</code> — the entire Collections and Stream API pages on this hub are built on generic types declared back in Java 5, two full releases before Java 8 added the Stream API itself.</p>
+        <span class="tag">See: Stream API, Collectors pages</span>
+      </div>
+      <div class="card">
+        <h4><code>Comparable&lt;T&gt;</code></h4>
+        <p>Any class that wants to define its own natural ordering implements <code>Comparable&lt;T&gt;</code>, overriding <code>compareTo(T other)</code> — the same generic idea as <code>Comparator&lt;T&gt;</code>, just attached to the object being compared instead of a separate comparing object.</p>
+        <span class="tag">java.lang.Comparable</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 7 ============ -->
+  <section id="s7">
+    <div class="part"><span class="no">7</span><span class="kicker">Common mistakes</span></div>
+    <h2>What trips people up</h2>
+    <div class="grid2">
+      <div class="card">
+        <h4>Using a raw type "just to make it compile"</h4>
+        <p>When you hit a generics error and write <code>List names = ...</code> (dropping the <code>&lt;String&gt;</code>) to silence it, you've thrown away every bit of compile-time safety generics gave you — right back to the <code>OldWay.java</code> behavior from Section 3. The compiler even warns about this ("unchecked or unsafe operations").</p>
+        <span class="tag warn">Silently removes safety</span>
+      </div>
+      <div class="card">
+        <h4>Trying to create an array of a generic type</h4>
+        <p><code>new T[size]</code> inside a generic method doesn't compile. Because of type erasure (Section 8), the JVM would need to know the real type of <code>T</code> at runtime to build the array correctly — but it doesn't.</p>
+        <span class="tag bad">Compile error</span>
+      </div>
+      <div class="card">
+        <h4>Overloading two methods that erase to the same signature</h4>
+        <p><code>process(List&lt;String&gt;)</code> and <code>process(List&lt;Integer&gt;)</code> in the same class look different to you, but after erasure both become <code>process(List)</code> — an identical signature. The compiler rejects this as a "name clash."</p>
+        <span class="tag bad">Compile error</span>
+      </div>
+      <div class="card">
+        <h4>Forgetting generics can't use primitives directly</h4>
+        <p>You can't write <code>List&lt;int&gt;</code> — only <code>List&lt;Integer&gt;</code>. Generics only work with reference types, because erasure needs a common "nothing" value (<code>null</code>) that primitives don't have. Autoboxing hides this most of the time, at a small performance cost.</p>
+      </div>
+    </div>
+    <div class="code-wrap">
+      <div class="code-label"><span>ArrayErrorDemo.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>static &lt;T&gt; T[] makeArray(int size) {
+    return new T[size]; // COMPILE ERROR
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Real javac output</div><pre>ArrayErrorDemo.java:6: error: generic array creation
+        return new T[size]; // COMPILE ERROR
+               ^
+1 error</pre></div>
+    <div class="code-wrap">
+      <div class="code-label"><span>OverloadErrorDemo.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>static void process(List&lt;String&gt; names) { ... }
+static void process(List&lt;Integer&gt; scores) { ... } // COMPILE ERROR</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Real javac output</div><pre>OverloadErrorDemo.java:10: error: name clash: process(List&lt;Integer&gt;) and process(List&lt;String&gt;) have the same erasure
+    static void process(List&lt;Integer&gt; scores) {
+                ^
+1 error</pre></div>
+  </section>
+
+  <!-- ============ SECTION 8 ============ -->
+  <section id="s8">
+    <div class="part"><span class="no">8</span><span class="kicker">How it works internally</span></div>
+    <h2>Type erasure: generics are a compiler trick, not a runtime feature</h2>
+    <p class="lead read">This is the fact that explains every surprising generics behavior on this page: <code>&lt;T&gt;</code> exists only while the compiler is looking at your source code. By the time it becomes a <code>.class</code> file, it's gone.</p>
+    <ol class="steps">
+      <li><span>You write <code>List&lt;String&gt;</code>. The compiler checks every single place that list is used — every <code>add</code>, every <code>get</code> — against <code>String</code>, and rejects anything that doesn't match.</span></li>
+      <li><span>Once every check has passed, the compiler <strong>erases</strong> the type information: <code>List&lt;String&gt;</code> and <code>List&lt;Integer&gt;</code> both become plain <code>List</code> in the compiled bytecode — unless the type parameter was bounded (<code>&lt;T extends Number&gt;</code>), in which case it erases to the bound (<code>Number</code>) instead of <code>Object</code>.</span></li>
+      <li><span>The compiler inserts the casts FOR you, automatically, at every place you read from the collection — which is exactly why <code>String first = box.get(0)</code> needs no explicit cast in your source, even though one still happens at the bytecode level.</span></li>
+      <li><span>At runtime, the JVM only ever sees the erased version. This is why <code>stringList.getClass() == integerList.getClass()</code> is <code>true</code> — there genuinely is only one <code>ArrayList</code> class file, not one per type you've ever used it with.</span></li>
+    </ol>
+    <div class="note info"><strong>Why Java chose erasure:</strong> when generics were added in Java 5, there were already years of compiled <code>.class</code> files and libraries using raw types in the wild. Erasure let old, non-generic bytecode and new, generic source code stay compatible with each other — generic code compiles down to something a pre-Java-5 JVM could, in principle, still run. The trade-off is everything in this page's "common mistakes" section: no generic arrays, no runtime type checks on <code>T</code>, no overloads that only differ by type argument.</div>
+  </section>
+
+  <!-- ============ SECTION 9 ============ -->
+  <section id="s9">
+    <div class="part"><span class="no">9</span><span class="kicker">Interview preparation</span></div>
+    <h2>Questions that actually come up</h2>
+    <div class="faq">
+      <details>
+        <summary>What is type erasure, in one sentence?</summary>
+        <div class="ans"><p>The compiler enforces all generic type constraints at compile time, then strips (erases) the generic type information out of the compiled bytecode, replacing type parameters with <code>Object</code> (or their bound) and inserting the necessary casts automatically.</p></div>
+      </details>
+      <details>
+        <summary>Is <code>List</code> the same as <code>List&lt;Object&gt;</code>?</summary>
+        <div class="ans"><p>No. <code>List</code> (a raw type) disables generic type-checking entirely and produces "unchecked" compiler warnings. <code>List&lt;Object&gt;</code> is fully type-checked — it just happens to be checked against the broadest possible type, <code>Object</code>. You can add anything to both at the source level, but only the raw type does so by giving up safety; <code>List&lt;Object&gt;</code> gives it up on purpose, explicitly.</p></div>
+      </details>
+      <details>
+        <summary>Why can't you create a generic array, like <code>new T[10]</code>?</summary>
+        <div class="ans"><p>Arrays in Java are reifiable — they know their own component type at runtime and enforce it (storing the wrong type into an array throws <code>ArrayStoreException</code>). But after erasure, the JVM has no idea what <code>T</code> actually was at that call site, so it can't create an array that correctly enforces a type it no longer knows about. Java refuses to compile it rather than produce a lie.</p></div>
+      </details>
+      <details>
+        <summary>What does PECS ("Producer Extends, Consumer Super") mean?</summary>
+        <div class="ans"><p>If a generic parameter is only ever read from (it <strong>produces</strong> values for you), use <code>? extends T</code>. If it's only ever written to (it <strong>consumes</strong> values from you), use <code>? super T</code>. It's a mnemonic for picking the right wildcard so a method can accept the widest possible range of callers without losing safety.</p></div>
+      </details>
+      <details>
+        <summary>Why can't you overload two methods that differ only in their generic type argument?</summary>
+        <div class="ans"><p>Because of erasure, <code>process(List&lt;String&gt;)</code> and <code>process(List&lt;Integer&gt;)</code> both compile down to the exact same signature, <code>process(List)</code>. The JVM selects overloads based on compiled signatures, and two identical signatures in one class is a compile error ("name clash"), not a runtime ambiguity.</p></div>
+      </details>
+      <details>
+        <summary>Are generics covariant? Is <code>List&lt;String&gt;</code> a <code>List&lt;Object&gt;</code>?</summary>
+        <div class="ans"><p>No — generics are invariant by default. <code>List&lt;String&gt;</code> is NOT a <code>List&lt;Object&gt;</code>, even though <code>String</code> IS an <code>Object</code>. If it were allowed, you could add an <code>Integer</code> through a <code>List&lt;Object&gt;</code> reference to what's actually a <code>List&lt;String&gt;</code> underneath, corrupting it — the exact bug generics exist to prevent. Wildcards (<code>List&lt;? extends Object&gt;</code>) are the controlled, read-only escape hatch for when you genuinely need that flexibility.</p></div>
+      </details>
+      <details>
+        <summary>Why do primitive-specialized classes like <code>OptionalInt</code> or <code>IntStream</code> exist, if generics work for everything?</summary>
+        <div class="ans"><p>Generics only work with reference types, so a generic <code>Stream&lt;Integer&gt;</code> or <code>Optional&lt;Integer&gt;</code> forces every primitive <code>int</code> to be autoboxed into an <code>Integer</code> object — extra memory, extra indirection, for every single value. <code>IntStream</code>, <code>OptionalInt</code>, and friends exist purely as a performance escape hatch so hot numeric code can skip boxing entirely.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <div class="final">
+    <h2>Carry this forward</h2>
+    <p>Now that <code>&lt;T&gt;</code> isn't a mystery, every <code>Supplier&lt;T&gt;</code>, <code>Function&lt;T,R&gt;</code>, and <code>Stream&lt;T&gt;</code> elsewhere in this hub should read the same way <code>Box&lt;T&gt;</code> did here — a type parameter the compiler enforces, and that then quietly disappears by the time the program actually runs.</p>
+    <p><a href="../index.html">Back to the Java Features Hub &rarr;</a></p>
+  </div>
+
+  <footer>Part of the <a href="../index.html">Java 8+ Features Learning Hub</a> — included as a prerequisite, even though Generics itself is a Java 5 feature.</footer>
+
+</main>
+
+<script>
+(function(){
+"use strict";
+
+/* theme */
+var themeBtn = document.getElementById('theme-toggle');
+var THEME_KEY = 'generics-explainer-theme';
+function applyTheme(mode){
+  if(mode === 'dark' || mode === 'light'){ document.documentElement.setAttribute('data-theme', mode); }
+  else { document.documentElement.removeAttribute('data-theme'); }
+  themeBtn.textContent = 'Theme: ' + (mode || 'auto');
+}
+var savedTheme = null;
+try{ savedTheme = localStorage.getItem(THEME_KEY); }catch(e){}
+applyTheme(savedTheme);
+themeBtn.addEventListener('click', function(){
+  var cur = null;
+  try{ cur = localStorage.getItem(THEME_KEY); }catch(e){}
+  var next = cur === 'dark' ? 'light' : (cur === 'light' ? null : 'dark');
+  try{ if(next) localStorage.setItem(THEME_KEY, next); else localStorage.removeItem(THEME_KEY); }catch(e){}
+  applyTheme(next);
+});
+
+/* syntax highlighter */
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+var JAVA_KEYWORDS = ['public','private','protected','static','final','class','interface','enum','extends','implements',
+  'new','return','void','if','else','for','while','try','catch','throw','throws','this','super','synchronized',
+  'volatile','abstract','package','import','int','boolean','long','double','float','char','byte','short','null',
+  'true','false','instanceof','break','continue','default','switch','case'];
+function highlightJava(code){
+  var out = esc(code);
+  out = out.replace(/(\/\/.*$)/gm, '\u2460$1\u2461');
+  out = out.replace(/("(?:[^"\\]|\\.)*")/g, '\u2462$1\u2461');
+  out = out.replace(/\b(\d+)\b/g, '\u2463$1\u2461');
+  var kwPattern = new RegExp('\\b(' + JAVA_KEYWORDS.join('|') + ')\\b', 'g');
+  out = out.replace(kwPattern, '\u2464$1\u2461');
+  out = out.replace(/\b([A-Z][A-Za-z0-9_]*)\b/g, '\u2465$1\u2461');
+  out = out
+    .replace(/\u2460/g, '<span class="tok-com">').replace(/\u2461/g, '</span>')
+    .replace(/\u2462/g, '<span class="tok-str">').replace(/\u2463/g, '<span class="tok-num">')
+    .replace(/\u2464/g, '<span class="tok-kw">').replace(/\u2465/g, '<span class="tok-typ">');
+  return out;
+}
+document.querySelectorAll('.code-wrap pre code').forEach(function(el){
+  el.innerHTML = highlightJava(el.textContent);
+});
+document.querySelectorAll('.copy-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pre = btn.closest('.code-wrap').querySelector('pre');
+    var text = pre ? pre.textContent : '';
+    try{
+      navigator.clipboard.writeText(text).then(function(){
+        var old = btn.textContent; btn.textContent = 'Copied!';
+        setTimeout(function(){ btn.textContent = old; }, 1400);
+      });
+    }catch(e){}
+  });
+});
+
+/* scroll spy */
+var sections = Array.prototype.slice.call(document.querySelectorAll('main section[id^="s"]'));
+var tocLinks = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+function onScroll(){
+  var current = sections[0];
+  for(var i=0;i<sections.length;i++){
+    if(sections[i].getBoundingClientRect().top - 70 <= 0) current = sections[i];
+  }
+  if(!current) return;
+  tocLinks.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + current.id); });
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+
+/* ===== Section 4: type erasure stepper ===== */
+(function(){
+  var stage = document.getElementById('erasure-stage');
+  var caption = document.getElementById('erasure-caption');
+  var prevBtn = document.getElementById('erasure-prev');
+  var nextBtn = document.getElementById('erasure-next');
+  var resetBtn = document.getElementById('erasure-reset');
+  var step = 0;
+  var captions = [
+    'You write List<String> and List<Integer> in your source code. Right now, to YOU, these look like different types.',
+    'The compiler checks every add() and get() against the declared type - a wrong-type add() is rejected here, at compile time.',
+    'Erasure: both List<String> and List<Integer> compile down to the SAME bytecode - plain List - with casts inserted automatically at every read.',
+    'At runtime, the JVM only ever sees that one erased List class. stringList.getClass() == integerList.getClass() is literally true.'
+  ];
+  function render(){
+    stage.innerHTML = '';
+    caption.textContent = 'Step ' + (step+1) + ' of 4: ' + captions[step];
+
+    var sourceBox = document.createElement('div');
+    sourceBox.className = 'ebox' + (step===0 ? ' active' : '');
+    sourceBox.textContent = 'SOURCE CODE\nList<String> a\nList<Integer> b\n(look different)';
+
+    var arrow1 = document.createElement('div');
+    arrow1.className = 'erasure-arrow';
+    arrow1.textContent = step>=1 ? '\u2192' : '\u00B7\u00B7\u00B7';
+    arrow1.style.opacity = step>=1 ? '1' : '.3';
+
+    var checkBox = document.createElement('div');
+    checkBox.className = 'ebox' + (step===1 ? ' active' : (step>=1 ? ' safe' : ''));
+    checkBox.textContent = step===1 ? 'COMPILE-TIME CHECK\nwrong type? REJECTED\nright here' : (step>=1 ? 'COMPILE-TIME CHECK\npassed' : 'COMPILE-TIME CHECK\n(not yet)');
+
+    var arrow2 = document.createElement('div');
+    arrow2.className = 'erasure-arrow';
+    arrow2.textContent = step>=2 ? '\u2192' : '\u00B7\u00B7\u00B7';
+    arrow2.style.opacity = step>=2 ? '1' : '.3';
+
+    var bytecodeBox = document.createElement('div');
+    bytecodeBox.className = 'ebox' + (step===2 ? ' active' : (step>=2 ? ' danger' : ''));
+    bytecodeBox.textContent = step>=2 ? 'COMPILED BYTECODE\nboth erased to:\nplain List\n(+ auto-cast at get())' : 'COMPILED BYTECODE\n(not yet)';
+
+    var runtimeBox = document.createElement('div');
+    runtimeBox.className = 'ebox' + (step===3 ? ' danger' : '');
+    runtimeBox.textContent = step===3 ? 'RUNTIME\na.getClass() == b.getClass()\n-> true' : 'RUNTIME\n(not reached yet)';
+
+    [sourceBox, arrow1, checkBox, arrow2, bytecodeBox].forEach(function(el){ stage.appendChild(el); });
+    if(step===3){
+      var arrow3 = document.createElement('div');
+      arrow3.className = 'erasure-arrow';
+      arrow3.textContent = '\u2192';
+      stage.appendChild(arrow3);
+      stage.appendChild(runtimeBox);
+    }
+    prevBtn.disabled = step===0;
+    nextBtn.disabled = step===3;
+  }
+  nextBtn.addEventListener('click', function(){ if(step<3){ step++; render(); } });
+  prevBtn.addEventListener('click', function(){ if(step>0){ step--; render(); } });
+  resetBtn.addEventListener('click', function(){ step=0; render(); });
+  render();
+})();
+
+})();
+</script>
+
+</body>
+</html>

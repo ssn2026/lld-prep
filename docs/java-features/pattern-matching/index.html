@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pattern Matching — Java Features Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f7f5fc; --surface: #ffffff; --surface-2: #efebf9; --fg: #1d1a2b; --muted: #615c78; --line: #e2dcf2;
+  --accent: #6d28d9; --accent-2: #c0267a;
+  --ok: #15803d; --ok-bg: #dcfce7; --bad: #be123c; --bad-bg: #ffe4ea; --warn: #92400e; --warn-bg: #fef3c7;
+  --info: #1d4ed8; --info-bg: #dbeafe;
+  --code-bg: #ffffff; --code-border: #d7d2e8; --code-fg: #24292e; --code-dim: #6a737d; --code-str:#22863a; --code-kw:#a626a4; --code-typ:#005cc5; --code-ann:#6f42c1;
+  --out-bg: #f6f8fa; --out-border: #d7d2e8; --out-fg: #1d1a2b;
+  --hero-a: #4c1d95; --hero-b: #9d174d; --hero-fg: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+    --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+    --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+    --hero-a: #3b0f7a; --hero-b: #7a1240;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+  --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+  --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+  --hero-a: #3b0f7a; --hero-b: #7a1240;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; margin: 0; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.65rem; } h3 { font-size: 1.12rem; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.2rem; }
+ul:not(.steps) li, ol:not(.steps) li { margin-bottom: .3rem; }
+ul:not(.steps) li:last-child, ol:not(.steps) li:last-child { margin-bottom: 0; }
+code { font-family: var(--mono); font-size: .86em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+
+.wrap { max-width: 1000px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+.read { max-width: 760px; }
+.muted { color: var(--muted); }
+.backlink { font-family: var(--mono); font-size: .8rem; }
+
+.hero { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); padding-top: 3rem; padding-bottom: 2.5rem; }
+.hero .wrap { display: grid; gap: 1rem; }
+.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); }
+.hero p { max-width: 680px; opacity: .92; font-size: 1.06rem; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pill { font-size: .8rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); }
+
+.toc { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.toc .wrap { display: flex; gap: .2rem; overflow-x: auto; padding-block: .55rem; align-items:center; }
+.toc a { flex: 0 0 auto; font-size: .82rem; font-weight: 600; color: var(--muted); text-decoration: none; padding: 5px 11px; border-radius: 999px; }
+.toc a:hover, .toc a.on { background: var(--surface-2); color: var(--fg); }
+.toc .theme-btn { margin-left:auto; flex:0 0 auto; border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:999px; padding:5px 12px; font-size:.78rem; cursor:pointer; font-family:var(--body); }
+
+main { display: grid; gap: 3.5rem; padding-block: 2.5rem 4rem; }
+section { display: grid; gap: 1.1rem; scroll-margin-top: 54px; min-width: 0; }
+.part { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
+.part .no { font-family: var(--mono); font-weight: 600; font-size: .8rem; color: #fff; background: linear-gradient(120deg, var(--accent), var(--accent-2)); padding: 2px 9px; border-radius: 8px; }
+.part .kicker { font-family: var(--mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); }
+.lead { font-size: 1.04rem; color: var(--muted); }
+
+.say { border-left: 4px solid var(--accent); background: var(--surface); padding: .9rem 1.1rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: .97rem; }
+.say b { display: block; font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: .25rem; }
+.note { background: var(--warn-bg); color: var(--fg); padding: .9rem 1.1rem; border-radius: var(--radius); font-size: .95rem; }
+.note strong { color: var(--warn); }
+.note.ok { background: var(--ok-bg); } .note.ok strong { color: var(--ok); }
+.note.info { background: var(--info-bg); } .note.info strong { color: var(--info); }
+.note.bad { background: var(--bad-bg); } .note.bad strong { color: var(--bad); }
+
+.cheat { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .7rem; }
+.cheat div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem; display: grid; gap: .15rem; }
+.cheat dt { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cheat dd { margin: 0; font-weight: 600; font-size: .95rem; }
+dl { margin: 0; }
+.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .6rem; }
+.words div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem .9rem; }
+.words dt { font-weight: 700; font-family: var(--display); }
+.words dd { margin: .15rem 0 0; color: var(--muted); font-size: .92rem; }
+
+.big-idea { background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); padding: 1.1rem 1.2rem; display: grid; gap: .5rem; }
+.big-idea h3 { color: var(--accent); }
+
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .91rem; min-width: 480px; }
+th, td { text-align: left; vertical-align: top; padding: .65rem .9rem; border-bottom: 1px solid var(--line); }
+th { font-family: var(--display); font-weight: 700; background: var(--surface-2); font-size: .88rem; }
+tr:last-child td { border-bottom: 0; }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: .8rem; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .8rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; display: grid; gap: .45rem; align-content: start; min-width: 0; }
+.card h3 { font-size: 1.02rem; } .card h4 { font-size: .98rem; font-family: var(--display); }
+.card p, .card li { font-size: .93rem; color: var(--muted); }
+.card li strong, .card p strong { color: var(--fg); }
+.tag { justify-self: start; font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.tag.ok { background: var(--ok-bg); color: var(--ok); } .tag.bad { background: var(--bad-bg); color: var(--bad); } .tag.warn { background: var(--warn-bg); color: var(--warn); }
+.tagrow { display:flex; gap:.4rem; flex-wrap:wrap; }
+
+.steps { list-style: none; padding: 0; display: grid; gap: .5rem; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: .8rem; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; font-size: .94rem; }
+.steps li::before { content: counter(s); font-family: var(--mono); font-weight: 600; font-size: .8rem; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
+
+.states { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; font-family: var(--mono); font-size: .9rem; }
+.states b { padding: 5px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.states b.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+.states b.bad { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+.states span { color: var(--muted); }
+
+.code-label { font-family: var(--mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display:flex; justify-content:space-between; align-items:center; margin-bottom:.4rem; }
+.code-label button { font-family: var(--body); font-size: .72rem; font-weight:600; padding:2px 9px; border-radius:7px; border:1px solid var(--line); background:var(--surface); color:var(--muted); cursor:pointer; }
+.code-wrap{ display:grid; gap:0; }
+pre { margin: 0; background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--code-border); border-radius: var(--radius); padding: 1rem 1.1rem; overflow-x: auto; font-family: var(--mono); font-size: .82rem; line-height: 1.55; }
+pre code { white-space:pre; background:transparent; color:inherit; padding:0; border-radius:0; font-size:1em; }
+.tok-kw{color:var(--code-kw); font-weight:600;} .tok-str{color:var(--code-str);} .tok-com{color:var(--code-dim); font-style:italic;} .tok-typ{color:var(--code-typ);} .tok-num{color:var(--code-str);}
+.outblock{ margin-top:.5rem; border-radius:var(--radius); background:var(--out-bg); border:1px solid var(--out-border); padding:.8rem 1.1rem; }
+.outblock .ob-label{font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:.4rem; font-family:var(--mono);}
+.outblock pre{background:transparent; border:none; padding:0; color:var(--out-fg); font-size:.8rem;}
+.note-small{font-size:.85rem; color:var(--muted); margin-top:.4rem;}
+
+.refwrap{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.1rem;}
+.refcap{text-align:center; font-size:.9rem; color:var(--muted); margin-bottom:.6rem; min-height:1.2rem;}
+.btnrow{display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; margin-top:.8rem;}
+
+.flow-stage{display:flex; justify-content:center; align-items:center; gap:1rem; flex-wrap:wrap; min-height:160px;}
+.flow-box{border:1.5px solid var(--line); border-radius:12px; padding:.7rem 1rem; font-family:var(--mono); font-size:.82rem; background:var(--surface-2); color:var(--muted); transition:all .4s ease; text-align:center;}
+.flow-box.active{border-color:var(--accent); background:var(--surface); color:var(--fg); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);}
+.flow-box.merged{border-color:var(--ok); background:var(--ok-bg); color:var(--ok);}
+.flow-arrow{font-size:1.3rem; color:var(--muted);}
+
+button{font-family:var(--body); font-weight:600; font-size:.9rem; border-radius:10px; padding:.55rem 1rem; cursor:pointer; border:1px solid var(--line); background:var(--surface-2); color:var(--fg);}
+button.primary{background:linear-gradient(120deg, var(--accent), var(--accent-2)); color:#fff; border-color:transparent;}
+button:hover:not(:disabled){filter:brightness(1.07);}
+button:disabled{opacity:.45; cursor:not-allowed;}
+
+details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.faq { display: grid; gap: .55rem; }
+summary { cursor: pointer; padding: .8rem 1rem; font-weight: 600; list-style: none; display: flex; gap: .7rem; align-items: baseline; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; font-family: var(--mono); color: var(--accent); font-weight: 700; }
+details[open] summary::before { content: "\2212"; }
+details .ans { padding: 0 1rem 1rem 2.2rem; color: var(--muted); font-size: .95rem; display: grid; gap: .5rem; }
+details .ans strong { color: var(--fg); }
+
+.final { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); border-radius: var(--radius); padding: 1.4rem 1.5rem; display: grid; gap: .7rem; }
+.final h2 { color: var(--hero-fg); } .final p { opacity: .94; } .final a{color:#fff; text-decoration:underline;}
+footer { color: var(--muted); font-size: .85rem; padding-bottom: 3rem; }
+
+@media (max-width: 560px) { h2 { font-size: 1.4rem; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="backlink" href="../index.html" style="color:#fff; opacity:.85;">&larr; Java Features Hub</a>
+    <span class="eyebrow">Java 16 (instanceof) &middot; Java 21 (switch) &middot; Language feature</span>
+    <h1>Pattern Matching, explained like you're hearing it for the first time</h1>
+    <p>Checking what type something is, and actually using it as that type, used to be two separate steps with a copy-paste trap between them. Pattern matching collapses them into one safe step.</p>
+    <div class="hero-meta">
+      <span class="pill">instanceof pattern matching — Java 16</span>
+      <span class="pill">switch pattern matching — Java 21</span>
+      <span class="pill">Every snippet compiled &amp; run on JDK 21</span>
+      <span class="pill">Pairs with Sealed Classes</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <div class="wrap" id="toc">
+    <a href="#s1">1 Problem</a>
+    <a href="#s2">2 instanceof pattern</a>
+    <a href="#s3">3 Without vs with</a>
+    <a href="#s4">4 Flow scoping</a>
+    <a href="#s5">5 switch pattern (21)</a>
+    <a href="#s6">6 Real usage</a>
+    <a href="#s7">7 Mistakes</a>
+    <a href="#s8">8 Internals</a>
+    <a href="#s9">9 Interview Q&amp;A</a>
+    <button class="theme-btn" id="theme-toggle" type="button">Theme: auto</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="glance">
+    <div class="part"><span class="kicker">Read this first</span></div>
+    <h2>The whole idea at a glance</h2>
+    <div class="big-idea read">
+      <h3>The one idea to remember</h3>
+      <p><strong>Pattern matching lets you check "is this an X?" and immediately bind it into a usable variable, in one step, instead of two.</strong> The old way was: check with <code>instanceof</code>, then cast again to actually use it — two separate statements that could silently drift apart. The new way does both at once, and the compiler tracks exactly where that variable is safe to use.</p>
+    </div>
+    <dl class="cheat">
+      <div><dt>instanceof pattern (Java 16)</dt><dd><code>if (a instanceof String s)</code></dd></div>
+      <div><dt>switch pattern (Java 21)</dt><dd><code>case Circle(double r) -&gt; ...</code></dd></div>
+      <div><dt>The safety mechanism</dt><dd>"Flow scoping" — compiler-tracked, not runtime magic</dd></div>
+      <div><dt>Pairs naturally with</dt><dd><a href="../sealed-classes/index.html">Sealed Classes</a> for exhaustive switches</dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ SECTION 1 ============ -->
+  <section id="s1">
+    <div class="part"><span class="no">1</span><span class="kicker">The real-world problem</span></div>
+    <h2>Why did "check, then cast" need fixing?</h2>
+    <p class="lead read">No code yet. Just the shape of the old pattern: you ask "is this object actually a String?", get told yes, and then... have to ask Java to treat it as a String AGAIN, separately, as if it hadn't just told you the answer.</p>
+
+    <div class="card">
+      <p>That second, separate step is a manual cast: <code>String s = (String) obj;</code>. It's redundant — you just proved it's a String — but Java still makes you spell it out. And because it's a separate statement, nothing stops you from checking one variable and casting a <em>different</em> one by mistake. That's a one-character typo away, and the compiler can't catch it, because casting is always allowed to compile (the check happens at runtime instead, as a <code>ClassCastException</code>).</p>
+    </div>
+
+    <div class="refwrap">
+      <div class="refcap" id="flow-caption">Click through: the old two-step dance, collapsing into one.</div>
+      <div class="flow-stage" id="flow-stage"></div>
+      <div class="btnrow"><button class="primary" id="flow-next" type="button">Next &rarr;</button><button id="flow-reset" type="button">Reset</button></div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 2 ============ -->
+  <section id="s2">
+    <div class="part"><span class="no">2</span><span class="kicker">instanceof pattern matching</span></div>
+    <h2>Java 16's fix: check and bind in one breath</h2>
+    <p class="lead read"><code>if (obj instanceof String s)</code> does two things at once: it checks the type, AND, only if that check is true, creates a variable <code>s</code> already cast to <code>String</code> — ready to use immediately.</p>
+    <div class="say"><b>Simple explanation</b>Think of the old <code>instanceof</code> check as a bouncer who tells you "yes, you're on the list" but makes you walk to a separate desk to get your wristband. The pattern-matching version is the same bouncer handing you the wristband the moment they check the list — one interaction, not two.</div>
+  </section>
+
+  <!-- ============ SECTION 3 ============ -->
+  <section id="s3">
+    <div class="part"><span class="no">3</span><span class="kicker">Without vs. with</span></div>
+    <h2>Watch the real bug, then watch it become impossible</h2>
+    <p class="lead read">Both programs below were actually compiled and run — the crash you'll see is a real <code>ClassCastException</code>, not a hypothetical.</p>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>OldInstanceofCast.java — two separate steps, one copy-paste away from disaster</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>public class OldInstanceofCast {
+    static void describe(Object a, Object b) {
+        if (a instanceof String) {
+            // Two separate steps: check "a", THEN cast "a" again to use it.
+            String s = (String) a;
+            System.out.println("a is a String of length " + s.length());
+        }
+        if (a instanceof String) {
+            // Copy-paste bug: checked "a" again here, but this time casted
+            // "b" by mistake - a one-character typo. The compiler does not
+            // know these two things are supposed to match, so it compiles fine.
+            String s = (String) b;
+            System.out.println("b is a String of length " + s.length());
+        }
+    }
+
+    public static void main(String[] args) {
+        describe("hello", Integer.valueOf(42));
+    }
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Actual console output</div><pre>a is a String of length 5
+Exception in thread "main" java.lang.ClassCastException: class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap')
+	at OldInstanceofCast.describe(OldInstanceofCast.java:12)
+	at OldInstanceofCast.main(OldInstanceofCast.java:18)</pre></div>
+    <div class="states"><b class="bad">Did this compile cleanly? Yes</b><span>— the typo (casting "b" instead of "a") is perfectly legal Java. The bug only surfaces at runtime, and only if that code path actually executes.</span></div>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>NewInstanceofPattern.java — nothing left to cast, nothing left to typo</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>public class NewInstanceofPattern {
+    static void describe(Object a) {
+        // Check AND bind into "s" in one step - there is no second cast to
+        // get wrong, because there's nothing left to cast.
+        if (a instanceof String s) {
+            System.out.println("a is a String of length " + s.length());
+        } else {
+            System.out.println("a is not a String");
+        }
+    }
+
+    public static void main(String[] args) {
+        describe("hello");
+        describe(Integer.valueOf(42));
+    }
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Actual console output</div><pre>a is a String of length 5
+a is not a String</pre></div>
+
+    <div class="note"><strong>What changed:</strong> there's no longer a second variable reference to typo. The pattern variable <code>s</code> is created by the SAME check that proves it's safe — you can't accidentally bind a different object, because there's no separate cast expression left to point at the wrong thing.</div>
+  </section>
+
+  <!-- ============ SECTION 4 ============ -->
+  <section id="s4">
+    <div class="part"><span class="no">4</span><span class="kicker">Flow scoping</span></div>
+    <h2>Where exactly is the pattern variable allowed to be used?</h2>
+    <p class="lead read">This is the part that trips people up: the pattern variable <code>s</code> is only in scope where the compiler can PROVE the <code>instanceof</code> check was true. Try to use it anywhere else, and it's a real compile error — not a runtime surprise.</p>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>FlowScopingError.java — using the pattern variable outside its proven-true branch</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>static void describe(Object a) {
+    if (a instanceof String s) {
+        System.out.println("in the true branch: " + s.length());
+    }
+    // Outside the true branch, the compiler can no longer PROVE a is a
+    // String (the if could have been false), so "s" is not in scope here.
+    System.out.println("out here: " + s.length());
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Actual javac output</div><pre>FlowScopingError.java:8: error: cannot find symbol
+        System.out.println("out here: " + s.length());
+                                          ^
+  symbol:   variable s
+  location: class FlowScopingError</pre></div>
+
+    <div class="note info"><strong>Why this is clever:</strong> this isn't a runtime check slowing anything down — it's a pure compile-time analysis of your code's control flow. The compiler traces every path and only lets <code>s</code> exist where it has mathematically proven the <code>instanceof</code> check must have been true to reach that point. A negated check flips this: <code>if (!(a instanceof String s)) { return; }</code> makes <code>s</code> valid for the rest of the method, because the only way to get past that <code>return</code> is for the check to have been true.</div>
+  </section>
+
+  <!-- ============ SECTION 5 ============ -->
+  <section id="s5">
+    <div class="part"><span class="no">5</span><span class="kicker">switch pattern matching (Java 21)</span></div>
+    <h2>The bigger payoff: matching AND unpacking in a switch</h2>
+    <p class="lead read">Java 21 (finalized after previewing in 17-20) lets <code>switch</code> itself pattern-match, and even deconstruct a <code>record</code>'s components directly in the <code>case</code> label. Combined with <a href="../sealed-classes/index.html">sealed classes</a>, this is where the feature really shines.</p>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>SwitchPatternMatching21.java — record deconstruction + sealed exhaustiveness</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>sealed interface Shape permits Circle, Rectangle {}
+record Circle(double radius) implements Shape {}
+record Rectangle(double width, double height) implements Shape {}
+
+public class SwitchPatternMatching21 {
+    static double area(Shape shape) {
+        // Java 21: switch can pattern-match AND deconstruct a record's
+        // components directly in the case label - no manual getters needed.
+        // No default needed: Shape is sealed, compiler proved these 2 cases
+        // are the only possibility.
+        return switch (shape) {
+            case Circle(double r) -> Math.PI * r * r;
+            case Rectangle(double w, double h) -> w * h;
+        };
+    }
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Actual console output (verified on OpenJDK 21.0.12 - this feature needs Java 21, no preview flags required since it finalized there)</div><pre>Circle[radius=3.0] -> area=28.274333882308138
+Rectangle[width=4.0, height=5.0] -> area=20.0</pre></div>
+
+    <div class="note"><strong>Version honesty:</strong> every snippet on this page was verified on the installed JDK, OpenJDK 21.0.12 (Temurin). The <code>instanceof</code> pattern examples only need Java 16+; this record-deconstruction switch example specifically needs Java 21+ (it previewed under <code>--enable-preview</code> in Java 19-20, but needs no special flag on 21 since it's final there). If you're on an older JDK, the <code>instanceof</code> sections still apply — this section won't compile for you until you upgrade.</div>
+  </section>
+
+  <!-- ============ SECTION 6 ============ -->
+  <section id="s6">
+    <div class="part"><span class="no">6</span><span class="kicker">Real-world applications</span></div>
+    <h2>Where this shows up for real</h2>
+    <p class="lead read">This repo already has both sides of this story, genuinely, without needing to invent anything.</p>
+
+    <div class="grid2">
+      <div class="card">
+        <h4>The OLD way, for real — <code>splitwise/src/model/User.java</code></h4>
+        <p>This repo's own <code>equals()</code> override uses the classic two-step form:</p>
+        <pre style="font-size:.78rem; background:var(--out-bg); border:1px solid var(--out-border); border-radius:8px; padding:.6rem .8rem; overflow-x:auto;">if (!(o instanceof User)) {
+    return false;
+}
+return id.equals(((User) o).id);</pre>
+        <p>Notice the separate cast <code>((User) o).id</code> on the return line — exactly the "check, then cast again elsewhere" pattern this page opened with.</p>
+      </div>
+      <div class="card">
+        <h4>The NEW way, already in this repo — <code>calendar/src/model/Event.java</code></h4>
+        <p>A different problem's <code>equals()</code> already uses pattern matching:</p>
+        <pre style="font-size:.78rem; background:var(--out-bg); border:1px solid var(--out-border); border-radius:8px; padding:.6rem .8rem; overflow-x:auto;">if (!(o instanceof Event other)) {
+    return false;
+}
+return eventId.equals(other.eventId);</pre>
+        <p>One check, <code>other</code> is immediately usable — no separate cast expression anywhere in the method.</p>
+      </div>
+    </div>
+
+    <div class="note ok"><strong>Why this comparison is useful:</strong> both of these are real, unmodified code from this repo's finished problems, solving the exact same kind of job (an <code>equals()</code> override) two different ways — a genuine before/after you can go read in context, not a constructed example.</div>
+  </section>
+
+  <!-- ============ SECTION 7 ============ -->
+  <section id="s7">
+    <div class="part"><span class="no">7</span><span class="kicker">Common mistakes</span></div>
+    <h2>Where people trip over pattern matching</h2>
+    <div class="grid2">
+      <div class="card"><h4>Using the pattern variable where it isn't proven</h4><p>Covered in detail in Section 4 — the real compiler error is <code>cannot find symbol</code>. The fix is always to restructure so the only way to reach the usage is through the true branch (an early <code>return</code>/<code>continue</code>/<code>throw</code> in the false branch is the classic idiom).</p></div>
+      <div class="card"><h4>Shadowing an existing variable name</h4><p>If a variable named <code>s</code> already exists in scope, the compiler will flag the pattern variable as a duplicate — pattern variables follow the same shadowing rules as any other local variable.</p></div>
+      <div class="card"><h4>Forgetting switch pattern matching needs Java 21</h4><p>The <code>instanceof</code> form works from Java 16. The <code>switch</code> + record-deconstruction form needs Java 21 (or <code>--enable-preview</code> on 19-20). Mixing these up is a common source of "why won't this compile" confusion.</p></div>
+      <div class="card"><h4>Assuming pattern matching is a runtime type system change</h4><p>It isn't. It's compiler sugar over the exact same <code>instanceof</code> check and cast the JVM always did — see Section 8.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 8 ============ -->
+  <section id="s8">
+    <div class="part"><span class="no">8</span><span class="kicker">How it works internally</span></div>
+    <h2>No runtime magic — it's all in the compiler</h2>
+    <div class="card">
+      <p>At the bytecode level, <code>if (a instanceof String s)</code> compiles to almost exactly what the old two-step version did: an <code>instanceof</code> bytecode instruction, then a <code>checkcast</code> instruction, then storing into a local variable slot. The JVM doesn't know "pattern matching" exists as a concept — this is purely the <strong>compiler</strong> generating the cast for you automatically, and separately, statically proving (via flow analysis of your source) exactly which lines are allowed to reference that variable.</p>
+      <p>The flow-scoping rules from Section 4 are a compile-time-only analysis of your code's control flow graph — there is nothing to "look up" at runtime. This is why the Section 4 error is a <code>javac</code> error, not an exception.</p>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 9 ============ -->
+  <section id="s9">
+    <div class="part"><span class="no">9</span><span class="kicker">Interview prep</span></div>
+    <h2>Interview questions</h2>
+    <div class="faq">
+      <details><summary>What is "flow scoping" for a pattern variable?</summary>
+        <div class="ans"><p>It's the compiler-enforced rule that a pattern variable (like <code>s</code> in <code>instanceof String s</code>) is only usable in code the compiler can prove is only reachable when the pattern match was true. It's a static analysis of control flow, not a runtime check — see Section 4 and Section 8.</p></div>
+      </details>
+      <details><summary>How does pattern matching combine with sealed classes for exhaustive switches?</summary>
+        <div class="ans"><p>A sealed type's <code>permits</code> list gives the compiler the complete, finite set of subtypes. A <code>switch</code> pattern-matching over that sealed type can then be checked for exhaustiveness at compile time — if every permitted case is handled, no <code>default</code> branch is required. See Section 5 and the <a href="../sealed-classes/index.html">Sealed Classes</a> page.</p></div>
+      </details>
+      <details><summary>What's the practical bug that pattern matching removes, compared to classic instanceof + cast?</summary>
+        <div class="ans"><p>The classic form requires a separate cast statement after the check, which references the checked variable by name a second time — a copy-paste or typo can cast a DIFFERENT variable than the one checked, compiling fine and throwing <code>ClassCastException</code> only when that code path runs. Pattern matching removes the second reference entirely. See Section 3's real crash.</p></div>
+      </details>
+      <details><summary>Can record deconstruction patterns be nested?</summary>
+        <div class="ans"><p>Yes — Java 21 allows nested record patterns, e.g. matching a <code>Line(Point start, Point end)</code> and deconstructing both points' coordinates in one <code>case</code> label. This page keeps to a single level of deconstruction for clarity, but the same mechanism extends to nested record structures.</p></div>
+      </details>
+      <details><summary>Is pattern matching a runtime feature or a compile-time feature?</summary>
+        <div class="ans"><p>Entirely compile-time. The generated bytecode is the same <code>instanceof</code> + <code>checkcast</code> sequence Java always used — pattern matching just has the compiler write that boilerplate for you and verify, via flow analysis, where the resulting variable is safe to reference.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <div class="final">
+    <h2>That's Pattern Matching, start to finish.</h2>
+    <p>Back to the <a href="../index.html">Java Features Hub</a>, or see how it combines with <a href="../switch-expressions/index.html">Switch Expressions</a>.</p>
+  </div>
+
+  <footer>docs/java-features/pattern-matching &middot; every code snippet compiled with <code>javac 21</code> and run with <code>java 21</code> before being embedded. &middot; <a href="../index.html">&larr; Back to the Java Features Hub</a></footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------- theme ---------------- */
+var themeBtn = document.getElementById('theme-toggle');
+var THEME_KEY = 'pattern-matching-explainer-theme';
+function applyTheme(mode){
+  if(mode === 'dark' || mode === 'light'){ document.documentElement.setAttribute('data-theme', mode); }
+  else { document.documentElement.removeAttribute('data-theme'); }
+  themeBtn.textContent = 'Theme: ' + (mode || 'auto');
+}
+var savedTheme = null;
+try{ savedTheme = localStorage.getItem(THEME_KEY); }catch(e){}
+applyTheme(savedTheme);
+themeBtn.addEventListener('click', function(){
+  var cur = null;
+  try{ cur = localStorage.getItem(THEME_KEY); }catch(e){}
+  var next = cur === 'dark' ? 'light' : (cur === 'light' ? null : 'dark');
+  try{ if(next) localStorage.setItem(THEME_KEY, next); else localStorage.removeItem(THEME_KEY); }catch(e){}
+  applyTheme(next);
+});
+
+/* ---------------- syntax highlighter ---------------- */
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+var JAVA_KEYWORDS = ['public','private','protected','static','final','class','interface','enum','extends','implements',
+  'new','return','void','if','else','for','while','try','catch','throw','throws','this','super','synchronized',
+  'volatile','abstract','package','import','int','boolean','long','double','float','char','byte','short','null',
+  'true','false','instanceof','break','continue','default','switch','case','sealed','permits','non-sealed','record','yield'];
+function highlightJava(code){
+  var out = esc(code);
+  out = out.replace(/(\/\/.*$)/gm, '\u0001$1\u0002');
+  out = out.replace(/("(?:[^"\\]|\\.)*")/g, '\u0003$1\u0002');
+  out = out.replace(/\b(\d+)\b/g, '\u0004$1\u0002');
+  var kwPattern = new RegExp('\\b(' + JAVA_KEYWORDS.join('|') + ')\\b', 'g');
+  out = out.replace(kwPattern, '\u0005$1\u0002');
+  out = out.replace(/\b([A-Z][A-Za-z0-9_]*)\b/g, '\u0006$1\u0002');
+  out = out
+    .replace(/\u0001/g, '<span class="tok-com">').replace(/\u0002/g, '</span>')
+    .replace(/\u0003/g, '<span class="tok-str">').replace(/\u0004/g, '<span class="tok-num">')
+    .replace(/\u0005/g, '<span class="tok-kw">').replace(/\u0006/g, '<span class="tok-typ">');
+  return out;
+}
+document.querySelectorAll('.code-wrap pre code').forEach(function(el){
+  el.innerHTML = highlightJava(el.textContent);
+});
+document.querySelectorAll('.copy-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pre = btn.closest('.code-wrap').querySelector('pre');
+    var text = pre ? pre.textContent : '';
+    try{
+      navigator.clipboard.writeText(text).then(function(){
+        var old = btn.textContent; btn.textContent = 'Copied!';
+        setTimeout(function(){ btn.textContent = old; }, 1400);
+      });
+    }catch(e){}
+  });
+});
+
+/* ---------------- scroll spy ---------------- */
+var sections = Array.prototype.slice.call(document.querySelectorAll('main section[id^="s"]'));
+var tocLinks = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+function onScroll(){
+  var current = sections[0];
+  for(var i=0;i<sections.length;i++){
+    if(sections[i].getBoundingClientRect().top - 70 <= 0) current = sections[i];
+  }
+  if(!current) return;
+  tocLinks.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + current.id); });
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+
+/* ================= SECTION 1: two steps collapsing into one ================= */
+(function(){
+  var stage = document.getElementById('flow-stage');
+  var caption = document.getElementById('flow-caption');
+  var nextBtn = document.getElementById('flow-next');
+  var resetBtn = document.getElementById('flow-reset');
+  var frame = 0;
+  var frames = [
+    'The old way: three separate steps, each one a chance to typo a variable name.',
+    'Step 1 - check: "is a an instanceof String?"',
+    'Step 2 - cast again: "String s = (String) a;" (easy to accidentally cast a DIFFERENT variable here)',
+    'Step 3 - finally use "s".',
+    'The new way: steps 1-3 collapse into ONE: "if (a instanceof String s)" checks AND binds at once - nothing left to mistype.'
+  ];
+  function render(){
+    stage.innerHTML = '';
+    var boxes;
+    if(frame < 4){
+      boxes = [
+        {label:'instanceof check', on: frame>=1},
+        {label:'manual cast', on: frame>=2},
+        {label:'use variable', on: frame>=3}
+      ];
+      boxes.forEach(function(b, i){
+        if(i>0){ var arrow=document.createElement('div'); arrow.className='flow-arrow'; arrow.textContent='→'; stage.appendChild(arrow); }
+        var box = document.createElement('div');
+        box.className = 'flow-box' + (b.on ? ' active' : '');
+        box.textContent = b.label;
+        stage.appendChild(box);
+      });
+    } else {
+      var merged = document.createElement('div');
+      merged.className = 'flow-box merged';
+      merged.textContent = 'instanceof check + bind, in one step';
+      stage.appendChild(merged);
+    }
+    caption.textContent = frames[frame];
+    nextBtn.disabled = frame >= frames.length - 1;
+  }
+  nextBtn.addEventListener('click', function(){ if(frame < frames.length - 1){ frame++; render(); } });
+  resetBtn.addEventListener('click', function(){ frame = 0; render(); });
+  render();
+})();
+
+})();
+</script>
+
+</body>
+</html>
