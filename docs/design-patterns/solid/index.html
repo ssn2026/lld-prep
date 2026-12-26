@@ -1,0 +1,718 @@
+<title>SOLID Principles Playbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f7f5fc; --surface: #ffffff; --surface-2: #efebf9; --fg: #1d1a2b; --muted: #615c78; --line: #e2dcf2;
+  --accent: #6d28d9; --accent-2: #c0267a;
+  --ok: #15803d; --ok-bg: #dcfce7; --bad: #be123c; --bad-bg: #ffe4ea; --warn: #92400e; --warn-bg: #fef3c7;
+  --info: #1d4ed8; --info-bg: #dbeafe;
+  --code-bg: #ffffff; --code-border: #d7d2e8; --code-fg: #24292e; --code-dim: #6a737d; --code-str:#22863a; --code-kw:#a626a4; --code-typ:#005cc5; --code-ann:#6f42c1;
+  --out-bg: #f6f8fa; --out-border: #d7d2e8; --out-fg: #1d1a2b;
+  --hero-a: #4c1d95; --hero-b: #9d174d; --hero-fg: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+    --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+    --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+    --hero-a: #3b0f7a; --hero-b: #7a1240;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+  --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+  --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+  --hero-a: #3b0f7a; --hero-b: #7a1240;
+  color-scheme: dark;
+}
+/* Code blocks intentionally stay a fixed white/light theme in both site
+   themes — readability for code snippets matters more here than matching
+   the page's light/dark mode. */
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; margin: 0; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.65rem; } h3 { font-size: 1.12rem; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.2rem; }
+ul:not(.steps) li, ol:not(.steps) li { margin-bottom: .3rem; }
+ul:not(.steps) li:last-child, ol:not(.steps) li:last-child { margin-bottom: 0; }
+code { font-family: var(--mono); font-size: .86em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+
+.wrap { max-width: 1000px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.read { max-width: 760px; }
+.muted { color: var(--muted); }
+
+.hero { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg);
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 3rem); padding-bottom: 2.5rem; }
+.hero .wrap { display: grid; gap: 1rem; }
+.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); }
+.hero p { max-width: 680px; opacity: .92; font-size: 1.06rem; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pill { font-size: .8rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); }
+
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.toc .wrap { display: flex; gap: .2rem; overflow-x: auto; padding-block: .55rem; scrollbar-width: thin; align-items:center; }
+.toc a { flex: 0 0 auto; font-size: .82rem; font-weight: 600; color: var(--muted); text-decoration: none; padding: 5px 11px; border-radius: 999px; }
+.toc a:hover, .toc a.on { background: var(--surface-2); color: var(--fg); }
+.toc .theme-btn { margin-left:auto; flex:0 0 auto; border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:999px; padding:5px 12px; font-size:.78rem; cursor:pointer; font-family:var(--body); }
+
+main { display: grid; gap: 3.5rem; padding-block: 2.5rem 4rem; }
+section { display: grid; gap: 1.1rem; scroll-margin-top: 54px; min-width: 0; }
+.part { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
+.part .no { font-family: var(--mono); font-weight: 600; font-size: .8rem; color: #fff; background: linear-gradient(120deg, var(--accent), var(--accent-2)); padding: 2px 9px; border-radius: 8px; }
+.part .kicker { font-family: var(--mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); }
+.lead { font-size: 1.04rem; color: var(--muted); }
+
+.say { border-left: 4px solid var(--accent); background: var(--surface); padding: .9rem 1.1rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: .97rem; }
+.say b { display: block; font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: .25rem; }
+.note { background: var(--warn-bg); color: var(--fg); padding: .9rem 1.1rem; border-radius: var(--radius); font-size: .95rem; }
+.note strong { color: var(--warn); }
+.note.ok { background: var(--ok-bg); } .note.ok strong { color: var(--ok); }
+.note.info { background: var(--info-bg); } .note.info strong { color: var(--info); }
+.note.bad { background: var(--bad-bg); } .note.bad strong { color: var(--bad); }
+
+.cheat { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .7rem; }
+.cheat div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem; display: grid; gap: .15rem; }
+.cheat dt { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cheat dd { margin: 0; font-weight: 600; font-size: .95rem; }
+dl { margin: 0; }
+.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .6rem; }
+.words div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem .9rem; }
+.words dt { font-weight: 700; font-family: var(--display); }
+.words dd { margin: .15rem 0 0; color: var(--muted); font-size: .92rem; }
+
+.big-idea { background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); padding: 1.1rem 1.2rem; display: grid; gap: .5rem; }
+.big-idea h3 { color: var(--accent); }
+
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .91rem; min-width: 480px; }
+th, td { text-align: left; vertical-align: top; padding: .65rem .9rem; border-bottom: 1px solid var(--line); }
+th { font-family: var(--display); font-weight: 700; background: var(--surface-2); font-size: .88rem; }
+tr:last-child td { border-bottom: 0; }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: .8rem; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .8rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; display: grid; gap: .45rem; align-content: start; min-width: 0; }
+.card h3 { font-size: 1.02rem; } .card h4 { font-size: .98rem; font-family: var(--display); }
+.card p, .card li { font-size: .93rem; color: var(--muted); }
+.card li strong, .card p strong { color: var(--fg); }
+.tag { justify-self: start; font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.tag.ok { background: var(--ok-bg); color: var(--ok); } .tag.bad { background: var(--bad-bg); color: var(--bad); } .tag.warn { background: var(--warn-bg); color: var(--warn); }
+.tagrow { display:flex; gap:.4rem; flex-wrap:wrap; }
+
+.letter-card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.1rem; display:grid; gap:.4rem; text-align:center; }
+.letter-card .big { font-family:var(--display); font-size:2.2rem; font-weight:700; background:linear-gradient(120deg, var(--accent), var(--accent-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.letter-card h3{ font-size: .98rem; }
+.letter-card p{ font-size:.86rem; color:var(--muted); }
+
+.steps { list-style: none; padding: 0; display: grid; gap: .5rem; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: .8rem; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; font-size: .94rem; }
+.steps li::before { content: counter(s); font-family: var(--mono); font-weight: 600; font-size: .8rem; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
+
+.states { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; font-family: var(--mono); font-size: .9rem; }
+.states b { padding: 5px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.states b.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+.states b.bad { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+.states span { color: var(--muted); }
+
+.code-label { font-family: var(--mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display:flex; justify-content:space-between; align-items:center; margin-bottom:.4rem; }
+.code-label button { font-family: var(--body); font-size: .72rem; font-weight:600; padding:2px 9px; border-radius:7px; border:1px solid var(--line); background:var(--surface); color:var(--muted); cursor:pointer; }
+.code-wrap{ display:grid; gap:0; }
+pre { margin: 0; background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--code-border); border-radius: var(--radius); padding: 1rem 1.1rem; overflow-x: auto; font-family: var(--mono); font-size: .82rem; line-height: 1.55; }
+pre code { white-space:pre; background:transparent; color:inherit; padding:0; border-radius:0; font-size:1em; }
+.tok-kw{color:var(--code-kw); font-weight:600;} .tok-str{color:var(--code-str);} .tok-com{color:var(--code-dim); font-style:italic;} .tok-typ{color:var(--code-typ);} .tok-num{color:var(--code-str);}
+.outblock{ margin-top:.5rem; border-radius:var(--radius); background:var(--out-bg); border:1px solid var(--out-border); padding:.8rem 1.1rem; }
+.outblock .ob-label{font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:.4rem; font-family:var(--mono);}
+.outblock pre{background:transparent; border:none; padding:0; color:var(--out-fg); font-size:.8rem;}
+.note-small{font-size:.85rem; color:var(--muted); margin-top:.4rem;}
+
+.refwrap{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.1rem;}
+.refcap{text-align:center; font-size:.9rem; color:var(--muted); margin-bottom:.6rem; min-height:1.2rem;}
+.btnrow{display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; margin-top:.8rem;}
+.kitchen{display:flex; justify-content:space-around; align-items:flex-start; gap:1.2rem; flex-wrap:wrap; min-height:140px;}
+.chef{display:flex; flex-direction:column; align-items:center; gap:.5rem; font-size:.78rem; color:var(--muted); text-align:center; max-width:150px;}
+.chef .icon{font-size:1.8rem;}
+.hat{border:1.5px solid var(--line); border-radius:8px; padding:.4rem .7rem; font-size:.72rem; font-weight:700; background:var(--surface-2); color:var(--muted); transition:all .4s ease;}
+.hat.bad{border-color:var(--bad); background:var(--bad-bg); color:var(--bad);}
+.hat.good{border-color:var(--ok); background:var(--ok-bg); color:var(--ok);}
+.hatstack{display:flex; flex-direction:column; gap:.3rem;}
+
+.stepper-head{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem;}
+.dots{display:flex; gap:.4rem;}
+.dots button{width:9px; height:9px; border-radius:50%; border:none; background:var(--line); cursor:pointer; padding:0;}
+.dots button.on{background:var(--accent); width:22px; border-radius:5px;}
+.variant-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.3rem;}
+.variant-card .vtitle{display:flex; align-items:center; gap:.6rem; flex-wrap:wrap;}
+.variant-card .vtitle h3{font-size:1.2rem;}
+.vtag{color:var(--muted); margin:.4rem 0 .9rem; font-size:.94rem;}
+.frame-count{font-size:.76rem; color:var(--muted);}
+
+button{font-family:var(--body); font-weight:600; font-size:.9rem; border-radius:10px; padding:.55rem 1rem; cursor:pointer; border:1px solid var(--line); background:var(--surface-2); color:var(--fg);}
+button.primary{background:linear-gradient(120deg, var(--accent), var(--accent-2)); color:#fff; border-color:transparent;}
+button:hover:not(:disabled){filter:brightness(1.07);}
+button:disabled{opacity:.45; cursor:not-allowed;}
+
+details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.faq { display: grid; gap: .55rem; }
+summary { cursor: pointer; padding: .8rem 1rem; font-weight: 600; list-style: none; display: flex; gap: .7rem; align-items: baseline; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; font-family: var(--mono); color: var(--accent); font-weight: 700; }
+details[open] summary::before { content: "\2212"; }
+details .ans { padding: 0 1rem 1rem 2.2rem; color: var(--muted); font-size: .95rem; display: grid; gap: .5rem; }
+details .ans strong { color: var(--fg); }
+
+.final { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); border-radius: var(--radius); padding: 1.4rem 1.5rem; display: grid; gap: .7rem; }
+.final h2 { color: var(--hero-fg); } .final p { opacity: .94; } .final a{color:#fff; text-decoration:underline;}
+footer { color: var(--muted); font-size: .85rem; padding-bottom: 3rem; }
+
+@media (max-width: 560px) { h2 { font-size: 1.4rem; } }
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Design Patterns · Design Principles · LLD interview staple</span>
+    <h1>SOLID, explained like you're hearing it for the first time</h1>
+    <p>Five letters, five habits for writing code that survives change. We start with a tangled class that causes real pain, fix it one principle at a time, then go deep enough for an interview.</p>
+    <div class="hero-meta">
+      <span class="pill">5 design principles</span>
+      <span class="pill">One real "god class" refactored live</span>
+      <span class="pill">Every snippet compiled &amp; run</span>
+      <span class="pill">How the 5 principles reinforce each other</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <div class="wrap" id="toc">
+    <a href="#s1">1 Problem</a>
+    <a href="#s2">2 Vocabulary</a>
+    <a href="#s3">3 The god class</a>
+    <a href="#s4">4 The five letters</a>
+    <a href="#s5">5 Fixing it</a>
+    <a href="#s6">6 One at a time</a>
+    <a href="#s7">7 How they connect</a>
+    <a href="#s8">8 Real usage</a>
+    <a href="#s9">9 Limitations</a>
+    <a href="#s10">10 Interview Q&amp;A</a>
+    <button class="theme-btn" id="theme-toggle" type="button">Theme: auto</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="glance">
+    <div class="part"><span class="kicker">Read this first</span></div>
+    <h2>The whole idea at a glance</h2>
+    <div class="big-idea read">
+      <h3>The one idea to remember</h3>
+      <p><strong>Each of the five letters is a different answer to "what makes this code painful to change?"</strong> SOLID isn't five separate rules to memorize — it's five angles on the same goal: classes that are easy to extend and safe to substitute, without ever needing to re-open code that already works.</p>
+    </div>
+    <dl class="cheat">
+      <div><dt>S — Single Responsibility</dt><dd>One class, one reason to change</dd></div>
+      <div><dt>O — Open/Closed</dt><dd>Open for extension, closed for modification</dd></div>
+      <div><dt>L — Liskov Substitution</dt><dd>A subtype must honor its parent's contract</dd></div>
+      <div><dt>I — Interface Segregation</dt><dd>Small, focused interfaces over one "fat" one</dd></div>
+      <div><dt>D — Dependency Inversion</dt><dd>Depend on abstractions, not concrete classes</dd></div>
+      <div><dt>Real example #1</dt><dd>parking-lot's <code>PricingStrategy</code> — OCP + DIP</dd></div>
+      <div><dt>Real example #2</dt><dd>splitwise's split strategies — OCP</dd></div>
+      <div><dt>Biggest risk</dt><dd>Over-applying it: abstraction nobody needed yet</dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ SECTION 1 ============ -->
+  <section id="s1">
+    <div class="part"><span class="no">1</span><span class="kicker">The real-world problem</span></div>
+    <h2>Why does code need "principles" at all?</h2>
+    <p class="lead read">No code yet. Just one question: what makes a class painful to work with, six months after you wrote it?</p>
+
+    <div class="card">
+      <p>Picture a tiny restaurant with one person doing everything: cooking, taking orders, running the register, and washing dishes. It technically works — one person, four hats.</p>
+      <p>Now picture a busy Friday night. A customer complains about their order. Is that a cooking problem, an order-taking problem, or a register problem? With one overloaded person, you can't even point to a cause without untangling everything they were doing at once. Click below to see what happens when the jobs get split up instead.</p>
+    </div>
+
+    <div class="refwrap">
+      <div class="refcap" id="kitchen-caption">One person, four jobs, tangled together.</div>
+      <div class="kitchen" id="kitchen-stage"></div>
+      <div class="btnrow"><button class="primary" id="kitchen-toggle" type="button">Split the jobs across four people →</button></div>
+    </div>
+
+    <div class="note ok"><strong>Why should I care?</strong> This is exactly what happens inside a class that does too much. A bug report comes in, and you can't tell which of the class's three unrelated jobs caused it without reading all three. Changing the email wording risks breaking the database save, purely because they live in the same class and share the same file. Software has a name for "one person, four tangled jobs": a <strong>God class</strong>. SOLID is five concrete habits for avoiding that.</div>
+  </section>
+
+  <!-- ============ SECTION 2 ============ -->
+  <section id="s2">
+    <div class="part"><span class="no">2</span><span class="kicker">Vocabulary</span></div>
+    <h2>A few words, in plain English, before we start</h2>
+    <p class="lead read">Every principle below leans on a handful of words. Here they are once, simply, so nothing new shows up unexplained later.</p>
+    <dl class="words">
+      <div><dt>Responsibility</dt><dd>One job a class is in charge of — and one reason it would ever need to change.</dd></div>
+      <div><dt>Coupling</dt><dd>How tightly two pieces of code depend on each other's exact details. Tight coupling means changing one forces you to touch the other.</dd></div>
+      <div><dt>Cohesion</dt><dd>How well everything inside one class belongs together. A class with high cohesion does one clear job.</dd></div>
+      <div><dt>Abstraction / interface</dt><dd>A description of WHAT something does (e.g. "can send a message"), without saying HOW — letting different concrete classes fill in the "how" differently.</dd></div>
+      <div><dt>Contract</dt><dd>The behavior callers are allowed to assume — e.g. "setWidth only changes the width." Breaking an inherited contract is where Liskov Substitution gets violated.</dd></div>
+      <div><dt>Dependency injection</dt><dd>Handing a class the objects it needs (through its constructor, usually) instead of letting it construct them itself.</dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ SECTION 3 ============ -->
+  <section id="s3">
+    <div class="part"><span class="no">3</span><span class="kicker">Without SOLID</span></div>
+    <h2>The "god class" — watch the pain, not a crash</h2>
+    <p class="lead read">This one is different from a typical bug demo: the code below doesn't crash — it runs correctly. The problem is what happens when you try to <em>change</em> or <em>test</em> it. This is a real, compiled, runnable Java program.</p>
+
+    <div class="card"><p>One class, <code>UserServiceBad</code>, validates an email, "saves" the user, and sends a welcome email — three unrelated jobs, one class.</p></div>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>SrpDemo.java — the god class</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>class UserServiceBad {
+    private final List&lt;String&gt; database = new ArrayList&lt;&gt;();
+
+    public void register(String name, String email) {
+        // reason to change #1: validation rules
+        if (!email.contains("@")) {
+            throw new IllegalArgumentException("Invalid email: " + email);
+        }
+        // reason to change #2: how/where we persist users
+        database.add(name + "&lt;" + email + "&gt;");
+        // reason to change #3: the wording/format of the welcome email
+        System.out.println("[EMAIL] Welcome, " + name + "! Sent to " + email);
+    }
+}</code></pre>
+    </div>
+
+    <div class="outblock"><div class="ob-label">Actual console output — trying to test validation alone</div><pre>Validation correctly rejected it: Invalid email: notanemail
+[EMAIL] Welcome, Bob! Sent to bob@example.com
+(Notice: testing validation also fired off a real email above - we couldn't avoid it.)</pre></div>
+
+    <div class="states"><b class="bad">Can validation be tested alone? No</b><span>— every call to register() also hits "the database" and sends a real email</span></div>
+
+    <div class="note"><strong>What just happened:</strong> we only wanted to check that <code>"notanemail"</code> gets rejected. But the moment we test a <em>valid</em> email, the same method also writes to the database and fires off an email — there's no way to exercise just the validation logic. That's the real cost of bundling three responsibilities into one class: not a crash today, but friction on every single change and every single test from now on.</div>
+  </section>
+
+  <!-- ============ SECTION 4 ============ -->
+  <section id="s4">
+    <div class="part"><span class="no">4</span><span class="kicker">Introduce SOLID</span></div>
+    <h2>The five letters, one sentence each</h2>
+    <p class="lead read">Before fixing the god class, let's name all five habits we're about to apply — one at a time, starting with the one that fixes exactly the problem above.</p>
+
+    <div class="grid3">
+      <div class="letter-card"><div class="big">S</div><h3>Single Responsibility</h3><p>One class, one reason to change.</p></div>
+      <div class="letter-card"><div class="big">O</div><h3>Open/Closed</h3><p>Open for extension, closed for modification.</p></div>
+      <div class="letter-card"><div class="big">L</div><h3>Liskov Substitution</h3><p>A subtype must behave like its parent promised.</p></div>
+      <div class="letter-card"><div class="big">I</div><h3>Interface Segregation</h3><p>Small, focused interfaces beat one "fat" one.</p></div>
+      <div class="letter-card"><div class="big">D</div><h3>Dependency Inversion</h3><p>Depend on abstractions, not concrete classes.</p></div>
+    </div>
+
+    <div class="say"><b>Simple explanation</b>SOLID is five habits, from Robert C. Martin's writing, for keeping classes easy to change safely. None of them is a hard law — each one is a lens for spotting a specific kind of pain before it bites you.</div>
+  </section>
+
+  <!-- ============ SECTION 5 ============ -->
+  <section id="s5">
+    <div class="part"><span class="no">5</span><span class="kicker">Fixing it</span></div>
+    <h2>Applying Single Responsibility, line by line</h2>
+    <p class="lead read">The fix: split the one god class into classes that each do exactly one job.</p>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>SrpDemo.java — split into one job per class</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>class UserValidator {
+    public void validate(String email) {
+        if (!email.contains("@")) {
+            throw new IllegalArgumentException("Invalid email: " + email);
+        }
+    }
+}
+
+class UserRepository {
+    private final List&lt;String&gt; database = new ArrayList&lt;&gt;();
+
+    public void save(String name, String email) {
+        database.add(name + "&lt;" + email + "&gt;");
+    }
+}
+
+class WelcomeEmailService {
+    public void send(String name, String email) {
+        System.out.println("[EMAIL] Welcome, " + name + "! Sent to " + email);
+    }
+}
+
+class UserRegistrationService {
+    private final UserValidator validator = new UserValidator();
+    private final UserRepository repository = new UserRepository();
+    private final WelcomeEmailService emailService = new WelcomeEmailService();
+
+    public void register(String name, String email) {
+        validator.validate(email);
+        repository.save(name, email);
+        emailService.send(name, email);
+    }
+}</code></pre>
+    </div>
+
+    <div class="grid2">
+      <div class="card"><h4><code>UserValidator</code></h4><p>Does exactly one job: check the email is valid. Nothing else in the program can make this class need to change, except a new validation rule.</p></div>
+      <div class="card"><h4><code>UserRepository</code> / <code>WelcomeEmailService</code></h4><p>Same idea: one job each. <code>UserRegistrationService</code> just calls all three, in order — it coordinates, it doesn't do the work itself.</p></div>
+    </div>
+
+    <div class="outblock"><div class="ob-label">Actual console output — testing the validator in total isolation</div><pre>Validation correctly rejected it: Invalid email: notanemail
+No database touched, no email sent - we tested ONLY validation.
+
+--- With SRP: the full flow still works the same ---
+[EMAIL] Welcome, Carol! Sent to carol@example.com</pre></div>
+    <div class="states"><b class="ok">Can validation be tested alone? Yes</b><span>— no database, no email, just the one rule we wanted to check</span></div>
+
+    <div class="say"><b>What to say in an interview</b>"Single Responsibility isn't about having only one method — it's about having only one <em>reason to change</em>. I look for classes doing unrelated jobs — validation, persistence, notification — and split each job into its own class with a narrow, named purpose."</div>
+  </section>
+
+  <!-- ============ SECTION 6 ============ -->
+  <section id="s6">
+    <div class="part"><span class="no">6</span><span class="kicker">The five principles</span></div>
+    <h2>One at a time</h2>
+    <p class="lead read">Now the other four, each with its own real compiled before/after. Go through them in order.</p>
+
+    <div class="stepper-head">
+      <div class="dots" id="variant-dots"></div>
+      <span class="frame-count" id="variant-counter"></span>
+    </div>
+    <div class="variant-card" id="variant-stage"></div>
+    <div class="btnrow">
+      <button id="variant-prev" type="button">← Previous</button>
+      <button class="primary" id="variant-next" type="button">Next principle →</button>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 7 ============ -->
+  <section id="s7">
+    <div class="part"><span class="no">7</span><span class="kicker">How they connect</span></div>
+    <h2>The five letters aren't independent</h2>
+    <p class="lead read">In practice, applying one principle usually sets up the next one. Here's the chain, in the order it tends to happen on a real codebase.</p>
+
+    <ol class="steps">
+      <li><span><strong>SRP</strong> keeps each class small and focused on one job.</span></li>
+      <li><span>Small, focused classes are easy to <strong>extend with a new one</strong> instead of editing an existing one — that's <strong>OCP</strong>.</span></li>
+      <li><span>Extending by adding a new class only works if the code that uses it depends on an <strong>abstraction</strong>, not a concrete class — that's <strong>DIP</strong>.</span></li>
+      <li><span>Every new class plugged in behind that abstraction must behave the way callers already expect — that's <strong>LSP</strong>, the contract that makes substitution safe.</span></li>
+      <li><span>Keeping those abstractions small and role-specific stops implementers from being forced into methods that don't apply to them — that's <strong>ISP</strong>.</span></li>
+    </ol>
+
+    <div class="note ok"><strong>Why should I care?</strong> Interviewers often ask "how do these relate?" specifically to check you understand SOLID as one coherent design habit, not five flashcards. Walking through this chain is the single best way to show that.</div>
+  </section>
+
+  <!-- ============ SECTION 8 ============ -->
+  <section id="s8">
+    <div class="part"><span class="no">8</span><span class="kicker">Real-world applications</span></div>
+    <h2>Where this shows up for real</h2>
+    <p class="lead read">Not toy examples this time — these are patterns already living in this repo's finished problems, plus classics from the Java standard library and the industry.</p>
+
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Where</th><th>Principle(s)</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>parking-lot</code>'s <code>PricingStrategy</code> / <code>SpotAssignmentStrategy</code></td><td>OCP + DIP</td><td>New pricing or assignment rules are added as new classes implementing the strategy interface — <code>ParkingLotService</code> is never edited.</td></tr>
+          <tr><td><code>splitwise</code>'s split strategies</td><td>OCP</td><td>Equal / exact / percentage splits are separate classes behind one interface — a new split type is a new class, not a new <code>if</code> branch.</td></tr>
+          <tr><td><code>stock-broker</code>'s Decorator + Adapter</td><td>OCP + DIP</td><td>New behavior wraps existing objects instead of modifying them; external broker APIs are adapted behind one interface the rest of the code depends on.</td></tr>
+          <tr><td><code>logger-service</code>'s <code>LogFormatter</code></td><td>OCP</td><td>Swapping plain-text for JSON formatting is a new class, not a rewrite of <code>LoggerService</code>.</td></tr>
+          <tr><td><code>java.util.Comparator</code></td><td>OCP</td><td>Teach <code>Collections.sort()</code> a brand new ordering without changing <code>sort()</code> itself.</td></tr>
+          <tr><td><code>java.io</code>'s <code>Reader</code> / <code>Writer</code>, SLF4J's logging facade</td><td>DIP</td><td>Code is written against the abstraction; the concrete file/network/console implementation is swapped in later.</td></tr>
+          <tr><td>Spring's constructor injection</td><td>DIP</td><td>The framework hands a class its dependencies (as interfaces) instead of the class constructing them itself — the same idea as this page's <code>MessageSender</code> example, automated.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 9 ============ -->
+  <section id="s9">
+    <div class="part"><span class="no">9</span><span class="kicker">Problems &amp; limitations</span></div>
+    <h2>Where SOLID gets misused</h2>
+    <p class="lead read">SOLID is guidance, not law. Applied without judgment, it causes its own kind of pain.</p>
+
+    <div class="grid2">
+      <div class="card"><h4>Premature abstraction</h4><p>Creating an interface with exactly one implementation "just in case" adds a layer of indirection nobody needed yet. Wait for a second real implementation before extracting the abstraction.</p></div>
+      <div class="card"><h4>The "one method per class" myth</h4><p>SRP is about <em>reasons to change</em>, not method count. A class with five methods that all serve the same one job still has a single responsibility.</p></div>
+      <div class="card"><h4>Over-applying OCP</h4><p>Not every <code>if/else</code> needs to become a strategy interface. If a list of cases genuinely never changes, a simple conditional is more readable than a family of one-line classes.</p></div>
+      <div class="card"><h4>YAGNI tension</h4><p>"You Aren't Gonna Need It" pulls against SOLID's instinct to make things extensible. The practical rule: refactor toward SOLID when a second real variation actually shows up, not speculatively.</p></div>
+    </div>
+
+    <div class="note"><strong>Common confusion:</strong> SOLID principles can pull in different directions at small scale. Splitting a tiny, stable class into five files purely to satisfy SRP/ISP on paper can make the code <em>harder</em> to follow, not easier. Judgment about the actual rate of change in your codebase matters more than mechanically satisfying all five letters everywhere.</div>
+  </section>
+
+  <!-- ============ SECTION 10 ============ -->
+  <section id="s10">
+    <div class="part"><span class="no">10</span><span class="kicker">Interview prep</span></div>
+    <h2>Interview questions</h2>
+    <p class="lead read">Everything below was already covered above — this is just the condensed, interview-ready version.</p>
+
+    <div class="faq">
+      <details><summary>What problem does Single Responsibility actually solve?</summary>
+        <div class="ans"><p>It's not about method count — it's about <em>reasons to change</em>. A class mixing validation, persistence, and notification has three unrelated reasons to be edited, and can't be tested or changed in isolation. Splitting by responsibility means a change to one concern can't accidentally break another.</p></div>
+      </details>
+      <details><summary>Give a concrete example of violating and then fixing Open/Closed.</summary>
+        <div class="ans"><p>An <code>if/else</code> chain keyed on a type string (e.g. discount by customer type) forces you to edit the same method every time a new type appears, risking the types that already worked. Replacing it with a strategy interface and one class per type means a new type is a new class — the original method is never reopened.</p></div>
+      </details>
+      <details><summary>What's the classic Liskov Substitution violation, and why is it dangerous?</summary>
+        <div class="ans"><p>Square extending Rectangle and overriding the setters to force width == height. Any code written against Rectangle's contract ("width and height are independent") silently gets the wrong answer when a Square is substituted in — not a compile error, a wrong runtime result. The fix is to stop modeling Square as a kind of Rectangle at all.</p></div>
+      </details>
+      <details><summary>Why does Interface Segregation matter if a class could just throw <code>UnsupportedOperationException</code>?</summary>
+        <div class="ans"><p>Throwing from an unwanted method hides the problem until runtime — and only if that code path actually executes. Splitting into smaller interfaces (e.g. <code>Workable</code> / <code>Eatable</code>) makes the mismatch impossible to even express: a class simply never implements a method it has no business having.</p></div>
+      </details>
+      <details><summary>How is Dependency Inversion different from dependency injection?</summary>
+        <div class="ans"><p>Dependency Inversion is the <em>principle</em>: high-level code should depend on abstractions, not concrete low-level classes. Dependency injection is one common <em>technique</em> for achieving it — handing a class its dependencies (usually through the constructor) rather than letting it construct them itself. You can follow DIP without a DI framework; a framework just automates the wiring.</p></div>
+      </details>
+      <details><summary>How do the five principles reinforce each other?</summary>
+        <div class="ans"><p>SRP produces small, focused classes. Small classes are easy to extend with a new one instead of editing (OCP), which only works if callers depend on an abstraction, not a concrete class (DIP). Every class plugged in behind that abstraction must honor the same contract (LSP) for substitution to be safe, and keeping those abstractions small and role-specific (ISP) stops implementers being forced into methods that don't apply to them.</p></div>
+      </details>
+      <details><summary>When would you deliberately NOT apply a SOLID principle?</summary>
+        <div class="ans"><p>When there's only one real implementation and no evidence a second is coming — introducing an interface "for flexibility" before it's needed adds indirection with no payoff. The practical signal is a second genuine variation actually showing up, not a hypothetical one.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <div class="final">
+    <h2>That's SOLID, start to finish.</h2>
+    <p>Back to the <a href="../tracker.html">design patterns tracker</a> to see what's next.</p>
+  </div>
+
+  <footer>docs/design-patterns/solid · every code snippet compiled with <code>javac</code> and run with <code>java</code> before being embedded.</footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------- theme ---------------- */
+var themeBtn = document.getElementById('theme-toggle');
+var THEME_KEY = 'solid-explainer-theme';
+function applyTheme(mode){
+  if(mode === 'dark' || mode === 'light'){ document.documentElement.setAttribute('data-theme', mode); }
+  else { document.documentElement.removeAttribute('data-theme'); }
+  themeBtn.textContent = 'Theme: ' + (mode || 'auto');
+}
+var savedTheme = null;
+try{ savedTheme = localStorage.getItem(THEME_KEY); }catch(e){}
+applyTheme(savedTheme);
+themeBtn.addEventListener('click', function(){
+  var cur = null;
+  try{ cur = localStorage.getItem(THEME_KEY); }catch(e){}
+  var next = cur === 'dark' ? 'light' : (cur === 'light' ? null : 'dark');
+  try{ if(next) localStorage.setItem(THEME_KEY, next); else localStorage.removeItem(THEME_KEY); }catch(e){}
+  applyTheme(next);
+});
+
+/* ---------------- syntax highlighter (tiny, regex-based, Java only) ---------------- */
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+var JAVA_KEYWORDS = ['public','private','protected','static','final','class','interface','enum','extends','implements',
+  'new','return','void','if','else','for','while','try','catch','throw','throws','this','super','synchronized',
+  'volatile','abstract','package','import','int','boolean','long','double','float','char','byte','short','null',
+  'true','false','instanceof','break','continue','default','switch','case'];
+function highlightJava(code){
+  var out = esc(code);
+  out = out.replace(/(\/\/.*$)/gm, '\u0001$1\u0002');
+  out = out.replace(/("(?:[^"\\]|\\.)*")/g, '\u0003$1\u0002');
+  out = out.replace(/\b(\d+)\b/g, '\u0004$1\u0002');
+  var kwPattern = new RegExp('\\b(' + JAVA_KEYWORDS.join('|') + ')\\b', 'g');
+  out = out.replace(kwPattern, '\u0005$1\u0002');
+  out = out.replace(/\b([A-Z][A-Za-z0-9_]*)\b/g, '\u0006$1\u0002');
+  out = out
+    .replace(/\u0001/g, '<span class="tok-com">').replace(/\u0002/g, '</span>')
+    .replace(/\u0003/g, '<span class="tok-str">').replace(/\u0004/g, '<span class="tok-num">')
+    .replace(/\u0005/g, '<span class="tok-kw">').replace(/\u0006/g, '<span class="tok-typ">');
+  return out;
+}
+document.querySelectorAll('.code-wrap pre code').forEach(function(el){
+  el.innerHTML = highlightJava(el.textContent);
+});
+document.querySelectorAll('.copy-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pre = btn.closest('.code-wrap').querySelector('pre');
+    var text = pre ? pre.textContent : '';
+    try{
+      navigator.clipboard.writeText(text).then(function(){
+        var old = btn.textContent; btn.textContent = 'Copied!';
+        setTimeout(function(){ btn.textContent = old; }, 1400);
+      });
+    }catch(e){}
+  });
+});
+
+/* ---------------- scroll spy ---------------- */
+var sections = Array.prototype.slice.call(document.querySelectorAll('main section[id^="s"]'));
+var tocLinks = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+function onScroll(){
+  var current = sections[0];
+  for(var i=0;i<sections.length;i++){
+    if(sections[i].getBoundingClientRect().top - 70 <= 0) current = sections[i];
+  }
+  if(!current) return;
+  tocLinks.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + current.id); });
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+
+/* ================= SECTION 1: one person, four hats ================= */
+(function(){
+  var stage = document.getElementById('kitchen-stage');
+  var caption = document.getElementById('kitchen-caption');
+  var toggleBtn = document.getElementById('kitchen-toggle');
+  var split = false;
+  var roles = ['Cook', 'Waiter', 'Cashier', 'Dishwasher'];
+  function render(){
+    stage.innerHTML = '';
+    if(!split){
+      var one = document.createElement('div'); one.className = 'chef';
+      var stack = document.createElement('div'); stack.className = 'hatstack';
+      roles.forEach(function(r){
+        var h = document.createElement('div'); h.className = 'hat bad'; h.textContent = r;
+        stack.appendChild(h);
+      });
+      one.innerHTML = '<div class="icon">\uD83E\uDDD1\u200D\uD83C\uDF73</div><div>One person</div>';
+      one.appendChild(stack);
+      stage.appendChild(one);
+    } else {
+      roles.forEach(function(r){
+        var person = document.createElement('div'); person.className = 'chef';
+        person.innerHTML = '<div class="icon">\uD83E\uDDD1\u200D\uD83C\uDF73</div><div>' + r + '</div>';
+        var h = document.createElement('div'); h.className = 'hat good'; h.textContent = r;
+        person.appendChild(h);
+        stage.appendChild(person);
+      });
+    }
+    caption.innerHTML = split
+      ? 'Four people, four jobs. A complaint about the bill points straight at the cashier.'
+      : 'One person, four jobs, tangled together.';
+    toggleBtn.textContent = split ? '← Back to one overloaded person' : 'Split the jobs across four people →';
+  }
+  toggleBtn.addEventListener('click', function(){ split = !split; render(); });
+  render();
+})();
+
+/* ================= SECTION 6: variant stepper ================= */
+var VARIANTS = [
+  {
+    title: 'Single Responsibility (recap)',
+    tags: ['ok:covered in Section 3-5'],
+    tag: 'One class, one reason to change.',
+    explain: [
+      'Bundling validation + persistence + notification into one class gives it three unrelated reasons to ever be edited.',
+      'The practical cost isn\'t a crash — it\'s that you can\'t test or change one responsibility without dragging the others along (see Section 3).',
+      'The fix: split by job. UserValidator / UserRepository / WelcomeEmailService each have exactly one reason to change (see Section 5).'
+    ],
+    code: '// See Section 3 for the god class, Section 5 for the fix.\nclass UserValidator { void validate(String email) { /* one job */ } }\nclass UserRepository { void save(String name, String email) { /* one job */ } }\nclass WelcomeEmailService { void send(String name, String email) { /* one job */ } }',
+    output: 'No database touched, no email sent - we tested ONLY validation.',
+    interview: '"Single Responsibility" means one reason to change, not one method. I split by job, not by line count.'
+  },
+  {
+    title: 'Open/Closed Principle',
+    tags: ['bad:violated below', 'ok:fixed below'],
+    tag: 'Open for extension, closed for modification — adding behavior should never require editing code that already works.',
+    explain: [
+      'An if/else chain keyed on a type string forces you to edit the SAME method every time a new case appears — risking the cases that already worked.',
+      'The fix: a strategy interface, one implementing class per case. Adding "VIP" is a brand new class; DiscountCalculatorGood\'s own source is never reopened.'
+    ],
+    code: 'class DiscountCalculatorBad {\n    double discountFor(String customerType, double total) {\n        if (customerType.equals("REGULAR")) return total * 0.0;\n        else if (customerType.equals("SILVER")) return total * 0.05;\n        else if (customerType.equals("GOLD")) return total * 0.10;\n        // adding VIP means editing THIS method again\n        throw new IllegalArgumentException("Unknown type");\n    }\n}\n\ninterface DiscountStrategy { double apply(double total); }\nclass GoldDiscount implements DiscountStrategy { public double apply(double total) { return total * 0.10; } }\nclass VipDiscount implements DiscountStrategy { public double apply(double total) { return total * 0.20; } } // new, no edits elsewhere\n\nclass DiscountCalculatorGood {\n    Map<String, DiscountStrategy> strategies = new HashMap<>();\n    void register(String type, DiscountStrategy s) { strategies.put(type, s); }\n    double discountFor(String type, double total) { return strategies.get(type).apply(total); }\n}',
+    output: 'GOLD discount on 200.0: 20.0\n(Adding VIP means editing discountFor() itself - the method REGULAR/SILVER/GOLD already rely on.)\n\nVIP discount on 200.0 (new type, zero existing code touched): 40.0',
+    interview: 'I look for an if/else or switch keyed on a type that keeps growing — that\'s the tell. The fix is always the same shape: an interface plus one class per case.'
+  },
+  {
+    title: 'Liskov Substitution Principle',
+    tags: ['bad:real bug below'],
+    tag: 'A subtype must be usable anywhere its parent is expected, without breaking correctness — not just compiling.',
+    explain: [
+      'Square extends Rectangle and overrides setWidth/setHeight to force width == height, "to stay a square."',
+      'Any code written against Rectangle\'s contract ("setWidth and setHeight are independent") gets a silently WRONG answer when a Square is substituted in — not a compile error, a wrong runtime result.',
+      'The fix: stop modeling Square as a kind of Rectangle. Both just implement Shape and compute their own area.'
+    ],
+    code: 'class Rectangle {\n    protected int width, height;\n    void setWidth(int w) { width = w; }\n    void setHeight(int h) { height = h; }\n    int getArea() { return width * height; }\n}\n\nclass Square extends Rectangle {\n    @Override void setWidth(int w) { width = w; height = w; } // breaks the parent\'s contract\n    @Override void setHeight(int h) { height = h; width = h; }\n}\n\nstatic void verifyArea(Rectangle r) {\n    r.setWidth(5);\n    r.setHeight(4);\n    // expects area == 20\n    System.out.println("area=" + r.getArea());\n}',
+    output: 'Rectangle: width=5, height=4 -> area=20 (expected 20)  OK\nSquare (substituted in, since it "is a" Rectangle): width=5, height=4 -> area=16 (expected 20)  WRONG!',
+    outputNote: 'This is a genuine bug, not a style complaint: code written and tested against Rectangle breaks the moment a Square is substituted in — exactly what LSP warns against.',
+    interview: 'The classic answer is Rectangle/Square. The deeper point: LSP is violated the moment a subclass overrides a method in a way that breaks an assumption callers were entitled to make — it\'s a behavioral contract, not just a type signature.'
+  },
+  {
+    title: 'Interface Segregation Principle',
+    tags: ['bad:crashes below'],
+    tag: 'Don\'t force a class to implement methods it has no business having.',
+    explain: [
+      'One "fat" Worker interface demands both work() and eat(). A RobotWorker is forced to implement eat() anyway — and it throws, because a robot can\'t eat.',
+      'The fix: split into Workable and Eatable. RobotWorker simply never implements Eatable — there is no longer any code path that could even attempt to call eat() on it.'
+    ],
+    code: 'interface WorkerBad { void work(); void eat(); }\nclass RobotWorkerBad implements WorkerBad {\n    public void work() { System.out.println("Robot is working"); }\n    public void eat() { throw new UnsupportedOperationException("Robots don\'t eat!"); }\n}\n\n// fixed:\ninterface Workable { void work(); }\ninterface Eatable { void eat(); }\nclass RobotWorkerGood implements Workable {\n    public void work() { System.out.println("Robot is working"); }\n    // no eat() - and none is expected\n}',
+    output: 'Human is working\nRobot is working\nNow let\'s make everyone eat lunch, since the interface promises eat()...\nHuman is eating lunch\nCRASHED: Robots don\'t eat!\n\n--- With ISP ---\nNo crash: the robot was never put on the "eat" list, because it never implemented Eatable.',
+    interview: 'I ask "does every implementer actually need every method on this interface?" If the answer is sometimes no, that\'s an ISP smell, usually fixed by splitting the interface along the lines of who actually needs what.'
+  },
+  {
+    title: 'Dependency Inversion Principle',
+    tags: ['ok:fixed below'],
+    tag: 'Depend on abstractions, not concrete implementations — both the high-level policy and the low-level detail should depend on the same interface.',
+    explain: [
+      'NotificationServiceBad builds its own EmailSender directly (new EmailSender()). There\'s no way to swap in SMS, or avoid "really sending" during a test, without editing this class.',
+      'The fix: depend on a MessageSender interface, handed in through the constructor. Swap RealEmailSender for SmsSender — or a FakeTestSender — with zero changes to NotificationServiceGood.'
+    ],
+    code: 'class NotificationServiceBad {\n    private final EmailSender sender = new EmailSender(); // hard-wired\n    void notifyUser(String to, String msg) { sender.send(to, msg); }\n}\n\ninterface MessageSender { void send(String to, String msg); }\nclass RealEmailSender implements MessageSender { /* ... */ }\nclass SmsSender implements MessageSender { /* ... */ }\nclass FakeTestSender implements MessageSender { /* records calls, sends nothing real */ }\n\nclass NotificationServiceGood {\n    private final MessageSender sender; // depends on the abstraction\n    NotificationServiceGood(MessageSender sender) { this.sender = sender; }\n    void notifyUser(String to, String msg) { sender.send(to, msg); }\n}',
+    output: '--- With DIP: swap the real sender for SMS, with zero changes to NotificationServiceGood ---\n[REAL EMAIL] to=bob@example.com : Your order shipped\n[SMS] to=+1-555-0100 : Your order shipped\n\n--- With DIP: test in isolation using a fake, nothing real is sent ---\n[FAKE - nothing really sent] to=test@example.com : Test message\nMessages the fake recorded: 1',
+    interview: '"Dependency Inversion" means the high-level policy owns the abstraction, and low-level details implement it — not the other way round. Dependency injection (handing in the implementation via constructor) is the usual mechanism, often automated by a framework.'
+  }
+];
+
+(function(){
+  var dotsWrap = document.getElementById('variant-dots');
+  var counter = document.getElementById('variant-counter');
+  var stage = document.getElementById('variant-stage');
+  var prevBtn = document.getElementById('variant-prev');
+  var nextBtn = document.getElementById('variant-next');
+  var vi = 0;
+
+  VARIANTS.forEach(function(_, i){
+    var d = document.createElement('button');
+    d.type = 'button';
+    d.addEventListener('click', function(){ vi = i; render(); });
+    dotsWrap.appendChild(d);
+  });
+
+  function tagHtml(tags){
+    return '<div class="tagrow">' + tags.map(function(t){
+      var parts = t.split(':'); var cls = parts[0]; var label = parts[1];
+      return '<span class="tag ' + cls + '">' + label + '</span>';
+    }).join('') + '</div>';
+  }
+
+  function render(){
+    var v = VARIANTS[vi];
+    var html = '<div class="vtitle"><h3>' + (vi+1) + '. ' + v.title + '</h3></div>' + tagHtml(v.tags);
+    html += '<p class="vtag">' + v.tag + '</p>';
+    html += '<ul style="color:var(--muted); margin:0 0 1rem; padding-left:1.2rem;">';
+    v.explain.forEach(function(p){ html += '<li style="margin-bottom:.4rem;">' + p + '</li>'; });
+    html += '</ul>';
+    html += '<div class="code-wrap"><div class="code-label"><span>' + v.title + '</span><button class="copy-btn" type="button">Copy</button></div><pre><code>' + highlightJava(v.code) + '</code></pre></div>';
+    if(v.output){
+      html += '<div class="outblock"><div class="ob-label">Actual console output</div><pre>' + esc(v.output) + '</pre></div>';
+      if(v.outputNote){ html += '<p class="note-small">' + v.outputNote + '</p>'; }
+    }
+    html += '<div class="say" style="margin-top:1rem;"><b>What to say in an interview</b>' + v.interview + '</div>';
+    stage.innerHTML = html;
+    stage.querySelector('.copy-btn').addEventListener('click', function(){
+      try{ navigator.clipboard.writeText(v.code); var b=this; var old=b.textContent; b.textContent='Copied!'; setTimeout(function(){b.textContent=old;},1400); }catch(e){}
+    });
+
+    Array.prototype.forEach.call(dotsWrap.children, function(d, i){ d.classList.toggle('on', i === vi); });
+    counter.textContent = (vi+1) + ' / ' + VARIANTS.length;
+    prevBtn.disabled = vi === 0;
+    nextBtn.textContent = vi === VARIANTS.length - 1 ? 'Back to start' : 'Next principle →';
+  }
+  prevBtn.addEventListener('click', function(){ if(vi>0){ vi--; render(); } });
+  nextBtn.addEventListener('click', function(){ vi = (vi === VARIANTS.length - 1) ? 0 : vi+1; render(); });
+  render();
+})();
+
+})();
+</script>

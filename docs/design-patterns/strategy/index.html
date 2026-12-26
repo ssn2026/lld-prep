@@ -1,0 +1,797 @@
+<title>Strategy Pattern Playbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f7f5fc; --surface: #ffffff; --surface-2: #efebf9; --fg: #1d1a2b; --muted: #615c78; --line: #e2dcf2;
+  --accent: #6d28d9; --accent-2: #c0267a;
+  --ok: #15803d; --ok-bg: #dcfce7; --bad: #be123c; --bad-bg: #ffe4ea; --warn: #92400e; --warn-bg: #fef3c7;
+  --info: #1d4ed8; --info-bg: #dbeafe;
+  --code-bg: #ffffff; --code-border: #d7d2e8; --code-fg: #24292e; --code-dim: #6a737d; --code-str:#22863a; --code-kw:#a626a4; --code-typ:#005cc5; --code-ann:#6f42c1;
+  --out-bg: #f6f8fa; --out-border: #d7d2e8; --out-fg: #1d1a2b;
+  --hero-a: #4c1d95; --hero-b: #9d174d; --hero-fg: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+    --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+    --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+    --hero-a: #3b0f7a; --hero-b: #7a1240;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+  --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+  --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+  --hero-a: #3b0f7a; --hero-b: #7a1240;
+  color-scheme: dark;
+}
+/* Code blocks intentionally stay a fixed white/light theme in both site
+   themes — readability for code snippets matters more here than matching
+   the page's light/dark mode. */
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; margin: 0; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.65rem; } h3 { font-size: 1.12rem; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.2rem; }
+ul:not(.steps) li, ol:not(.steps) li { margin-bottom: .3rem; }
+ul:not(.steps) li:last-child, ol:not(.steps) li:last-child { margin-bottom: 0; }
+code { font-family: var(--mono); font-size: .86em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+
+.wrap { max-width: 1000px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.read { max-width: 760px; }
+.muted { color: var(--muted); }
+
+.hero { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg);
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 3rem); padding-bottom: 2.5rem; }
+.hero .wrap { display: grid; gap: 1rem; }
+.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); }
+.hero p { max-width: 680px; opacity: .92; font-size: 1.06rem; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pill { font-size: .8rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); }
+
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.toc .wrap { display: flex; gap: .2rem; overflow-x: auto; padding-block: .55rem; scrollbar-width: thin; align-items:center; }
+.toc a { flex: 0 0 auto; font-size: .82rem; font-weight: 600; color: var(--muted); text-decoration: none; padding: 5px 11px; border-radius: 999px; }
+.toc a:hover, .toc a.on { background: var(--surface-2); color: var(--fg); }
+.toc .theme-btn { margin-left:auto; flex:0 0 auto; border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:999px; padding:5px 12px; font-size:.78rem; cursor:pointer; font-family:var(--body); }
+
+main { display: grid; gap: 3.5rem; padding-block: 2.5rem 4rem; }
+section { display: grid; gap: 1.1rem; scroll-margin-top: 54px; min-width: 0; }
+.part { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
+.part .no { font-family: var(--mono); font-weight: 600; font-size: .8rem; color: #fff; background: linear-gradient(120deg, var(--accent), var(--accent-2)); padding: 2px 9px; border-radius: 8px; }
+.part .kicker { font-family: var(--mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); }
+.lead { font-size: 1.04rem; color: var(--muted); }
+
+.say { border-left: 4px solid var(--accent); background: var(--surface); padding: .9rem 1.1rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: .97rem; }
+.say b { display: block; font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: .25rem; }
+.note { background: var(--warn-bg); color: var(--fg); padding: .9rem 1.1rem; border-radius: var(--radius); font-size: .95rem; }
+.note strong { color: var(--warn); }
+.note.ok { background: var(--ok-bg); } .note.ok strong { color: var(--ok); }
+.note.info { background: var(--info-bg); } .note.info strong { color: var(--info); }
+.note.bad { background: var(--bad-bg); } .note.bad strong { color: var(--bad); }
+
+.cheat { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .7rem; }
+.cheat div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem; display: grid; gap: .15rem; }
+.cheat dt { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cheat dd { margin: 0; font-weight: 600; font-size: .95rem; }
+dl { margin: 0; }
+.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .6rem; }
+.words div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem .9rem; }
+.words dt { font-weight: 700; font-family: var(--display); }
+.words dd { margin: .15rem 0 0; color: var(--muted); font-size: .92rem; }
+
+.big-idea { background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); padding: 1.1rem 1.2rem; display: grid; gap: .5rem; }
+.big-idea h3 { color: var(--accent); }
+
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .91rem; min-width: 480px; }
+th, td { text-align: left; vertical-align: top; padding: .65rem .9rem; border-bottom: 1px solid var(--line); }
+th { font-family: var(--display); font-weight: 700; background: var(--surface-2); font-size: .88rem; }
+tr:last-child td { border-bottom: 0; }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: .8rem; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .8rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; display: grid; gap: .45rem; align-content: start; min-width: 0; }
+.card h3 { font-size: 1.02rem; } .card h4 { font-size: .98rem; font-family: var(--display); }
+.card p, .card li { font-size: .93rem; color: var(--muted); }
+.card li strong, .card p strong { color: var(--fg); }
+.tag { justify-self: start; font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.tag.ok { background: var(--ok-bg); color: var(--ok); } .tag.bad { background: var(--bad-bg); color: var(--bad); } .tag.warn { background: var(--warn-bg); color: var(--warn); }
+.tagrow { display:flex; gap:.4rem; flex-wrap:wrap; }
+
+.letter-card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.1rem; display:grid; gap:.4rem; text-align:center; }
+.letter-card .big { font-family:var(--display); font-size:2.2rem; font-weight:700; background:linear-gradient(120deg, var(--accent), var(--accent-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.letter-card h3{ font-size: .98rem; }
+.letter-card p{ font-size:.86rem; color:var(--muted); }
+
+.steps { list-style: none; padding: 0; display: grid; gap: .5rem; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: .8rem; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; font-size: .94rem; }
+.steps li::before { content: counter(s); font-family: var(--mono); font-weight: 600; font-size: .8rem; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
+
+.states { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; font-family: var(--mono); font-size: .9rem; }
+.states b { padding: 5px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.states b.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+.states b.bad { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+.states span { color: var(--muted); }
+
+.code-label { font-family: var(--mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display:flex; justify-content:space-between; align-items:center; margin-bottom:.4rem; }
+.code-label button { font-family: var(--body); font-size: .72rem; font-weight:600; padding:2px 9px; border-radius:7px; border:1px solid var(--line); background:var(--surface); color:var(--muted); cursor:pointer; }
+.code-wrap{ display:grid; gap:0; }
+pre { margin: 0; background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--code-border); border-radius: var(--radius); padding: 1rem 1.1rem; overflow-x: auto; font-family: var(--mono); font-size: .82rem; line-height: 1.55; }
+pre code { white-space:pre; background:transparent; color:inherit; padding:0; border-radius:0; font-size:1em; }
+.tok-kw{color:var(--code-kw); font-weight:600;} .tok-str{color:var(--code-str);} .tok-com{color:var(--code-dim); font-style:italic;} .tok-typ{color:var(--code-typ);} .tok-num{color:var(--code-str);}
+.outblock{ margin-top:.5rem; border-radius:var(--radius); background:var(--out-bg); border:1px solid var(--out-border); padding:.8rem 1.1rem; }
+.outblock .ob-label{font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:.4rem; font-family:var(--mono);}
+.outblock pre{background:transparent; border:none; padding:0; color:var(--out-fg); font-size:.8rem;}
+.note-small{font-size:.85rem; color:var(--muted); margin-top:.4rem;}
+
+.refwrap{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.1rem;}
+.refcap{text-align:center; font-size:.9rem; color:var(--muted); margin-bottom:.6rem; min-height:1.2rem;}
+.btnrow{display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; margin-top:.8rem;}
+.commute{display:flex; flex-direction:column; align-items:center; gap:.6rem; min-height:110px; justify-content:center;}
+.commute .icon{font-size:2.6rem;}
+.commute .fare{font-family:var(--mono); font-weight:700; font-size:1.15rem; color:var(--accent);}
+.mode-btn{border:1.5px solid var(--line); background:var(--surface-2); color:var(--muted); border-radius:10px; padding:.5rem 1rem; font-weight:700; cursor:pointer;}
+.mode-btn.on{border-color:var(--accent); background:linear-gradient(120deg, var(--accent), var(--accent-2)); color:#fff;}
+
+.stepper-head{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem;}
+.dots{display:flex; gap:.4rem;}
+.dots button{width:9px; height:9px; border-radius:50%; border:none; background:var(--line); cursor:pointer; padding:0;}
+.dots button.on{background:var(--accent); width:22px; border-radius:5px;}
+.variant-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.3rem;}
+.variant-card .vtitle{display:flex; align-items:center; gap:.6rem; flex-wrap:wrap;}
+.variant-card .vtitle h3{font-size:1.2rem;}
+.vtag{color:var(--muted); margin:.4rem 0 .9rem; font-size:.94rem;}
+.frame-count{font-size:.76rem; color:var(--muted);}
+
+button{font-family:var(--body); font-weight:600; font-size:.9rem; border-radius:10px; padding:.55rem 1rem; cursor:pointer; border:1px solid var(--line); background:var(--surface-2); color:var(--fg);}
+button.primary{background:linear-gradient(120deg, var(--accent), var(--accent-2)); color:#fff; border-color:transparent;}
+button:hover:not(:disabled){filter:brightness(1.07);}
+button:disabled{opacity:.45; cursor:not-allowed;}
+
+details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.faq { display: grid; gap: .55rem; }
+summary { cursor: pointer; padding: .8rem 1rem; font-weight: 600; list-style: none; display: flex; gap: .7rem; align-items: baseline; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; font-family: var(--mono); color: var(--accent); font-weight: 700; }
+details[open] summary::before { content: "\2212"; }
+details .ans { padding: 0 1rem 1rem 2.2rem; color: var(--muted); font-size: .95rem; display: grid; gap: .5rem; }
+details .ans strong { color: var(--fg); }
+
+.final { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); border-radius: var(--radius); padding: 1.4rem 1.5rem; display: grid; gap: .7rem; }
+.final h2 { color: var(--hero-fg); } .final p { opacity: .94; } .final a{color:#fff; text-decoration:underline;}
+footer { color: var(--muted); font-size: .85rem; padding-bottom: 3rem; }
+
+@media (max-width: 560px) { h2 { font-size: 1.4rem; } }
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Design Patterns · Behavioral Pattern · LLD interview staple</span>
+    <h1>Strategy, explained like you're hearing it for the first time</h1>
+    <p>One object, swappable behavior. We hard-wire a ride-fare calculator until it hurts, fix it so the SAME booking can change its pricing rule mid-flight, then see it already living in two of this repo's own solved problems.</p>
+    <div class="hero-meta">
+      <span class="pill">Swap behavior, not the object</span>
+      <span class="pill">4 real implementation styles</span>
+      <span class="pill">Every snippet compiled &amp; run</span>
+      <span class="pill">2 real repo case studies, before &amp; after</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <div class="wrap" id="toc">
+    <a href="#s1">1 Problem</a>
+    <a href="#s2">2 Vocabulary</a>
+    <a href="#s3">3 Without Strategy</a>
+    <a href="#s4">4 Introduce it</a>
+    <a href="#s5">5 Read the code</a>
+    <a href="#s6">6 Implementations</a>
+    <a href="#s7">7 Internals</a>
+    <a href="#s8">8 Real usage</a>
+    <a href="#s9">9 Limitations</a>
+    <a href="#s10">10 Interview Q&amp;A</a>
+    <button class="theme-btn" id="theme-toggle" type="button">Theme: auto</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="glance">
+    <div class="part"><span class="kicker">Read this first</span></div>
+    <h2>The whole idea at a glance</h2>
+    <div class="big-idea read">
+      <h3>The one idea to remember</h3>
+      <p><strong>Strategy swaps out ONE piece of behavior on an object, at runtime, without replacing the object itself.</strong> The object (a ride booking, a shopping cart, a sort routine) stays exactly the same — only the algorithm it delegates one job to changes, by handing it a different small object that implements the same interface.</p>
+    </div>
+    <dl class="cheat">
+      <div><dt>Strategy swaps</dt><dd>Behavior on an existing object, at runtime</dd></div>
+      <div><dt>Factory swaps</dt><dd>Which object gets created in the first place (different pattern — see next page)</dd></div>
+      <div><dt>vs State pattern</dt><dd>A State decides its own next state; a Strategy is passive — outside code swaps it</dd></div>
+      <div><dt>Core demo</dt><dd>Ride-fare calculator — Normal / Pool / Premium, swapped mid-ride</dd></div>
+      <div><dt>Real example #1</dt><dd>parking-lot's <code>PricingStrategy</code></dd></div>
+      <div><dt>Real example #2</dt><dd>splitwise's <code>SplitStrategy</code></dd></div>
+      <div><dt>4 ways to implement it</dt><dd>Interface+class, enum, lambda, registry</dd></div>
+      <div><dt>Biggest risk</dt><dd>A new class for every trivial variant, when an if/else was fine</dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ SECTION 1 ============ -->
+  <section id="s1">
+    <div class="part"><span class="no">1</span><span class="kicker">The real-world problem</span></div>
+    <h2>Why would anything need to swap behavior while it's running?</h2>
+    <p class="lead read">No code yet. Just a question: can the SAME plan change how it gets done, without becoming a different plan?</p>
+
+    <div class="card">
+      <p>Think about your commute to work. "Getting to work" is one plan — same you, same starting point, same destination. But HOW you get there can change: you might normally drive, but today the car won't start, so you bike instead. Or you're biking and it starts raining, so you call a taxi halfway there.</p>
+      <p>Notice what did <em>not</em> change: it's still the same commute, the same trip, the same person going to the same office. Only the METHOD of getting there swapped. Try it below.</p>
+    </div>
+
+    <div class="refwrap">
+      <div class="refcap" id="commute-caption">Today's commute is currently using: Drive</div>
+      <div class="commute" id="commute-stage"></div>
+      <div class="btnrow" id="commute-buttons"></div>
+    </div>
+
+    <div class="note ok"><strong>Why should I care?</strong> Software has the exact same shape all the time: "calculate this ride's fare," "sort this list," "save this file" are all ONE job that can be done several different ways. If that job is hard-wired with an if/else baked into one method, the object doing that job can never swap approaches without being torn down and rebuilt. Strategy is the fix: pull the "how" out into its own small, swappable object.</div>
+  </section>
+
+  <!-- ============ SECTION 2 ============ -->
+  <section id="s2">
+    <div class="part"><span class="no">2</span><span class="kicker">Vocabulary</span></div>
+    <h2>A few words, in plain English, before we start</h2>
+    <p class="lead read">A handful of words come up constantly when people explain Strategy. Here they are once, simply.</p>
+    <dl class="words">
+      <div><dt>Algorithm / behavior</dt><dd>One specific way of doing a job — e.g. "how to calculate this fare," as opposed to the fare itself.</dd></div>
+      <div><dt>Context</dt><dd>The object that HAS the job to do (e.g. the ride booking) but doesn't do it itself — it hands the work to whichever strategy it's currently holding.</dd></div>
+      <div><dt>Interchangeable</dt><dd>Any strategy implementing the same interface can be swapped in for any other, and the context can't tell the difference except by the result.</dd></div>
+      <div><dt>Composition over inheritance</dt><dd>The context HOLDS A REFERENCE to a strategy object (composition), instead of inheriting one fixed behavior through a class hierarchy.</dd></div>
+      <div><dt>Runtime</dt><dd>While the program is actually running — as opposed to being fixed when the code was written or compiled. Strategy swaps happen at runtime.</dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ SECTION 3 ============ -->
+  <section id="s3">
+    <div class="part"><span class="no">3</span><span class="kicker">Without Strategy</span></div>
+    <h2>A ride-fare calculator that can't change its mind</h2>
+    <p class="lead read">A real, compiled Java program. A promo kicks in mid-ride, and the booking has no way to actually switch pricing rules on itself.</p>
+
+    <div class="card"><p>A <code>RideBookingBad</code> is built with a fixed <code>rideType</code> string, and a <code>FareCalculatorBad</code> branches on that string every time a fare is needed.</p></div>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>WithoutStrategyDemo.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>class FareCalculatorBad {
+    double calculateFare(String rideType, double distanceKm) {
+        if (rideType.equals("NORMAL")) {
+            return 50 + distanceKm * 12;
+        } else if (rideType.equals("POOL")) {
+            return 30 + distanceKm * 8;
+        } else if (rideType.equals("PREMIUM")) {
+            return 80 + distanceKm * 20;
+        }
+        throw new IllegalArgumentException("Unknown ride type: " + rideType);
+    }
+}
+
+class RideBookingBad {
+    private final String rideType;
+    private final FareCalculatorBad calculator = new FareCalculatorBad();
+
+    RideBookingBad(String rideType) {
+        this.rideType = rideType;
+    }
+
+    double getFare(double distanceKm) {
+        return calculator.calculateFare(rideType, distanceKm);
+    }
+}</code></pre>
+    </div>
+
+    <div class="outblock"><div class="ob-label">Actual console output — a promo kicks in mid-ride</div><pre>Booked as NORMAL, fare for 10km: 170.0
+A promo just kicked in: this ride should now be priced as PREMIUM.
+Forced workaround - call the calculator directly again with a new string: 280.0
+(Notice: ride.getFare(10) above still silently returns the OLD NORMAL price - nothing on the ride object itself changed.)
+Re-reading ride.getFare(10): 170.0</pre></div>
+
+    <div class="states"><b class="bad">Can the SAME booking switch pricing rules? No</b><span>— rideType is baked in at construction; "switching" means a second, disconnected call site</span></div>
+
+    <div class="note"><strong>What just happened:</strong> <code>rideType</code> is a plain field set once in the constructor. There is no clean way to tell this one <code>RideBookingBad</code> object "use PREMIUM pricing from now on" — the best anyone can do is call the calculator again from somewhere else with a different string, which silently drifts out of sync with what <code>ride.getFare()</code> itself returns. The object's behavior and the object's identity are welded together.</div>
+  </section>
+
+  <!-- ============ SECTION 4 ============ -->
+  <section id="s4">
+    <div class="part"><span class="no">4</span><span class="kicker">Introduce Strategy</span></div>
+    <h2>Pull the "how" out into its own object</h2>
+    <p class="lead read">Three moves turn the fixed calculator into something swappable.</p>
+
+    <ol class="steps">
+      <li><span>Define an interface for the behavior — e.g. <code>FareStrategy</code> with one method, <code>calculateFare(distanceKm)</code>.</span></li>
+      <li><span>Put each variant algorithm in its own small class implementing that interface — <code>NormalFareStrategy</code>, <code>PoolFareStrategy</code>, <code>PremiumFareStrategy</code>.</span></li>
+      <li><span>Give the context (<code>RideBookingGood</code>) a field of that interface type, settable through a constructor AND a setter — so it can be swapped after the object already exists.</span></li>
+    </ol>
+
+    <div class="say"><b>Simple explanation</b>Strategy is just: take the one part of a class that varies, name an interface for it, and let the class hold a reference to whichever implementation it's currently using. Swapping behavior becomes as simple as reassigning that one reference.</div>
+  </section>
+
+  <!-- ============ SECTION 5 ============ -->
+  <section id="s5">
+    <div class="part"><span class="no">5</span><span class="kicker">Read the code</span></div>
+    <h2>The fix, line by line</h2>
+    <p class="lead read">Same ride-fare scenario, now with a swappable strategy field.</p>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>WithStrategyDemo.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>interface FareStrategy {
+    double calculateFare(double distanceKm);
+}
+
+class NormalFareStrategy implements FareStrategy {
+    public double calculateFare(double distanceKm) { return 50 + distanceKm * 12; }
+}
+
+class PremiumFareStrategy implements FareStrategy {
+    public double calculateFare(double distanceKm) { return 80 + distanceKm * 20; }
+}
+
+class RideBookingGood {
+    private FareStrategy fareStrategy; // can be reassigned - this is the whole point
+
+    RideBookingGood(FareStrategy fareStrategy) {
+        this.fareStrategy = fareStrategy;
+    }
+
+    void setFareStrategy(FareStrategy fareStrategy) {
+        this.fareStrategy = fareStrategy;
+    }
+
+    double getFare(double distanceKm) {
+        return fareStrategy.calculateFare(distanceKm);
+    }
+}</code></pre>
+    </div>
+
+    <div class="grid2">
+      <div class="card"><h4><code>FareStrategy</code></h4><p>The interface is the CONTRACT: "whatever you are, you can compute a fare for a distance." <code>RideBookingGood</code> only ever talks to this interface — never to a specific concrete class.</p></div>
+      <div class="card"><h4><code>setFareStrategy(...)</code></h4><p>This one method is the entire fix. It lets outside code reassign which concrete algorithm this <em>same</em> object delegates to, at any point after construction — including mid-ride.</p></div>
+    </div>
+
+    <div class="outblock"><div class="ob-label">Actual console output — swapping the SAME booking's pricing rule</div><pre>Booked as NORMAL, fare for 10km: 170.0
+A promo just kicked in: switch this SAME booking to PREMIUM pricing.
+Re-reading ride.getFare(10) on the SAME object: 280.0
+(No new object, no second call site to keep in sync - one booking, one swap.)</pre></div>
+    <div class="states"><b class="ok">Can the SAME booking switch pricing rules? Yes</b><span>— one call to setFareStrategy(), same object, new behavior</span></div>
+
+    <div class="say"><b>What to say in an interview</b>"Strategy encapsulates an algorithm behind an interface and lets the object using it hold a reference that can be swapped at runtime. The key signal I look for is a class whose behavior needs to change independently of its identity — the object stays the same, only the 'how' changes."</div>
+  </section>
+
+  <!-- ============ SECTION 6 ============ -->
+  <section id="s6">
+    <div class="part"><span class="no">6</span><span class="kicker">Implementation variants</span></div>
+    <h2>Four real ways to write this in Java</h2>
+    <p class="lead read">Same ride-fare example, four different Java idioms for "a swappable behavior." Go through them in order.</p>
+
+    <div class="stepper-head">
+      <div class="dots" id="variant-dots"></div>
+      <span class="frame-count" id="variant-counter"></span>
+    </div>
+    <div class="variant-card" id="variant-stage"></div>
+    <div class="btnrow">
+      <button id="variant-prev" type="button">← Previous</button>
+      <button class="primary" id="variant-next" type="button">Next variant →</button>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 7 ============ -->
+  <section id="s7">
+    <div class="part"><span class="no">7</span><span class="kicker">How it works internally</span></div>
+    <h2>What a "swap" actually is, under the hood</h2>
+    <p class="lead read">No threads here — the interesting internals are about references and dynamic dispatch.</p>
+
+    <div class="grid2">
+      <div class="card"><h4>Composition, not inheritance</h4><p><code>RideBookingGood</code> does not extend <code>NormalFareStrategy</code> or any fare class — it just HOLDS a reference to one. This is "composition over inheritance": behavior is borrowed through a field, not baked in through a class hierarchy, which is exactly what makes it reassignable.</p></div>
+      <div class="card"><h4>Dynamic dispatch</h4><p>When <code>fareStrategy.calculateFare(...)</code> runs, the JVM looks at the ACTUAL class of the object <code>fareStrategy</code> currently points to (not its declared interface type) to decide which <code>calculateFare</code> body to run. This lookup — a virtual method call — is how the exact same line of code in <code>RideBookingGood</code> can produce different results depending on what was last assigned.</p></div>
+      <div class="card"><h4>Swapping is O(1)</h4><p><code>setFareStrategy(newStrategy)</code> only reassigns a reference — a pointer-sized write. No data is copied, no old strategy object needs to be touched; it simply becomes eligible for garbage collection if nothing else references it.</p></div>
+      <div class="card"><h4>No reflection, no magic</h4><p>Unlike some other patterns, Strategy needs nothing exotic — no reflection, no annotations, no bytecode tricks. It's a field of an interface type and a setter. That simplicity is part of why it's one of the first patterns taught.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 8 ============ -->
+  <section id="s8">
+    <div class="part"><span class="no">8</span><span class="kicker">Real-world applications</span></div>
+    <h2>Where this already lives in this repo</h2>
+    <p class="lead read">Two real, finished problems in this repo use Strategy for exactly the reason Section 3 demonstrated. Each one gets the full before/after treatment.</p>
+
+    <h3>Case study 1 — parking-lot's pricing</h3>
+    <div class="card"><p><strong>In plain English:</strong> a parking lot charges different people differently. Someone parking for a couple of hours pays by the hour. Someone with a monthly pass pays one flat amount no matter how long they stay. The lot's owners might add more pricing schemes later (a cheaper weekend flat rate, say) and don't want to touch the billing code that already works for the schemes already in use.</p></div>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>Reconstructed: parking-lot's billing WITHOUT a strategy</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>class PricingCalculatorBad {
+    double calculateFee(String scheme, String vehicleType, long billedHours) {
+        if (scheme.equals("HOURLY")) {
+            double rate = vehicleType.equals("CAR") ? 20.0 : vehicleType.equals("TRUCK") ? 50.0 : 10.0;
+            return billedHours * rate;
+        } else if (scheme.equals("FLAT")) {
+            return vehicleType.equals("CAR") ? 50.0 : vehicleType.equals("TRUCK") ? 100.0 : 30.0;
+        }
+        // Management wants a new WEEKEND_FLAT scheme. That means coming back
+        // into THIS method and adding a third branch, next to HOURLY/FLAT
+        // which already work fine.
+        throw new IllegalArgumentException("Unknown pricing scheme: " + scheme);
+    }
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Actual console output</div><pre>HOURLY, CAR, 3 billed hours: 60.0
+FLAT, CAR: 50.0
+(To add a WEEKEND_FLAT scheme, we must edit calculateFee() again - the same method HOURLY and FLAT already depend on.)</pre></div>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>Real code: parking-lot/src/strategy/PricingStrategy.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>public interface PricingStrategy {
+    double calculateFee(Ticket ticket);
+}</code></pre>
+    </div>
+    <div class="code-wrap">
+      <div class="code-label"><span>Real code: parking-lot/src/strategy/HourlyPricingStrategy.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>public class HourlyPricingStrategy implements PricingStrategy {
+
+    private final Map&lt;VehicleType, Double&gt; hourlyRate = Map.of(
+            VehicleType.MOTORCYCLE, 10.0,
+            VehicleType.CAR, 20.0,
+            VehicleType.TRUCK, 50.0
+    );
+
+    @Override
+    public double calculateFee(Ticket ticket) {
+        Duration parked = Duration.between(ticket.getEntryTime(), ticket.getExitTime());
+        long minutes = Math.max(parked.toMinutes(), 0);
+        long billedHours = Math.max(1, (long) Math.ceil(minutes / 60.0));
+        double rate = hourlyRate.get(ticket.getVehicle().getType());
+        return billedHours * rate;
+    }
+}</code></pre>
+    </div>
+    <div class="note ok"><strong>Why it helps:</strong> <code>FlatRatePricingStrategy</code> sits right next to this as a second, completely independent class implementing the same <code>PricingStrategy</code> interface. A future <code>WeekendFlatPricingStrategy</code> would be a third — <code>HourlyPricingStrategy</code>'s code above is never reopened to add it.</div>
+
+    <h3>Case study 2 — splitwise's expense splitting</h3>
+    <div class="card"><p><strong>In plain English:</strong> when a group of friends splits a restaurant bill, sometimes everyone pays an equal share. Sometimes people already know the exact amount they owe (maybe one person ordered something pricier) and type that in directly. Sometimes it's split by percentage — one friend agrees to cover 40% because they had more drinks. The app needs to compute everyone's share differently depending on which of these rules the group picked for that one expense.</p></div>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>Reconstructed: splitwise's splitting WITHOUT a strategy</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>class ExpenseSplitterBad {
+    List&lt;Double&gt; computeSplits(String splitType, double totalAmount, int participantCount, Map&lt;Integer, Double&gt; shareInputs) {
+        List&lt;Double&gt; shares = new ArrayList&lt;&gt;();
+        if (splitType.equals("EQUAL")) {
+            double base = totalAmount / participantCount;
+            for (int i = 0; i < participantCount; i++) shares.add(base);
+        } else if (splitType.equals("EXACT")) {
+            double sum = 0;
+            for (int i = 0; i < participantCount; i++) {
+                double share = shareInputs.get(i);
+                shares.add(share);
+                sum += share;
+            }
+            if (Math.abs(sum - totalAmount) > 0.01) {
+                throw new IllegalArgumentException("Exact shares don't add up to the total");
+            }
+        }
+        // Someone now wants "split by percentage" - a THIRD branch bolted onto
+        // this same method, duplicating the summing/validation EXACT already has.
+        else {
+            throw new IllegalArgumentException("Unsupported split type: " + splitType);
+        }
+        return shares;
+    }
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Actual console output</div><pre>EQUAL split of 90.0 across 3 people: [30.0, 30.0, 30.0]
+(Adding PERCENT means editing computeSplits() again, duplicating the validation EXACT already has.)
+Not supported yet: Unsupported split type: PERCENT</pre></div>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>Real code: splitwise/src/strategy/SplitStrategy.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>public interface SplitStrategy {
+    List&lt;Split&gt; computeSplits(double totalAmount, List&lt;User&gt; participants, Map&lt;String, Double&gt; shareInputs);
+}</code></pre>
+    </div>
+    <div class="code-wrap">
+      <div class="code-label"><span>Real code: splitwise/src/strategy/PercentSplitStrategy.java (excerpt)</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>public class PercentSplitStrategy implements SplitStrategy {
+
+    private static final double EPSILON = 0.01;
+
+    @Override
+    public List&lt;Split&gt; computeSplits(double totalAmount, List&lt;User&gt; participants, Map&lt;String, Double&gt; shareInputs) {
+        double percentSum = 0;
+        for (User user : participants) {
+            Double pct = shareInputs.get(user.getId());
+            if (pct == null) {
+                throw new InvalidSplitException("Missing percentage for user " + user.getName());
+            }
+            percentSum += pct;
+        }
+        if (Math.abs(percentSum - 100.0) > EPSILON) {
+            throw new InvalidSplitException("Percentages sum to " + percentSum + " but must sum to 100");
+        }
+        // ...splits the remainder across participants, last one absorbs rounding
+    }
+}</code></pre>
+    </div>
+    <div class="note ok"><strong>Why it helps:</strong> <code>EqualSplitStrategy</code>, <code>ExactSplitStrategy</code>, and <code>PercentSplitStrategy</code> each implement <code>SplitStrategy</code> independently. <code>SplitStrategyFactory</code> (the next pattern on this tracker) decides which one to hand back — Strategy and Factory pairing up exactly the way Section 9 below sets up.</div>
+
+    <div class="say"><b>Also seen in the wild</b><code>Comparator</code> passed into <code>Collections.sort()</code> or <code>List.sort()</code> — the sort algorithm stays fixed, only the ordering rule is swappable. Spring's <code>PlatformTransactionManager</code> lets the same transactional service code run against different transaction strategies. Payment gateway SDKs commonly expose one <code>PaymentProcessor</code> interface with Stripe/PayPal/etc. implementations plugged in behind it.</div>
+  </section>
+
+  <!-- ============ SECTION 9 ============ -->
+  <section id="s9">
+    <div class="part"><span class="no">9</span><span class="kicker">Problems &amp; limitations</span></div>
+    <h2>Where Strategy gets overused</h2>
+
+    <div class="grid2">
+      <div class="card"><h4>Strategy-class explosion</h4><p>A new class for every tiny variant can mean more files than value, especially when a variant is one line of logic that never changes. If there are only ever two fixed cases, a simple <code>if/else</code> can be clearer.</p></div>
+      <div class="card"><h4>Something still has to choose</h4><p>Strategy solves "how do I swap behavior" but not "who decides which strategy to use." That decision usually lands on a Factory, a config lookup, or client code — Strategy and Factory are frequently used together for exactly this reason.</p></div>
+      <div class="card"><h4>Overkill for one-off behavior</h4><p>If a behavior is only ever going to have ONE implementation, pulling it behind an interface "for flexibility" is premature abstraction — the same trap covered on the SOLID principles page.</p></div>
+      <div class="card"><h4>Shared state between strategies</h4><p>If different strategies need to share mutable state with the context, the clean "just swap the reference" story gets messier — worth checking whether the shared state should live on the context instead of being duplicated per strategy.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 10 ============ -->
+  <section id="s10">
+    <div class="part"><span class="no">10</span><span class="kicker">Interview prep</span></div>
+    <h2>Interview questions</h2>
+
+    <div class="faq">
+      <details><summary>How is Strategy different from the State pattern? They look identical.</summary>
+        <div class="ans"><p>Structurally they're nearly the same: a context holds a reference to an interchangeable object. The real difference is WHO decides to switch and WHY. A <strong>State</strong> object typically triggers its own transition to the next state as a side effect of handling a request (e.g. a <code>VendingMachineIdleState</code> switches the machine into <code>DispensingState</code> itself). A <strong>Strategy</strong> is passive — it just computes an answer; something OUTSIDE the strategy (client code, a factory, a user action) decides when to swap it out.</p></div>
+      </details>
+      <details><summary>How is Strategy different from Factory?</summary>
+        <div class="ans"><p>Strategy is about which BEHAVIOR an existing object uses. Factory is about which OBJECT gets created in the first place. They pair naturally: a factory often exists specifically to decide which concrete strategy instance to hand back (see <code>splitwise/src/factory/SplitStrategyFactory.java</code> on the next page in this tracker).</p></div>
+      </details>
+      <details><summary>Why would you ever prefer a lambda-based strategy over a class-based one?</summary>
+        <div class="ans"><p>When the strategy is a single, stateless computation, a named interface plus a named class per variant is pure boilerplate — <code>java.util.function</code> already has shapes like <code>Function&lt;T,R&gt;</code> or <code>DoubleUnaryOperator</code> that fit. A lambda is the right call when there's no extra state or multiple methods involved; once a strategy needs its own fields or more than one method, a real class earns its keep again.</p></div>
+      </details>
+      <details><summary>How does Strategy rely on Liskov Substitution?</summary>
+        <div class="ans"><p>The whole pattern assumes every concrete strategy is fully interchangeable wherever the interface is expected — that's exactly Liskov Substitution. If one <code>FareStrategy</code> implementation secretly required extra setup or threw for inputs the others accepted fine, callers could no longer treat all strategies as safely swappable, and the pattern's core promise breaks.</p></div>
+      </details>
+      <details><summary>Give a real example from this repo where Strategy and OCP overlap.</summary>
+        <div class="ans"><p>parking-lot's <code>PricingStrategy</code> is simultaneously an application of Strategy (swappable fare-calculation behavior) and Open/Closed (new pricing schemes are added as new classes, never by editing existing ones). Strategy is usually the concrete MECHANISM used to satisfy OCP when the varying thing is an algorithm.</p></div>
+      </details>
+      <details><summary>When would you NOT reach for Strategy?</summary>
+        <div class="ans"><p>When there are only one or two cases that are extremely unlikely to grow, and nothing needs to swap at runtime — a plain <code>if/else</code> is more readable than a two-class hierarchy. Reach for Strategy once a third variant actually shows up, or once something genuinely needs to change the behavior of an existing object after it was built.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <div class="final">
+    <h2>That's Strategy, start to finish.</h2>
+    <p>Back to the <a href="../tracker.html">design patterns tracker</a> to see what's next.</p>
+  </div>
+
+  <footer>docs/design-patterns/strategy · every code snippet compiled with <code>javac</code> and run with <code>java</code> before being embedded.</footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------- theme ---------------- */
+var themeBtn = document.getElementById('theme-toggle');
+var THEME_KEY = 'strategy-explainer-theme';
+function applyTheme(mode){
+  if(mode === 'dark' || mode === 'light'){ document.documentElement.setAttribute('data-theme', mode); }
+  else { document.documentElement.removeAttribute('data-theme'); }
+  themeBtn.textContent = 'Theme: ' + (mode || 'auto');
+}
+var savedTheme = null;
+try{ savedTheme = localStorage.getItem(THEME_KEY); }catch(e){}
+applyTheme(savedTheme);
+themeBtn.addEventListener('click', function(){
+  var cur = null;
+  try{ cur = localStorage.getItem(THEME_KEY); }catch(e){}
+  var next = cur === 'dark' ? 'light' : (cur === 'light' ? null : 'dark');
+  try{ if(next) localStorage.setItem(THEME_KEY, next); else localStorage.removeItem(THEME_KEY); }catch(e){}
+  applyTheme(next);
+});
+
+/* ---------------- syntax highlighter (tiny, regex-based, Java only) ---------------- */
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+var JAVA_KEYWORDS = ['public','private','protected','static','final','class','interface','enum','extends','implements',
+  'new','return','void','if','else','for','while','try','catch','throw','throws','this','super','synchronized',
+  'volatile','abstract','package','import','int','boolean','long','double','float','char','byte','short','null',
+  'true','false','instanceof','break','continue','default','switch','case'];
+function highlightJava(code){
+  var out = esc(code);
+  out = out.replace(/(\/\/.*$)/gm, '\u0001$1\u0002');
+  out = out.replace(/("(?:[^"\\]|\\.)*")/g, '\u0003$1\u0002');
+  out = out.replace(/\b(\d+)\b/g, '\u0004$1\u0002');
+  var kwPattern = new RegExp('\\b(' + JAVA_KEYWORDS.join('|') + ')\\b', 'g');
+  out = out.replace(kwPattern, '\u0005$1\u0002');
+  out = out.replace(/\b([A-Z][A-Za-z0-9_]*)\b/g, '\u0006$1\u0002');
+  out = out
+    .replace(/\u0001/g, '<span class="tok-com">').replace(/\u0002/g, '</span>')
+    .replace(/\u0003/g, '<span class="tok-str">').replace(/\u0004/g, '<span class="tok-num">')
+    .replace(/\u0005/g, '<span class="tok-kw">').replace(/\u0006/g, '<span class="tok-typ">');
+  return out;
+}
+document.querySelectorAll('.code-wrap pre code').forEach(function(el){
+  el.innerHTML = highlightJava(el.textContent);
+});
+document.querySelectorAll('.copy-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pre = btn.closest('.code-wrap').querySelector('pre');
+    var text = pre ? pre.textContent : '';
+    try{
+      navigator.clipboard.writeText(text).then(function(){
+        var old = btn.textContent; btn.textContent = 'Copied!';
+        setTimeout(function(){ btn.textContent = old; }, 1400);
+      });
+    }catch(e){}
+  });
+});
+
+/* ---------------- scroll spy ---------------- */
+var sections = Array.prototype.slice.call(document.querySelectorAll('main section[id^="s"]'));
+var tocLinks = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+function onScroll(){
+  var current = sections[0];
+  for(var i=0;i<sections.length;i++){
+    if(sections[i].getBoundingClientRect().top - 70 <= 0) current = sections[i];
+  }
+  if(!current) return;
+  tocLinks.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + current.id); });
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+
+/* ================= SECTION 1: commute mode switcher ================= */
+(function(){
+  var stage = document.getElementById('commute-stage');
+  var caption = document.getElementById('commute-caption');
+  var buttonsWrap = document.getElementById('commute-buttons');
+  var MODES = [
+    {name:'Drive', icon:'\uD83D\uDE97', time:'18 min'},
+    {name:'Bike', icon:'\uD83D\uDEB2', time:'35 min'},
+    {name:'Bus', icon:'\uD83D\uDE8C', time:'42 min'},
+    {name:'Taxi', icon:'\uD83D\uDE95', time:'15 min'}
+  ];
+  var current = 0;
+
+  MODES.forEach(function(m, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'mode-btn';
+    b.textContent = m.name;
+    b.addEventListener('click', function(){ current = i; render(); });
+    buttonsWrap.appendChild(b);
+  });
+
+  function render(){
+    var m = MODES[current];
+    stage.innerHTML = '<div class="icon">' + m.icon + '</div><div class="fare">ETA: ' + m.time + '</div>';
+    caption.textContent = "Today's commute is currently using: " + m.name;
+    Array.prototype.forEach.call(buttonsWrap.children, function(b, i){ b.classList.toggle('on', i === current); });
+  }
+  render();
+})();
+
+/* ================= SECTION 6: variant stepper ================= */
+var VARIANTS = [
+  {
+    title: 'Interface + one class per strategy',
+    tags: ['ok:the classic shape'],
+    tag: 'One interface, one concrete class per algorithm — the default, most explicit way to write Strategy.',
+    explain: [
+      'FareStrategy declares the one method every variant must provide.',
+      'NormalFareStrategy / PoolFareStrategy / PremiumFareStrategy each implement it independently — adding a 4th is a brand new class, nothing else is touched.',
+      'RideBookingGood holds a FareStrategy reference it can reassign via setFareStrategy(...) at any time.'
+    ],
+    code: 'interface FareStrategy {\n    double calculateFare(double distanceKm);\n}\n\nclass NormalFareStrategy implements FareStrategy {\n    public double calculateFare(double distanceKm) { return 50 + distanceKm * 12; }\n}\n\nclass PremiumFareStrategy implements FareStrategy {\n    public double calculateFare(double distanceKm) { return 80 + distanceKm * 20; }\n}\n\nclass RideBookingGood {\n    private FareStrategy fareStrategy;\n    RideBookingGood(FareStrategy fareStrategy) { this.fareStrategy = fareStrategy; }\n    void setFareStrategy(FareStrategy fareStrategy) { this.fareStrategy = fareStrategy; }\n    double getFare(double distanceKm) { return fareStrategy.calculateFare(distanceKm); }\n}',
+    output: 'Booked as NORMAL, fare for 10km: 170.0\nA promo just kicked in: switch this SAME booking to PREMIUM pricing.\nRe-reading ride.getFare(10) on the SAME object: 280.0\n(No new object, no second call site to keep in sync - one booking, one swap.)',
+    interview: 'This is the textbook shape — use it when a strategy has (or might grow) its own state or multiple methods. It\'s the most explicit, most testable, and the easiest for a reviewer to recognize.'
+  },
+  {
+    title: 'Enum-based strategy',
+    tags: ['ok:fixed, small set'],
+    tag: 'Each enum constant overrides the one abstract method — a great fit when the set of strategies is fixed and small.',
+    explain: [
+      'FareRule is an enum where every constant (NORMAL, POOL, PREMIUM) supplies its own calculateFare(...) body.',
+      'No separate files or classes are needed — the whole family lives in one place, and the compiler guarantees every constant implements the method.',
+      'Only use this when the list of strategies truly won\'t grow dynamically — adding a new rule still means editing this one enum.'
+    ],
+    code: 'enum FareRule {\n    NORMAL { public double calculateFare(double km) { return 50 + km * 12; } },\n    POOL    { public double calculateFare(double km) { return 30 + km * 8; } },\n    PREMIUM { public double calculateFare(double km) { return 80 + km * 20; } };\n\n    public abstract double calculateFare(double distanceKm);\n}\n\nclass RideBookingEnum {\n    private FareRule fareRule;\n    RideBookingEnum(FareRule fareRule) { this.fareRule = fareRule; }\n    void setFareRule(FareRule fareRule) { this.fareRule = fareRule; }\n    double getFare(double distanceKm) { return fareRule.calculateFare(distanceKm); }\n}',
+    output: 'NORMAL fare for 10km: 170.0\nSwitched to PREMIUM, fare for 10km: 280.0\nNo separate classes or files needed - each enum constant IS a strategy.',
+    interview: 'I reach for this when the strategy set is closed and small — e.g. a fixed set of 3-5 ride tiers a product will rarely add to. It trades extensibility for conciseness and compiler-checked completeness.'
+  },
+  {
+    title: 'Lambda / functional-interface strategy',
+    tags: ['ok:least boilerplate'],
+    tag: 'For a single, stateless computation, skip the ceremony entirely — pass a lambda using a built-in functional interface.',
+    explain: [
+      'java.util.function.DoubleUnaryOperator already has the shape "double -> double", so no custom interface is even needed.',
+      'A "strategy" is now just a function reference stored in a field — swapping it is passing a different lambda.',
+      'One-off, never-reused rules don\'t even need a name — they can be written inline exactly where they\'re used.'
+    ],
+    code: 'import java.util.function.DoubleUnaryOperator;\n\nclass RideBookingLambda {\n    private DoubleUnaryOperator fareRule;\n    RideBookingLambda(DoubleUnaryOperator fareRule) { this.fareRule = fareRule; }\n    void setFareRule(DoubleUnaryOperator fareRule) { this.fareRule = fareRule; }\n    double getFare(double distanceKm) { return fareRule.applyAsDouble(distanceKm); }\n}\n\n// usage:\nDoubleUnaryOperator normal = km -> 50 + km * 12;\nDoubleUnaryOperator premium = km -> 80 + km * 20;\nRideBookingLambda ride = new RideBookingLambda(normal);\nride.setFareRule(premium);\nride.setFareRule(km -> 15 + km * 6); // a one-off inline rule, never named at all',
+    output: 'NORMAL fare for 10km: 170.0\nSwitched to PREMIUM (just a different lambda), fare for 10km: 280.0\nOne-off inline rule, fare for 10km: 75.0',
+    interview: 'I use this when the "strategy" is really just a pure function with no extra state — it cuts an interface and N classes down to N lambdas. The moment a strategy needs its own fields or more than one method, I go back to a real class.'
+  },
+  {
+    title: 'Registry-based selection',
+    tags: ['ok:closer to production wiring'],
+    tag: 'Instead of an if/else choosing which strategy object to use, look it up in a Map<String, Strategy> — new rules are registered, not branched on.',
+    explain: [
+      'A FareStrategyRegistry holds a Map<String, FareStrategy2> and exposes register(...) and get(...).',
+      'Adding a brand new ride type is one registration call — zero if/else edits anywhere in the codebase.',
+      'This is the shape closest to how a real app would wire strategies up from a database row, a config file, or a dependency-injection container.'
+    ],
+    code: 'class FareStrategyRegistry {\n    private final Map<String, FareStrategy2> strategies = new HashMap<>();\n    void register(String rideType, FareStrategy2 strategy) { strategies.put(rideType, strategy); }\n    FareStrategy2 get(String rideType) {\n        FareStrategy2 s = strategies.get(rideType);\n        if (s == null) throw new IllegalArgumentException("No fare rule registered for: " + rideType);\n        return s;\n    }\n}\n\n// usage:\nFareStrategyRegistry registry = new FareStrategyRegistry();\nregistry.register("NORMAL", km -> 50 + km * 12);\nregistry.register("PREMIUM", km -> 80 + km * 20);\nregistry.register("LUXURY", km -> 150 + km * 35); // added later, no existing code touched',
+    output: 'Looked up NORMAL, fare for 10km: 170.0\nLooked up PREMIUM, fare for 10km: 280.0\nNewly registered LUXURY, fare for 10km: 500.0',
+    interview: 'This is what I\'d actually ship: it reads naturally from config/DB-driven setups and keeps the "which strategy for this key" decision in one obvious place instead of scattered conditionals. It\'s also exactly the shape a Factory typically wraps.'
+  }
+];
+
+(function(){
+  var dotsWrap = document.getElementById('variant-dots');
+  var counter = document.getElementById('variant-counter');
+  var stage = document.getElementById('variant-stage');
+  var prevBtn = document.getElementById('variant-prev');
+  var nextBtn = document.getElementById('variant-next');
+  var vi = 0;
+
+  VARIANTS.forEach(function(_, i){
+    var d = document.createElement('button');
+    d.type = 'button';
+    d.addEventListener('click', function(){ vi = i; render(); });
+    dotsWrap.appendChild(d);
+  });
+
+  function tagHtml(tags){
+    return '<div class="tagrow">' + tags.map(function(t){
+      var parts = t.split(':'); var cls = parts[0]; var label = parts[1];
+      return '<span class="tag ' + cls + '">' + label + '</span>';
+    }).join('') + '</div>';
+  }
+
+  function render(){
+    var v = VARIANTS[vi];
+    var html = '<div class="vtitle"><h3>' + (vi+1) + '. ' + v.title + '</h3></div>' + tagHtml(v.tags);
+    html += '<p class="vtag">' + v.tag + '</p>';
+    html += '<ul style="color:var(--muted); margin:0 0 1rem; padding-left:1.2rem;">';
+    v.explain.forEach(function(p){ html += '<li style="margin-bottom:.4rem;">' + p + '</li>'; });
+    html += '</ul>';
+    html += '<div class="code-wrap"><div class="code-label"><span>' + v.title + '</span><button class="copy-btn" type="button">Copy</button></div><pre><code>' + highlightJava(v.code) + '</code></pre></div>';
+    if(v.output){
+      html += '<div class="outblock"><div class="ob-label">Actual console output</div><pre>' + esc(v.output) + '</pre></div>';
+      if(v.outputNote){ html += '<p class="note-small">' + v.outputNote + '</p>'; }
+    }
+    html += '<div class="say" style="margin-top:1rem;"><b>What to say in an interview</b>' + v.interview + '</div>';
+    stage.innerHTML = html;
+    stage.querySelector('.copy-btn').addEventListener('click', function(){
+      try{ navigator.clipboard.writeText(v.code); var b=this; var old=b.textContent; b.textContent='Copied!'; setTimeout(function(){b.textContent=old;},1400); }catch(e){}
+    });
+
+    Array.prototype.forEach.call(dotsWrap.children, function(d, i){ d.classList.toggle('on', i === vi); });
+    counter.textContent = (vi+1) + ' / ' + VARIANTS.length;
+    prevBtn.disabled = vi === 0;
+    nextBtn.textContent = vi === VARIANTS.length - 1 ? 'Back to start' : 'Next variant →';
+  }
+  prevBtn.addEventListener('click', function(){ if(vi>0){ vi--; render(); } });
+  nextBtn.addEventListener('click', function(){ vi = (vi === VARIANTS.length - 1) ? 0 : vi+1; render(); });
+  render();
+})();
+
+})();
+</script>

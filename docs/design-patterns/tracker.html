@@ -1,0 +1,175 @@
+<title>Design Patterns Tracker</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f7f5fc; --surface: #ffffff; --surface-2: #efebf9; --fg: #1d1a2b; --muted: #615c78; --line: #e2dcf2;
+  --accent: #6d28d9; --accent-2: #c0267a;
+  --ok: #15803d; --ok-bg: #dcfce7; --bad: #be123c; --bad-bg: #ffe4ea; --muted-bg:#efebf9;
+  --hero-a: #4c1d95; --hero-b: #9d174d; --hero-fg: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+    --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420; --muted-bg:#252136;
+    --hero-a: #3b0f7a; --hero-b: #7a1240;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+  --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420; --muted-bg:#252136;
+  --hero-a: #3b0f7a; --hero-b: #7a1240;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; margin: 0; }
+a { color: var(--accent); }
+h1, h2 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+code { font-family: var(--mono); font-size: .86em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.wrap { max-width: 1000px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.hero { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg);
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 2.6rem); padding-bottom: 2.2rem; }
+.hero .wrap { display: grid; gap: .8rem; }
+.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.hero h1 { font-size: clamp(1.9rem, 4.5vw, 2.7rem); }
+.hero p { max-width: 680px; opacity: .92; font-size: 1.04rem; margin:0; }
+
+main { max-width:1000px; margin:0 auto; padding: 2rem 16px 4rem; display:grid; gap:1.6rem; }
+
+.progress-card { display: flex; align-items: center; gap: 1.2rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.3rem; }
+.progress-card .ring { position: relative; width: 64px; height: 64px; flex: none; }
+.progress-card .ring svg { transform: rotate(-90deg); }
+.progress-card .ring circle { fill: none; stroke-width: 7; }
+.progress-card .ring .bg { stroke: var(--surface-2); }
+.progress-card .ring .fg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .5s ease; }
+.progress-card .ring .num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; font-family:var(--display); }
+.progress-card p { margin: 0; color: var(--muted); font-size: .95rem; }
+.progress-card b { color: var(--fg); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px,1fr)); gap: .9rem; }
+.pcard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: .6rem; }
+.pcard.done { border-color: var(--ok); }
+.pcard-head { display: flex; justify-content: space-between; align-items: flex-start; gap: .6rem; }
+.pcard-head h3 { margin: 0; font-size: 1.05rem; font-family:var(--display); }
+.tag { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.tag.ok { background: var(--ok-bg); color: var(--ok); }
+.tag.todo { background: var(--muted-bg); color: var(--muted); }
+.uses { font-size: .82rem; color: var(--muted); margin: 0; }
+.uses b { color: var(--fg); font-weight: 600; }
+.pcard a.open { align-self: flex-start; font-size: .88rem; font-weight: 600; text-decoration: none; color: var(--accent); }
+.pcard a.open:hover { text-decoration: underline; }
+.pcard .none { font-size: .82rem; color: var(--muted); font-style: italic; }
+
+.footnote { font-size: .85rem; color: var(--muted); }
+.footnote code { background: var(--surface-2); border-radius: 5px; padding: 1px 6px; }
+
+.theme-btn{border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.12); color:#fff; border-radius:999px; padding:6px 14px; font-size:.8rem; cursor:pointer; font-family:var(--body);}
+.hero-top{display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap;}
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-top">
+      <span class="eyebrow">LLD Prep · docs/design-patterns</span>
+      <button class="theme-btn" id="theme-toggle" type="button">Theme: auto</button>
+    </div>
+    <h1>Design patterns, tracked</h1>
+    <p>Status across all 12 patterns from <code>docs/TRACKER.md</code>'s checklist — which have a full deep-dive explainer, and which of this repo's own finished problems already use each one. This page is the richer companion view; the markdown checklist stays the git-diffable source of truth.</p>
+  </div>
+</header>
+
+<main>
+  <div class="progress-card">
+    <div class="ring">
+      <svg width="64" height="64" viewBox="0 0 64 64">
+        <circle class="bg" cx="32" cy="32" r="27"></circle>
+        <circle class="fg" id="progress-ring" cx="32" cy="32" r="27" stroke-dasharray="169.6" stroke-dashoffset="169.6"></circle>
+      </svg>
+      <div class="num" id="progress-num">0%</div>
+    </div>
+    <p><b id="progress-count">0 / 12</b> patterns have a full explainer page.<br>The other <span id="progress-rest">12</span> are only covered as passing mentions in per-problem READMEs today.</p>
+  </div>
+
+  <div class="grid" id="pattern-grid"></div>
+
+  <p class="footnote">Adding the next pattern's explainer? Drop its page at <code>docs/design-patterns/&lt;pattern&gt;/index.html</code> and add one entry to the <code>PATTERNS</code> array at the top of this file's script — see <code>CLAUDE.md</code> → "Design Pattern Explainers" for the full convention.</p>
+</main>
+
+<script>
+(function(){
+"use strict";
+
+var themeBtn = document.getElementById('theme-toggle');
+var THEME_KEY = 'patterns-tracker-theme';
+function applyTheme(mode){
+  if(mode === 'dark' || mode === 'light'){ document.documentElement.setAttribute('data-theme', mode); }
+  else { document.documentElement.removeAttribute('data-theme'); }
+  themeBtn.textContent = 'Theme: ' + (mode || 'auto');
+}
+var saved = null;
+try{ saved = localStorage.getItem(THEME_KEY); }catch(e){}
+applyTheme(saved);
+themeBtn.addEventListener('click', function(){
+  var cur = null;
+  try{ cur = localStorage.getItem(THEME_KEY); }catch(e){}
+  var next = cur === 'dark' ? 'light' : (cur === 'light' ? null : 'dark');
+  try{ if(next) localStorage.setItem(THEME_KEY, next); else localStorage.removeItem(THEME_KEY); }catch(e){}
+  applyTheme(next);
+});
+
+/* Data pulled from docs/TRACKER.md's checklist + README-mention inventory
+   across this repo's finished problems. Update this array when a new
+   pattern explainer is added. */
+var PATTERNS = [
+  {name:'Singleton', status:'done', link:'singleton/index.html', uses:['logger-service','parking-lot']},
+  {name:'Strategy', status:'done', link:'strategy/index.html', uses:['parking-lot','splitwise','blackjack','calendar','chess','facebook','job-scheduler','logger-service','movie-booking','snake-and-ladder','stock-broker','tic-tac-toe','todo-list']},
+  {name:'Observer', status:'todo', uses:['chess','cricinfo','facebook','job-scheduler','logger-service','movie-booking','notification-system','snake-and-ladder','splitwise','tic-tac-toe','todo-list']},
+  {name:'Factory Method', status:'done', link:'factory/index.html', uses:['chess','blackjack','cricinfo','movie-booking','parking-lot','snake-and-ladder','splitwise']},
+  {name:'Abstract Factory', status:'done', link:'abstract-factory/index.html', uses:[]},
+  {name:'Builder', status:'todo', uses:['ecommerce','notification-system','snake-and-ladder']},
+  {name:'Command', status:'todo', uses:['atm','cricinfo','job-scheduler','movie-booking','parking-lot']},
+  {name:'Decorator', status:'todo', uses:['notification-system','stock-broker']},
+  {name:'Chain of Responsibility', status:'todo', uses:['atm','ecommerce']},
+  {name:'Adapter', status:'todo', uses:['stock-broker']},
+  {name:'Composite', status:'todo', uses:['calendar']},
+  {name:'Proxy', status:'todo', uses:['calendar']},
+  {name:'SOLID Principles', status:'done', link:'solid/index.html', uses:['parking-lot','splitwise','stock-broker','logger-service']}
+];
+
+var grid = document.getElementById('pattern-grid');
+var doneCount = 0;
+PATTERNS.forEach(function(p){
+  if(p.status === 'done') doneCount++;
+  var card = document.createElement('div');
+  card.className = 'pcard' + (p.status === 'done' ? ' done' : '');
+  var usesHtml = p.uses.length
+    ? '<p class="uses"><b>Used in:</b> ' + p.uses.join(', ') + '</p>'
+    : '<p class="none">Cross-cutting — no single owning problem</p>';
+  var linkHtml = p.status === 'done'
+    ? '<a class="open" href="' + p.link + '">Open explainer →</a>'
+    : '';
+  card.innerHTML =
+    '<div class="pcard-head"><h3>' + p.name + '</h3>' +
+    '<span class="tag ' + (p.status === 'done' ? 'ok' : 'todo') + '">' + (p.status === 'done' ? 'Explainer ready' : 'Not started') + '</span></div>' +
+    usesHtml + linkHtml;
+  grid.appendChild(card);
+});
+
+var total = PATTERNS.length;
+var pct = Math.round((doneCount / total) * 100);
+var circumference = 169.6;
+document.getElementById('progress-ring').style.strokeDashoffset = (circumference - (circumference * pct / 100));
+document.getElementById('progress-num').textContent = pct + '%';
+document.getElementById('progress-count').textContent = doneCount + ' / ' + total;
+document.getElementById('progress-rest').textContent = (total - doneCount);
+
+})();
+</script>

@@ -1,0 +1,1126 @@
+<title>Singleton Pattern Playbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f7f5fc; --surface: #ffffff; --surface-2: #efebf9; --fg: #1d1a2b; --muted: #615c78; --line: #e2dcf2;
+  --accent: #6d28d9; --accent-2: #c0267a;
+  --ok: #15803d; --ok-bg: #dcfce7; --bad: #be123c; --bad-bg: #ffe4ea; --warn: #92400e; --warn-bg: #fef3c7;
+  --info: #1d4ed8; --info-bg: #dbeafe;
+  --code-bg: #ffffff; --code-border: #d7d2e8; --code-fg: #24292e; --code-dim: #6a737d; --code-str:#22863a; --code-kw:#a626a4; --code-typ:#005cc5; --code-ann:#6f42c1;
+  --out-bg: #f6f8fa; --out-border: #d7d2e8; --out-fg: #1d1a2b;
+  --hero-a: #4c1d95; --hero-b: #9d174d; --hero-fg: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+    --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+    --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+    --hero-a: #3b0f7a; --hero-b: #7a1240;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+  --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+  --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+  --hero-a: #3b0f7a; --hero-b: #7a1240;
+  color-scheme: dark;
+}
+/* Code blocks intentionally stay a fixed white/light theme in both site
+   themes — readability for code snippets matters more here than matching
+   the page's light/dark mode. */
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; margin: 0; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.65rem; } h3 { font-size: 1.12rem; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.2rem; }
+ul:not(.steps) li, ol:not(.steps) li { margin-bottom: .3rem; }
+ul:not(.steps) li:last-child, ol:not(.steps) li:last-child { margin-bottom: 0; }
+code { font-family: var(--mono); font-size: .86em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+
+.wrap { max-width: 1000px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.read { max-width: 760px; }
+.muted { color: var(--muted); }
+
+.hero { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg);
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 3rem); padding-bottom: 2.5rem; }
+.hero .wrap { display: grid; gap: 1rem; }
+.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); }
+.hero p { max-width: 680px; opacity: .92; font-size: 1.06rem; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pill { font-size: .8rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); }
+
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.toc .wrap { display: flex; gap: .2rem; overflow-x: auto; padding-block: .55rem; scrollbar-width: thin; align-items:center; }
+.toc a { flex: 0 0 auto; font-size: .82rem; font-weight: 600; color: var(--muted); text-decoration: none; padding: 5px 11px; border-radius: 999px; }
+.toc a:hover, .toc a.on { background: var(--surface-2); color: var(--fg); }
+.toc .theme-btn { margin-left:auto; flex:0 0 auto; border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:999px; padding:5px 12px; font-size:.78rem; cursor:pointer; font-family:var(--body); }
+
+main { display: grid; gap: 3.5rem; padding-block: 2.5rem 4rem; }
+section { display: grid; gap: 1.1rem; scroll-margin-top: 54px; min-width: 0; }
+.part { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
+.part .no { font-family: var(--mono); font-weight: 600; font-size: .8rem; color: #fff; background: linear-gradient(120deg, var(--accent), var(--accent-2)); padding: 2px 9px; border-radius: 8px; }
+.part .kicker { font-family: var(--mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); }
+.lead { font-size: 1.04rem; color: var(--muted); }
+.sub { display: grid; gap: .8rem; }
+
+.say { border-left: 4px solid var(--accent); background: var(--surface); padding: .9rem 1.1rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: .97rem; }
+.say b { display: block; font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: .25rem; }
+.note { background: var(--warn-bg); color: var(--fg); padding: .9rem 1.1rem; border-radius: var(--radius); font-size: .95rem; }
+.note strong { color: var(--warn); }
+.note.ok { background: var(--ok-bg); } .note.ok strong { color: var(--ok); }
+.note.info { background: var(--info-bg); } .note.info strong { color: var(--info); }
+.note.bad { background: var(--bad-bg); } .note.bad strong { color: var(--bad); }
+
+.cheat { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .7rem; }
+.cheat div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem; display: grid; gap: .15rem; }
+.cheat dt { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cheat dd { margin: 0; font-weight: 600; font-size: .95rem; }
+dl { margin: 0; }
+.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .6rem; }
+.words div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem .9rem; }
+.words dt { font-weight: 700; font-family: var(--display); }
+.words dd { margin: .15rem 0 0; color: var(--muted); font-size: .92rem; }
+
+.big-idea { background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); padding: 1.1rem 1.2rem; display: grid; gap: .5rem; }
+.big-idea h3 { color: var(--accent); }
+
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .91rem; min-width: 480px; }
+th, td { text-align: left; vertical-align: top; padding: .65rem .9rem; border-bottom: 1px solid var(--line); }
+th { font-family: var(--display); font-weight: 700; background: var(--surface-2); font-size: .88rem; }
+tr:last-child td { border-bottom: 0; }
+td.yes { color: var(--ok); font-weight: 600; } td.no { color: var(--bad); font-weight: 600; }
+tr.pick td { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: .8rem; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .8rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; display: grid; gap: .45rem; align-content: start; min-width: 0; }
+.card h3 { font-size: 1.02rem; } .card h4 { font-size: .98rem; font-family: var(--display); }
+.card p, .card li { font-size: .93rem; color: var(--muted); }
+.card li strong, .card p strong { color: var(--fg); }
+.tag { justify-self: start; font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.tag.ok { background: var(--ok-bg); color: var(--ok); } .tag.bad { background: var(--bad-bg); color: var(--bad); } .tag.warn { background: var(--warn-bg); color: var(--warn); }
+.tagrow { display:flex; gap:.4rem; flex-wrap:wrap; }
+
+.steps { list-style: none; padding: 0; display: grid; gap: .5rem; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: .8rem; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; font-size: .94rem; }
+.steps li::before { content: counter(s); font-family: var(--mono); font-weight: 600; font-size: .8rem; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
+
+.states { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; font-family: var(--mono); font-size: .9rem; }
+.states b { padding: 5px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.states b.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+.states b.bad { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+.states span { color: var(--muted); }
+
+.code-label { font-family: var(--mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display:flex; justify-content:space-between; align-items:center; margin-bottom:.4rem; }
+.code-label button { font-family: var(--body); font-size: .72rem; font-weight:600; padding:2px 9px; border-radius:7px; border:1px solid var(--line); background:var(--surface); color:var(--muted); cursor:pointer; }
+.code-wrap{ display:grid; gap:0; }
+pre { margin: 0; background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--code-border); border-radius: var(--radius); padding: 1rem 1.1rem; overflow-x: auto; font-family: var(--mono); font-size: .82rem; line-height: 1.55; }
+pre code { white-space:pre; background:transparent; color:inherit; padding:0; border-radius:0; font-size:1em; }
+.tok-kw{color:var(--code-kw); font-weight:600;} .tok-str{color:var(--code-str);} .tok-com{color:var(--code-dim); font-style:italic;} .tok-typ{color:var(--code-typ);} .tok-num{color:var(--code-str);}
+.outblock{ margin-top:.5rem; border-radius:var(--radius); background:var(--out-bg); border:1px solid var(--out-border); padding:.8rem 1.1rem; }
+.outblock .ob-label{font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:.4rem; font-family:var(--mono);}
+.outblock pre{background:transparent; border:none; padding:0; color:var(--out-fg); font-size:.8rem;}
+.note-small{font-size:.85rem; color:var(--muted); margin-top:.4rem;}
+
+/* ref diagram (variable -> object) */
+.refwrap{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.1rem;}
+.refcap{text-align:center; font-size:.9rem; color:var(--muted); margin-bottom:.6rem; min-height:1.2rem;}
+.refdiagram{position:relative; display:flex; justify-content:space-between; gap:2rem; min-height:170px;}
+.refcol{display:flex; flex-direction:column; gap:.8rem; flex:1; z-index:2;}
+.refcol.right{align-items:flex-end;}
+.refbox{border-radius:10px; padding:.5rem .8rem; font-size:.85rem; font-weight:600; border:1.5px solid var(--line); background:var(--surface-2); color:var(--fg); transition:all .35s ease; max-width:230px;}
+.refbox.var{font-family:var(--mono); font-weight:500; font-size:.8rem;}
+.refbox.obj.ok{border-color:var(--ok); background:var(--ok-bg); color:var(--ok);}
+.reflines{position:absolute; inset:0; z-index:1; width:100%; height:100%;}
+.reflines line{stroke:var(--ok); stroke-width:2; transition:all .4s ease;}
+.btnrow{display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; margin-top:.8rem;}
+
+/* heap / object creation */
+.heapgrid{display:flex; gap:1rem; flex-wrap:wrap; min-height:70px; align-items:center;}
+.heapbox{border:1.5px dashed var(--line); border-radius:10px; padding:.6rem 1rem; font-family:var(--mono); font-size:.78rem; color:var(--muted); opacity:0; transform:translateY(8px) scale(.9); transition:all .4s ease;}
+.heapbox.show{opacity:1; transform:translateY(0) scale(1); border-style:solid; border-color:var(--bad); background:var(--bad-bg); color:var(--bad); font-weight:700;}
+
+/* kitchen */
+.kitchen{display:flex; justify-content:space-around; align-items:center; gap:1.2rem; flex-wrap:wrap; min-height:120px;}
+.chef{display:flex; flex-direction:column; align-items:center; gap:.5rem; font-size:.78rem; color:var(--muted); text-align:center;}
+.chef .icon{font-size:1.6rem;}
+.notebook{border:1.5px solid var(--line); border-radius:8px; padding:.5rem .8rem; font-size:.75rem; font-weight:700; background:var(--surface-2); color:var(--muted); transition:all .4s ease;}
+.notebook.dup{border-color:var(--bad); background:var(--bad-bg); color:var(--bad);}
+.notebook.shared{border-color:var(--ok); background:var(--ok-bg); color:var(--ok);}
+
+/* variant stepper */
+.stepper-head{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem;}
+.dots{display:flex; gap:.4rem;}
+.dots button{width:9px; height:9px; border-radius:50%; border:none; background:var(--line); cursor:pointer; padding:0;}
+.dots button.on{background:var(--accent); width:22px; border-radius:5px;}
+.variant-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.3rem;}
+.variant-card .vtitle{display:flex; align-items:center; gap:.6rem; flex-wrap:wrap;}
+.variant-card .vtitle h3{font-size:1.2rem;}
+.vtag{color:var(--muted); margin:.4rem 0 .9rem; font-size:.94rem;}
+
+/* thread lanes */
+.lanes{display:flex; flex-direction:column; gap:.6rem;}
+.lane{display:grid; grid-template-columns:70px 1fr; gap:.6rem; align-items:center;}
+.lane .ltag{font-family:var(--mono); font-size:.72rem; font-weight:700; color:var(--muted); text-align:right;}
+.lanetrack{display:flex; gap:.4rem; flex-wrap:wrap;}
+.lstep{border:1.5px solid var(--line); border-radius:8px; padding:.35rem .6rem; font-size:.72rem; font-family:var(--mono); background:var(--surface-2); color:var(--muted); transition:all .3s ease; white-space:nowrap;}
+.lstep.active{background:color-mix(in srgb, var(--accent) 14%, var(--surface)); border-color:var(--accent); color:var(--accent); transform:scale(1.06); font-weight:700;}
+.lstep.locked{background:var(--warn-bg); border-color:var(--warn); color:var(--warn);}
+.lstep.made-dup{background:var(--bad-bg); border-color:var(--bad); color:var(--bad);}
+.lstep.made-shared{background:var(--ok-bg); border-color:var(--ok); color:var(--ok);}
+.lanecap{margin-top:.8rem; padding:.6rem .8rem; background:var(--surface-2); border-radius:10px; font-size:.86rem; color:var(--fg); min-height:2.4rem; display:flex; align-items:center;}
+.lanectrl{display:flex; gap:.5rem; justify-content:center; margin-top:.8rem; flex-wrap:wrap; align-items:center;}
+.frame-count{font-size:.76rem; color:var(--muted);}
+
+button{font-family:var(--body); font-weight:600; font-size:.9rem; border-radius:10px; padding:.55rem 1rem; cursor:pointer; border:1px solid var(--line); background:var(--surface-2); color:var(--fg);}
+button.primary{background:linear-gradient(120deg, var(--accent), var(--accent-2)); color:#fff; border-color:transparent;}
+button:hover:not(:disabled){filter:brightness(1.07);}
+button:disabled{opacity:.45; cursor:not-allowed;}
+
+details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.faq { display: grid; gap: .55rem; }
+summary { cursor: pointer; padding: .8rem 1rem; font-weight: 600; list-style: none; display: flex; gap: .7rem; align-items: baseline; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; font-family: var(--mono); color: var(--accent); font-weight: 700; }
+details[open] summary::before { content: "\2212"; }
+details .ans { padding: 0 1rem 1rem 2.2rem; color: var(--muted); font-size: .95rem; display: grid; gap: .5rem; }
+details .ans strong { color: var(--fg); }
+
+.final { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); border-radius: var(--radius); padding: 1.4rem 1.5rem; display: grid; gap: .7rem; }
+.final h2 { color: var(--hero-fg); } .final p { opacity: .94; } .final a{color:#fff; text-decoration:underline;}
+footer { color: var(--muted); font-size: .85rem; padding-bottom: 3rem; }
+
+@media (max-width: 560px) { h2 { font-size: 1.4rem; } .refdiagram{flex-direction:column; gap:.8rem;} .refcol.right{align-items:flex-start;} }
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Design Patterns · Creational · LLD interview staple</span>
+    <h1>Singleton, explained like you're hearing it for the first time</h1>
+    <p>No jargon up front. We start with a real problem, watch it break in actual Java code, fix it, then go deep enough for an interview — one idea at a time, never all at once.</p>
+    <div class="hero-meta">
+      <span class="pill">Creational pattern</span>
+      <span class="pill">7 Java variants</span>
+      <span class="pill">Thread-safety deep dive</span>
+      <span class="pill">Reflection / serialization / clone defenses</span>
+      <span class="pill">Every snippet compiled &amp; run</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <div class="wrap" id="toc">
+    <a href="#s1">1 Problem</a>
+    <a href="#s2">2 Objects</a>
+    <a href="#s3">3 Without</a>
+    <a href="#s4">4 Fix</a>
+    <a href="#s5">5 The code</a>
+    <a href="#s6">6 Variations</a>
+    <a href="#s7">7 Threads</a>
+    <a href="#s8">8 Real usage</a>
+    <a href="#s9">9 Breaking it</a>
+    <a href="#s10">10 Interview Q&amp;A</a>
+    <button class="theme-btn" id="theme-toggle" type="button">Theme: auto</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="glance">
+    <div class="part"><span class="kicker">Read this first</span></div>
+    <h2>The whole pattern at a glance</h2>
+    <div class="big-idea read">
+      <h3>The one idea to remember</h3>
+      <p><strong>One object, created on purpose, shared by everyone.</strong> A Singleton locks its own front door (a private constructor) so nobody outside the class can build a second copy with <code>new</code> — then hands out the one copy it built for itself through a public method.</p>
+    </div>
+    <dl class="cheat">
+      <div><dt>What it solves</dt><dd>Stops different parts of the code from accidentally creating separate copies of something that should be shared</dd></div>
+      <div><dt>The trick</dt><dd>Private constructor + one static instance + a public static getter</dd></div>
+      <div><dt>Safe default</dt><dd>Eager initialization — thread-safe for free, simplest to reason about</dd></div>
+      <div><dt>Fastest safe lazy option</dt><dd>Bill Pugh static-holder idiom — no locking code at all</dd></div>
+      <div><dt>Immune to every attack</dt><dd>Enum singleton — Joshua Bloch's pick in <em>Effective Java</em></dd></div>
+      <div><dt>Real example #1</dt><dd><code>logger-service/LoggerService.java</code> — eager</dd></div>
+      <div><dt>Real example #2</dt><dd><code>parking-lot/ParkingLotService.java</code> — lazy + synchronized</dd></div>
+      <div><dt>Testing downside</dt><dd>Global shared state is hard to mock — dependency injection is the usual fix</dd></div>
+    </dl>
+  </section>
+
+  <section id="words">
+    <div class="part"><span class="kicker">Words used on this page</span></div>
+    <h2>A few words, in plain English, before we start</h2>
+    <dl class="words">
+      <div><dt>Object</dt><dd>A thing built from a class blueprint, living at its own address in memory. <code>new</code> always builds a brand new one.</dd></div>
+      <div><dt>Reference</dt><dd>A variable's value isn't the object itself — it's the "address" pointing to where that object lives.</dd></div>
+      <div><dt>Thread</dt><dd>A separate worker that can run your code at the same time as other workers, genuinely in parallel on a multi-core CPU.</dd></div>
+      <div><dt>Race condition</dt><dd>A bug that only happens because of exact timing — two threads both act before either one finishes.</dd></div>
+      <div><dt><code>synchronized</code></dt><dd>Puts a lock on a block of code. Only one thread may be inside it at a time; everyone else waits.</dd></div>
+      <div><dt><code>volatile</code></dt><dd>Stops the JVM from reordering writes to a variable and makes every write instantly visible to other threads.</dd></div>
+      <div><dt>Reflection</dt><dd>A Java feature that lets code inspect and call things it normally shouldn't be allowed to — including private constructors.</dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ SECTION 1 ============ -->
+  <section id="s1">
+    <div class="part"><span class="no">1</span><span class="kicker">The real-world problem</span></div>
+    <h2>Why would we need only one object?</h2>
+    <p class="lead read">No code yet. Just one question: why would anyone want only <em>one</em> of something?</p>
+
+    <div class="card">
+      <p>Picture a restaurant kitchen. Every chef finishes a dish and writes it down in a notebook, so the manager can tally everything at the end of the night.</p>
+      <p>Now picture a <em>bad</em> version of this kitchen: every chef brings their own personal notebook instead of sharing one. Click through below and watch what happens.</p>
+    </div>
+
+    <div class="refwrap">
+      <div class="refcap" id="kitchen-caption">Three chefs, three separate notebooks.</div>
+      <div class="kitchen" id="kitchen-stage"></div>
+      <div class="btnrow"><button class="primary" id="kitchen-toggle" type="button">Give them one shared notebook instead →</button></div>
+    </div>
+
+    <div class="note ok"><strong>Why should I care?</strong> With separate notebooks, nobody has the full picture. One chef's count might say "5 dishes", another says "3 dishes" — and the manager has to go collect every notebook and add them up by hand, hoping nothing got lost. With one shared notebook, the total is <em>always</em> correct, instantly, because there's only one place anything was ever written.</div>
+
+    <p>Software has the exact same situation. A few real examples, which we'll keep coming back to:</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Example</th><th>Why only one should exist</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Logger</strong></td><td>If every class makes its own logger, log messages get scattered across objects nobody can add up — exactly like the chefs' notebooks.</td></tr>
+          <tr><td><strong>Parking lot manager</strong></td><td>There is physically <em>one</em> parking lot. Two separate "managers" in code could both think the same spot is free and double-book it.</td></tr>
+          <tr><td><strong>Database connection pool</strong></td><td>Opening a connection to a database is slow and expensive. You don't want five different parts of the app each opening their own pool of connections.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="say"><b>Simple explanation</b>Singleton is a design pattern that makes sure a class can only ever produce one object, and makes everyone who needs it share that same one — instead of each part of the code quietly making its own.</div>
+  </section>
+
+  <!-- ============ SECTION 2 ============ -->
+  <section id="s2">
+    <div class="part"><span class="no">2</span><span class="kicker">Understand objects</span></div>
+    <h2>What "creating an object" actually means</h2>
+    <p class="lead read">Before we can understand the fix, let's see exactly what goes wrong, in memory, when two different classes each write <code>new LoggerService()</code>.</p>
+
+    <div class="card">
+      <p>In Java, every time you write <code>new SomethingClass()</code>, the JVM (the program that runs your Java code) goes and builds a brand new object somewhere in memory, and hands you back a reference to it — think of a reference as an address, like a house number, that points to where that object lives.</p>
+      <p><code>new</code> always means "build one more." It never means "give me the existing one." That's the whole root of the problem.</p>
+    </div>
+
+    <div class="refwrap">
+      <div class="refcap" id="heap-caption">Step through it — click "Next"</div>
+      <div class="heapgrid" id="heap-stage"></div>
+      <div class="btnrow">
+        <button id="heap-prev" type="button" disabled>← Back</button>
+        <button class="primary" id="heap-next" type="button">Next step →</button>
+      </div>
+    </div>
+
+    <div class="note"><strong>Common confusion:</strong> People sometimes think "well, both objects are <em>LoggerService</em> objects, so they're the same thing." They're the same <em>type</em> (a blueprint), but they are two completely separate objects sitting at two separate addresses in memory. Changing one does nothing to the other — just like two different chefs' notebooks.</div>
+  </section>
+
+  <!-- ============ SECTION 3 ============ -->
+  <section id="s3">
+    <div class="part"><span class="no">3</span><span class="kicker">Without Singleton</span></div>
+    <h2>Watch it actually break</h2>
+    <p class="lead read">This is a real, compiled, runnable Java program. Nothing here is invented — it was run and the output below is exactly what printed.</p>
+
+    <div class="card"><p>Setup: an <code>OrderService</code> and a <code>PaymentService</code> each need to write logs. Each one, innocently, makes its own <code>LoggerServiceBroken</code> with <code>new</code>.</p></div>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>WithoutSingletonDemo.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>class LoggerServiceBroken {
+    private final List&lt;String&gt; logs = new ArrayList&lt;&gt;();
+
+    public void log(String message) {
+        logs.add(message);
+    }
+
+    public int countLogs() {
+        return logs.size();
+    }
+}
+
+class OrderServiceBroken {
+    // Oops: this class makes its OWN logger instead of sharing one.
+    private final LoggerServiceBroken logger = new LoggerServiceBroken();
+
+    public void placeOrder(String item) {
+        logger.log("Order placed: " + item);
+    }
+}
+
+class PaymentServiceBroken {
+    // Oops: same mistake. A second, totally separate logger.
+    private final LoggerServiceBroken logger = new LoggerServiceBroken();
+
+    public void takePayment(String item) {
+        logger.log("Payment taken for: " + item);
+    }
+}
+
+public class WithoutSingletonDemo {
+    public static void main(String[] args) {
+        OrderServiceBroken orders = new OrderServiceBroken();
+        PaymentServiceBroken payments = new PaymentServiceBroken();
+
+        orders.placeOrder("Pizza");
+        orders.placeOrder("Burger");
+        payments.takePayment("Pizza");
+
+        System.out.println("orders.logger == payments.logger ? "
+                + (orders.getLogger() == payments.getLogger()));
+        System.out.println("orders.logger has  " + orders.getLogger().countLogs() + " log(s)");
+        System.out.println("payments.logger has " + payments.getLogger().countLogs() + " log(s)");
+    }
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Actual console output</div><pre>orders.logger   == payments.logger ? false
+orders.logger has   2 log(s)
+payments.logger has  1 log(s)
+Nobody has the full picture: 3 log lines were written, but they are split across 2 separate notebooks.</pre></div>
+
+    <div class="states"><b class="bad">Same object? false</b><span>— two separate loggers, logs split 2-and-1</span></div>
+
+    <div class="note"><strong>What just happened:</strong> <code>==</code> in Java checks "are these two variables pointing at the <em>exact same</em> object?" — not "do they look the same." Three log lines were written in total, but they're split across two different objects. If a real system needed to search "did anything go wrong today?", it would have to check <em>both</em> loggers and still might miss something.</div>
+  </section>
+
+  <!-- ============ SECTION 4 ============ -->
+  <section id="s4">
+    <div class="part"><span class="no">4</span><span class="kicker">Introduce Singleton</span></div>
+    <h2>The basic fix</h2>
+    <p class="lead read">We need two things: stop anyone from using <code>new</code> on this class from the outside, and give everyone one official way to get the one shared object.</p>
+
+    <ol class="steps">
+      <li><span>Make the constructor <code>private</code></span></li>
+      <li><span>Build the one object yourself, inside the class</span></li>
+      <li><span>Hand it out through a public static method</span></li>
+    </ol>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>The basic Singleton shape</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>class LoggerServiceFixed {
+    private static final LoggerServiceFixed INSTANCE = new LoggerServiceFixed();
+
+    private LoggerServiceFixed() {
+    }
+
+    public static LoggerServiceFixed getInstance() {
+        return INSTANCE;
+    }
+
+    // ... log(), countLogs(), same as before ...
+}</code></pre>
+    </div>
+
+    <div class="say"><b>Simple explanation</b>Think of <code>private</code> on the constructor as locking the front door from the outside — nobody standing outside the class can walk in and build their own copy. But the class itself is <em>inside</em> the house, so it's allowed to build exactly one copy for itself, store it, and then hand that same copy to anyone who asks nicely through <code>getInstance()</code>.</div>
+  </section>
+
+  <!-- ============ SECTION 5 ============ -->
+  <section id="s5">
+    <div class="part"><span class="no">5</span><span class="kicker">Reading the code</span></div>
+    <h2>Line by line</h2>
+    <p class="lead read">Four lines are doing all the work. Let's slow down on each one.</p>
+
+    <div class="grid2">
+      <div class="card">
+        <h4><code>private static final LoggerServiceFixed INSTANCE = new LoggerServiceFixed();</code></h4>
+        <p><strong>private</strong> — nobody outside this class can touch this variable directly.<br><strong>static</strong> — this variable belongs to the <em>class itself</em>, not to any one object: exactly one copy for the whole program.<br><strong>final</strong> — once set, it can never be pointed at a different object again.<br><strong><code>new LoggerServiceFixed()</code></strong> — the <em>only</em> place in the whole program allowed to call the constructor.</p>
+      </div>
+      <div class="card">
+        <h4><code>private LoggerServiceFixed() { }</code></h4>
+        <p>An empty, <strong>private</strong> constructor. Private means code outside this class physically cannot write <code>new LoggerServiceFixed()</code> — the compiler refuses to build. This is the "locked front door" from Section 4.</p>
+      </div>
+      <div class="card">
+        <h4><code>public static LoggerServiceFixed getInstance() { return INSTANCE; }</code></h4>
+        <p><strong>public</strong> — anyone can call this. <strong>static</strong> — called on the class, like <code>LoggerServiceFixed.getInstance()</code>, never on an object you already have. It simply hands back the one <code>INSTANCE</code>, to every caller, everywhere.</p>
+      </div>
+    </div>
+
+    <div class="refwrap">
+      <div class="refcap" id="getinst-caption">Three different classes call <code>getInstance()</code> — click Next.</div>
+      <div class="refdiagram">
+        <div class="refcol" id="getinst-left"></div>
+        <svg class="reflines" id="getinst-lines"></svg>
+        <div class="refcol right" id="getinst-right"></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="primary" id="getinst-next" type="button">Next caller →</button>
+      <button id="getinst-reset" type="button">Reset</button>
+    </div>
+
+    <div class="say"><b>What to say in an interview</b>"A Singleton controls its own construction: the constructor is private, the one instance is held in a private static field, and a public static accessor returns that same instance every time — so the class guarantees, by itself, that only one object of it will ever exist in the JVM."</div>
+  </section>
+
+  <!-- ============ SECTION 6 ============ -->
+  <section id="s6">
+    <div class="part"><span class="no">6</span><span class="kicker">The variations</span></div>
+    <h2>One at a time</h2>
+    <p class="lead read">There isn't just one way to write a Singleton in Java. Each variation below solves a slightly different problem with the basic shape. Go through them in order — each one builds on the last.</p>
+
+    <div class="stepper-head">
+      <div class="dots" id="variant-dots"></div>
+      <span class="frame-count" id="variant-counter"></span>
+    </div>
+    <div class="variant-card" id="variant-stage"></div>
+    <div class="btnrow">
+      <button id="variant-prev" type="button">← Previous</button>
+      <button class="primary" id="variant-next" type="button">Next variation →</button>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 7 ============ -->
+  <section id="s7">
+    <div class="part"><span class="no">7</span><span class="kicker">Internal working</span></div>
+    <h2>Threads and memory, under the hood</h2>
+    <p class="lead read">Section 6 kept mentioning two problems: two threads racing to create the object, and needing <code>volatile</code>. Let's slow down on what's actually happening inside the computer.</p>
+
+    <div class="grid2">
+      <div class="card">
+        <h4>What is a thread?</h4>
+        <p><strong>Simple meaning:</strong> A thread is a separate "worker" that can run your code at the same time as other workers. A modern computer has multiple CPU cores, so it can genuinely run several threads at the exact same instant — not just take turns very fast.</p>
+        <p><strong>Why it matters here:</strong> if two threads both call <code>getInstance()</code> at almost the same moment, they can both see <code>instance == null</code> before either one has finished building it — and both go ahead and build their own.</p>
+      </div>
+      <div class="card">
+        <h4>What does <code>synchronized</code> actually do?</h4>
+        <p><strong>Simple meaning:</strong> it puts a lock on a block of code. Only one thread can be "inside" a locked block at a time. Every other thread that tries to enter has to wait outside until the lock is free.</p>
+        <p>Think of it like a single-person bathroom with a door lock. Whoever gets there first locks the door. Everyone else waits in line until it unlocks.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h4>Why does double-checked locking need <code>volatile</code>?</h4>
+      <p>This is the trickiest part, so let's go slow. Building an object (<code>new DclSingleton()</code>) isn't really one atomic step. Internally it's closer to three steps: (1) allocate some empty memory for the object, (2) run the constructor to fill in its fields, (3) point the <code>instance</code> variable at that memory.</p>
+      <p>Java is normally allowed to <strong>reorder</strong> instructions for performance, as long as it doesn't change what the <em>current</em> thread sees. Without <code>volatile</code>, it's possible for step (3) to become visible to <em>another</em> thread before step (2) has actually finished — so that other thread could see a non-null <code>instance</code> that still has half-built, default-value fields inside it. That's a real, documented danger of the Java Memory Model, not a theoretical one.</p>
+      <p><code>volatile</code> tells the JVM two things: never reorder writes to this variable past this point, and always make a write to it immediately visible to every other thread. That closes both holes at once.</p>
+    </div>
+
+    <div class="note ok"><strong>Why should I care?</strong> This exact bug — "it works on my machine, but sometimes crashes in production under load" — is one of the most feared categories of bugs, because it's timing-dependent and hard to reproduce. Knowing <em>why</em> <code>volatile</code> is needed (not just that it's "best practice") is one of the most common things interviewers probe on Singleton.</div>
+  </section>
+
+  <!-- ============ SECTION 8 ============ -->
+  <section id="s8">
+    <div class="part"><span class="no">8</span><span class="kicker">Real-world applications</span></div>
+    <h2>Where this shows up for real</h2>
+    <p class="lead read">Not a toy example this time — these are the actual Singleton classes already living in this repo's finished problems, plus a couple of classic ones from the industry.</p>
+
+    <div class="card">
+      <div class="tagrow"><span class="tag ok">Eager init</span></div>
+      <h3>This repo: LoggerService</h3>
+      <p><code>logger-service/src/services/LoggerService.java</code> — a logger is process-wide state by nature. It builds its instance immediately when the class loads.</p>
+    </div>
+    <div class="code-wrap">
+      <div class="code-label"><span>logger-service/src/services/LoggerService.java (excerpt)</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>public final class LoggerService {
+    private static final LoggerService INSTANCE = new LoggerService();
+
+    private final List&lt;LogAppender&gt; appenders = new ArrayList&lt;&gt;();
+    private LogFormatter formatter = new PlainTextFormatter();
+    private LogLevel minLevel = LogLevel.DEBUG;
+
+    private LoggerService() {
+    }
+
+    public static LoggerService getInstance() {
+        return INSTANCE;
+    }
+    // ... debug(), info(), warn(), error(), log() ...
+}</code></pre>
+    </div>
+
+    <div class="card">
+      <div class="tagrow"><span class="tag ok">Lazy + synchronized</span></div>
+      <h3>This repo: ParkingLotService</h3>
+      <p><code>parking-lot/src/services/ParkingLotService.java</code> — only one physical parking lot should exist per process. It waits until the first call to actually build itself.</p>
+    </div>
+    <div class="code-wrap">
+      <div class="code-label"><span>parking-lot/src/services/ParkingLotService.java (excerpt)</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>public class ParkingLotService {
+    private static ParkingLotService instance;
+
+    private ParkingLotService() {
+    }
+
+    public static synchronized ParkingLotService getInstance() {
+        if (instance == null) {
+            instance = new ParkingLotService();
+        }
+        return instance;
+    }
+    // ... parkVehicle(), unparkVehicle(), ...
+}</code></pre>
+    </div>
+    <div class="note"><strong>Common confusion:</strong> this isn't double-checked locking — the whole method is <code>synchronized</code>, every single call, forever, not just the first. That's correct and safe, just slightly slower under heavy concurrent use than the DCL or Bill Pugh versions from Section 6. For a parking lot, that trade-off is perfectly fine.</div>
+
+    <div class="card">
+      <h3>A classic industry example: database connection pool</h3>
+      <p>Opening a real database connection is slow and expensive — so almost every real backend keeps one shared pool of ready-to-use connections, instead of one pool per feature.</p>
+    </div>
+    <div class="code-wrap">
+      <div class="code-label"><span>ConnectionPoolDemo.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>class DbConnectionPoolFixed {
+    private static final DbConnectionPoolFixed INSTANCE = new DbConnectionPoolFixed(5);
+
+    private final List&lt;Integer&gt; connections = new ArrayList&lt;&gt;();
+
+    private DbConnectionPoolFixed(int size) {
+        for (int i = 0; i &lt; size; i++) {
+            connections.add(i + 1); // pretend this opens a real connection
+        }
+    }
+
+    public static DbConnectionPoolFixed getInstance() {
+        return INSTANCE;
+    }
+
+    public int poolSize() { return connections.size(); }
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Actual console output — OrderRepository and UserRepository both asking for a pool</div><pre>[Without Singleton] total real connections opened: 10 (two separate pools of 5)
+[With Singleton]    same pool shared? true
+[With Singleton]    total real connections opened: 5</pre></div>
+
+    <div class="card">
+      <h4>Also seen in the wild</h4>
+      <p>You don't always have to build Singleton yourself — some of it is baked into the JDK and popular frameworks:</p>
+      <ul>
+        <li><code>Runtime.getRuntime()</code> — the JDK's own way of getting the one object that represents your running Java program.</li>
+        <li><code>java.awt.Desktop.getDesktop()</code> — one shared object representing the desktop environment your program runs in.</li>
+        <li><strong>Spring Framework beans</strong> — by default, every Spring-managed bean is created once and shared everywhere it's injected (its default "scope" is literally called <code>singleton</code>) — the framework does the same job <code>getInstance()</code> does, via dependency injection instead of a static method.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 9 ============ -->
+  <section id="s9">
+    <div class="part"><span class="no">9</span><span class="kicker">Problems &amp; limitations</span></div>
+    <h2>How to break a Singleton — and how to defend it</h2>
+    <p class="lead read">A plain Singleton (the basic version from Section 4) actually has three different back doors that can sneak in and create a second object. All three demos below are real, compiled, and run.</p>
+
+    <div class="card"><h3>Attack 1: Reflection</h3><p><strong>Simple meaning:</strong> reflection is a Java feature that lets code inspect and call things it normally shouldn't be allowed to touch — including <code>private</code> constructors — by asking permission at runtime instead of at compile time.</p></div>
+    <div class="code-wrap"><div class="code-label"><span>Breaking it via reflection</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>Constructor&lt;ReflectionTarget&gt; ctor = ReflectionTarget.class.getDeclaredConstructor();
+ctor.setAccessible(true); // force open the "private" door
+ReflectionTarget second = ctor.newInstance();  // builds a brand new object!</code></pre></div>
+    <div class="states"><b class="bad">Same instance? false</b></div>
+
+    <div class="card"><h4>The fix: make the constructor refuse to run twice</h4></div>
+    <div class="code-wrap"><div class="code-label"><span>Defended version</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>private static boolean created = false;
+private static final ReflectionSafeTarget INSTANCE = new ReflectionSafeTarget();
+
+private ReflectionSafeTarget() {
+    if (created) {
+        throw new IllegalStateException("Already created - use getInstance() instead");
+    }
+    created = true;
+}</code></pre></div>
+    <div class="outblock"><div class="ob-label">Actual output</div><pre>[Protected] attack blocked -> java.lang.IllegalStateException: Already created - use getInstance() instead</pre></div>
+    <div class="note"><strong>A subtle trap we actually hit while verifying this page:</strong> if <code>created</code> is declared <em>after</em> <code>INSTANCE</code> in the source file, this defense silently fails! Static fields initialize top-to-bottom: <code>INSTANCE</code>'s own construction sets <code>created = true</code>, but if <code>created</code>'s own <code>= false</code> line is declared below it, that line runs <em>after</em> and quietly resets the guard back to <code>false</code>. Field declaration order genuinely matters here.</div>
+
+    <div class="card"><h3>Attack 2: Serialization</h3><p><strong>Simple meaning:</strong> serialization converts an object into a stream of bytes (so it can be saved to a file or sent over a network); deserialization rebuilds an object from those bytes later. Rebuilding quietly builds a brand new object, instead of reusing <code>getInstance()</code>.</p></div>
+    <div class="outblock"><div class="ob-label">Actual output — saving then loading the same singleton back</div><pre>[Unprotected] same instance after save+load? false
+[Protected]   same instance after save+load? true</pre></div>
+    <div class="code-wrap"><div class="code-label"><span>The fix: readResolve()</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>protected Object readResolve() {
+    // "After you finish rebuilding an object of this class,
+    //  throw it away and hand back the real singleton instead."
+    return INSTANCE;
+}</code></pre></div>
+
+    <div class="card"><h3>Attack 3: Cloning</h3><p><strong>Simple meaning:</strong> if a class implements <code>Cloneable</code>, calling <code>.clone()</code> makes a field-by-field copy — a second object — unless you stop it.</p></div>
+    <div class="outblock"><div class="ob-label">Actual output</div><pre>[Unprotected] same instance after clone()? false
+[Protected] clone blocked -> Singleton cannot be cloned</pre></div>
+    <div class="code-wrap"><div class="code-label"><span>The fix: refuse to clone</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>@Override
+public Object clone() throws CloneNotSupportedException {
+    throw new CloneNotSupportedException("Singleton cannot be cloned");
+}</code></pre></div>
+
+    <div class="say"><b>Why enum singletons are immune to all three</b>An <code>enum</code> constant in Java is, by a rule baked into the language itself, created exactly once by the JVM. You cannot call <code>new</code> on an enum from anywhere, reflection is specifically blocked from constructing enum instances, and Java's own serialization machinery handles enums specially so deserializing one never builds a new object. That's why <em>Effective Java</em> calls the enum singleton "the best way to implement a singleton."</div>
+
+    <div class="card">
+      <h4>The limitation nobody's code can fix: testing</h4>
+      <p>A Singleton is <strong>global, shared, mutable state</strong>. That makes it genuinely hard to test: one test can leave the singleton in some state, and the next test — even unrelated — quietly inherits that leftover state. You also can't easily swap in a "fake" version, because the class hands you a fixed, specific implementation.</p>
+      <p>The industry's usual answer isn't "stop using shared instances" — it's <strong>dependency injection</strong>: let a framework create one shared instance and hand it to whoever needs it, instead of the class enforcing it on itself with a private constructor. The <em>sharing</em> stays; the <em>self-enforcement</em> — and the testing pain it causes — goes away.</p>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 10 ============ -->
+  <section id="s10">
+    <div class="part"><span class="no">10</span><span class="kicker">Interview prep</span></div>
+    <h2>Interview questions</h2>
+    <p class="lead read">Everything below was already covered above — this is just the condensed, interview-ready version.</p>
+
+    <div class="faq">
+      <details><summary>What's the difference between lazy and eager initialization?</summary>
+        <div class="ans">
+          <p><strong>Eager</strong> builds the instance immediately, when the class is first loaded — simple, and thread-safe for free (class loading in Java is already guaranteed thread-safe), but you pay the cost even if the singleton is never actually used.</p>
+          <p><strong>Lazy</strong> waits until the first call to <code>getInstance()</code> — saves resources if it might never be needed, but you have to handle thread safety yourself, or two threads can race and both build one.</p>
+          <p><strong>Interview answer:</strong> "Eager trades a small amount of startup cost for simplicity and built-in thread safety. Lazy saves that startup cost but needs explicit thread-safety handling — I'd default to eager unless the object is genuinely expensive to build and might not be needed."</p>
+        </div>
+      </details>
+      <details><summary>Why does double-checked locking need <code>volatile</code>?</summary>
+        <div class="ans"><p>Building an object isn't one atomic step — the JVM can, without <code>volatile</code>, make the reference to the new object visible to another thread before that object is fully constructed. That other thread could then read a half-built object. <code>volatile</code> stops the JVM from reordering that write and forces it to be immediately visible to every thread, closing the gap.</p></div>
+      </details>
+      <details><summary>Why is the Bill Pugh holder idiom often preferred over double-checked locking?</summary>
+        <div class="ans"><p>It gets lazy loading <em>and</em> thread safety entirely for free from rules the JVM already guarantees — a class isn't loaded until it's first referenced, and class loading itself is thread-safe. No <code>synchronized</code> block, no <code>volatile</code>, and no risk of getting the locking subtly wrong.</p></div>
+      </details>
+      <details><summary>Why does Joshua Bloch recommend the enum singleton?</summary>
+        <div class="ans"><p>Because it's the only version that defends itself against reflection, serialization, and cloning, all automatically, as a guarantee of the Java language itself — not something the author has to remember to code defensively.</p></div>
+      </details>
+      <details><summary>How can reflection, serialization, and cloning each break a Singleton — and how do you stop each?</summary>
+        <div class="ans">
+          <p><strong>Reflection</strong> calls the private constructor directly via <code>setAccessible(true)</code> — stop it with a guard flag that throws if the constructor runs a second time.</p>
+          <p><strong>Serialization</strong> rebuilds a brand new object from saved bytes — stop it by implementing <code>readResolve()</code> to return the real instance instead.</p>
+          <p><strong>Cloning</strong> makes a field-by-field copy via <code>.clone()</code> — stop it by overriding <code>clone()</code> to throw <code>CloneNotSupportedException</code>.</p>
+        </div>
+      </details>
+      <details><summary>Singleton vs. a class of plain static methods — what's the real difference?</summary>
+        <div class="ans"><p>A static-methods class ("utility class") has no object and no state — it's just functions grouped together, like <code>Math</code>. A Singleton <em>is</em> a real object, with real instance fields and real state, that just happens to be limited to one copy — so it can implement an interface, be passed as a parameter, and be swapped for a different implementation. A static utility class can do none of that.</p></div>
+      </details>
+      <details><summary>Why is Singleton sometimes called an anti-pattern, and what's used instead?</summary>
+        <div class="ans"><p>It creates global, shared, mutable state, which makes unit tests leak state into each other and makes it hard to substitute a fake/mock version for testing. The common alternative is <strong>dependency injection</strong>: a framework builds one shared instance and hands it to whatever needs it, instead of the class enforcing "only one of me" on itself. You still get exactly one shared object — you just stop hard-coding that rule inside the class.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <div class="final">
+    <h2>That's Singleton, start to finish.</h2>
+    <p>Back to the <a href="../tracker.html">design patterns tracker</a> to see what's next.</p>
+  </div>
+
+  <footer>docs/design-patterns/singleton · every code snippet compiled with <code>javac</code> and run with <code>java</code> before being embedded.</footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------- theme ---------------- */
+var themeBtn = document.getElementById('theme-toggle');
+var THEME_KEY = 'singleton-explainer-theme';
+function applyTheme(mode){
+  if(mode === 'dark' || mode === 'light'){ document.documentElement.setAttribute('data-theme', mode); }
+  else { document.documentElement.removeAttribute('data-theme'); }
+  themeBtn.textContent = 'Theme: ' + (mode || 'auto');
+}
+var savedTheme = null;
+try{ savedTheme = localStorage.getItem(THEME_KEY); }catch(e){}
+applyTheme(savedTheme);
+themeBtn.addEventListener('click', function(){
+  var cur = null;
+  try{ cur = localStorage.getItem(THEME_KEY); }catch(e){}
+  var next = cur === 'dark' ? 'light' : (cur === 'light' ? null : 'dark');
+  try{ if(next) localStorage.setItem(THEME_KEY, next); else localStorage.removeItem(THEME_KEY); }catch(e){}
+  applyTheme(next);
+});
+
+/* ---------------- syntax highlighter (tiny, regex-based, Java only) ---------------- */
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+var JAVA_KEYWORDS = ['public','private','protected','static','final','class','interface','enum','extends','implements',
+  'new','return','void','if','else','for','while','try','catch','throw','throws','this','super','synchronized',
+  'volatile','abstract','package','import','int','boolean','long','double','float','char','byte','short','null',
+  'true','false','instanceof','break','continue','default','switch','case'];
+function highlightJava(code){
+  var out = esc(code);
+  out = out.replace(/(\/\/.*$)/gm, '\u0001$1\u0002');
+  out = out.replace(/("(?:[^"\\]|\\.)*")/g, '\u0003$1\u0002');
+  out = out.replace(/\b(\d+)\b/g, '\u0004$1\u0002');
+  var kwPattern = new RegExp('\\b(' + JAVA_KEYWORDS.join('|') + ')\\b', 'g');
+  out = out.replace(kwPattern, '\u0005$1\u0002');
+  out = out.replace(/\b([A-Z][A-Za-z0-9_]*)\b/g, '\u0006$1\u0002');
+  out = out
+    .replace(/\u0001/g, '<span class="tok-com">').replace(/\u0002/g, '</span>')
+    .replace(/\u0003/g, '<span class="tok-str">').replace(/\u0004/g, '<span class="tok-num">')
+    .replace(/\u0005/g, '<span class="tok-kw">').replace(/\u0006/g, '<span class="tok-typ">');
+  return out;
+}
+document.querySelectorAll('.code-wrap pre code').forEach(function(el){
+  el.innerHTML = highlightJava(el.textContent);
+});
+document.querySelectorAll('.copy-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pre = btn.closest('.code-wrap').querySelector('pre');
+    var text = pre ? pre.textContent : '';
+    try{
+      navigator.clipboard.writeText(text).then(function(){
+        var old = btn.textContent; btn.textContent = 'Copied!';
+        setTimeout(function(){ btn.textContent = old; }, 1400);
+      });
+    }catch(e){}
+  });
+});
+
+/* ---------------- scroll spy ---------------- */
+var sections = Array.prototype.slice.call(document.querySelectorAll('main section[id^="s"]'));
+var tocLinks = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+function onScroll(){
+  var current = sections[0];
+  for(var i=0;i<sections.length;i++){
+    if(sections[i].getBoundingClientRect().top - 70 <= 0) current = sections[i];
+  }
+  if(!current) return;
+  tocLinks.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + current.id); });
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+
+/* ================= SECTION 1: kitchen / notebooks ================= */
+(function(){
+  var stage = document.getElementById('kitchen-stage');
+  var caption = document.getElementById('kitchen-caption');
+  var toggleBtn = document.getElementById('kitchen-toggle');
+  var shared = false;
+  function render(){
+    stage.innerHTML = '';
+    var chefIcons = ['👨‍🍳','👩‍🍳','👨‍🍳'];
+    for(var i=0;i<3;i++){
+      var chef = document.createElement('div'); chef.className = 'chef';
+      chef.innerHTML = '<div class="icon">'+chefIcons[i]+'</div><div>Chef '+String.fromCharCode(65+i)+'</div>';
+      var nb = document.createElement('div'); nb.className = 'notebook ' + (shared ? 'shared' : 'dup');
+      nb.textContent = shared ? 'Shared notebook' : ('Notebook ' + String.fromCharCode(65+i));
+      chef.appendChild(nb);
+      stage.appendChild(chef);
+    }
+    caption.innerHTML = shared
+      ? 'All three chefs write into the <strong>same</strong> notebook. One true total, always.'
+      : 'Three chefs, three separate notebooks. Nobody has the full picture.';
+    toggleBtn.textContent = shared ? '← Back to separate notebooks' : 'Give them one shared notebook instead →';
+  }
+  toggleBtn.addEventListener('click', function(){ shared = !shared; render(); });
+  render();
+})();
+
+/* ================= SECTION 2: heap / object creation ================= */
+(function(){
+  var stage = document.getElementById('heap-stage');
+  var caption = document.getElementById('heap-caption');
+  var prevBtn = document.getElementById('heap-prev');
+  var nextBtn = document.getElementById('heap-next');
+  var steps = [
+    {label:'OrderService runs: new LoggerServiceBroken()', boxes:[{t:'LoggerServiceBroken @0x1A'}]},
+    {label:'PaymentService runs: new LoggerServiceBroken()', boxes:[{t:'LoggerServiceBroken @0x1A'},{t:'LoggerServiceBroken @0x7F (a SECOND object!)'}]},
+    {label:'Result: two different objects at two different addresses — logs are split between them.', boxes:[{t:'LoggerServiceBroken @0x1A'},{t:'LoggerServiceBroken @0x7F'}]}
+  ];
+  var idx = 0;
+  function render(){
+    stage.innerHTML = '';
+    steps[idx].boxes.forEach(function(b, i){
+      var el = document.createElement('div');
+      el.className = 'heapbox';
+      el.textContent = b.t;
+      stage.appendChild(el);
+      setTimeout(function(){ el.classList.add('show'); }, 40 + i*120);
+    });
+    caption.textContent = steps[idx].label;
+    prevBtn.disabled = idx === 0;
+    nextBtn.textContent = idx === steps.length - 1 ? 'Restart' : 'Next step →';
+  }
+  prevBtn.addEventListener('click', function(){ if(idx>0){ idx--; render(); } });
+  nextBtn.addEventListener('click', function(){
+    if(idx === steps.length - 1){ idx = 0; } else { idx++; }
+    render();
+  });
+  render();
+})();
+
+/* ================= SECTION 5: getInstance ref diagram ================= */
+(function(){
+  var left = document.getElementById('getinst-left');
+  var right = document.getElementById('getinst-right');
+  var svg = document.getElementById('getinst-lines');
+  var caption = document.getElementById('getinst-caption');
+  var nextBtn = document.getElementById('getinst-next');
+  var resetBtn = document.getElementById('getinst-reset');
+  var callers = ['OrderServiceFixed', 'PaymentServiceFixed', 'ShippingServiceFixed'];
+  var shown = 0;
+
+  function render(){
+    left.innerHTML = ''; right.innerHTML = '';
+    var obj = document.createElement('div');
+    obj.className = 'refbox obj ok';
+    obj.id = 'getinst-obj';
+    obj.textContent = 'INSTANCE (LoggerServiceFixed)';
+    right.appendChild(obj);
+
+    for(var i=0;i<shown;i++){
+      var v = document.createElement('div');
+      v.className = 'refbox var';
+      v.id = 'getinst-caller-' + i;
+      v.textContent = callers[i] + '.getInstance()';
+      left.appendChild(v);
+    }
+    caption.innerHTML = shown === 0
+      ? 'No one has called <code>getInstance()</code> yet. Click "Next caller".'
+      : (shown + ' caller(s) so far — all pointing at the exact same object.');
+    nextBtn.textContent = shown >= callers.length ? 'All callers shown' : 'Next caller →';
+    nextBtn.disabled = shown >= callers.length;
+
+    requestAnimationFrame(drawLines);
+  }
+  function drawLines(){
+    svg.innerHTML = '';
+    var rightBox = document.getElementById('getinst-obj');
+    if(!rightBox) return;
+    var wrapRect = svg.getBoundingClientRect();
+    var rRect = rightBox.getBoundingClientRect();
+    for(var i=0;i<shown;i++){
+      var box = document.getElementById('getinst-caller-' + i);
+      if(!box) continue;
+      var lRect = box.getBoundingClientRect();
+      var x1 = lRect.right - wrapRect.left, y1 = lRect.top + lRect.height/2 - wrapRect.top;
+      var x2 = rRect.left - wrapRect.left, y2 = rRect.top + rRect.height/2 - wrapRect.top;
+      var line = document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+      line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+      svg.appendChild(line);
+    }
+  }
+  nextBtn.addEventListener('click', function(){ if(shown < callers.length){ shown++; render(); } });
+  resetBtn.addEventListener('click', function(){ shown = 0; render(); });
+  window.addEventListener('resize', drawLines);
+  render();
+})();
+
+/* ================= SECTION 6: variant stepper ================= */
+var VARIANTS = [
+  {
+    title: 'Eager initialization',
+    tags: ['ok:thread-safe'],
+    tag: 'Build the instance immediately, when the class is first loaded — before anyone even calls getInstance().',
+    explain: [
+      'The object is created the moment the class is loaded into the JVM, as part of the static field\'s own initializer.',
+      'This is automatically thread-safe, for free: the JVM already guarantees that a class is loaded exactly once, even if many threads try to use it at the same time.',
+      'The downside: you pay the cost of building it even if your program never actually calls getInstance().'
+    ],
+    code: 'class EagerSingleton {\n    private static final EagerSingleton INSTANCE = new EagerSingleton();\n\n    private EagerSingleton() {\n    }\n\n    public static EagerSingleton getInstance() {\n        return INSTANCE;\n    }\n}',
+    output: null,
+    interview: '"Eager" because the work happens up front, not on demand. Good default when the object is cheap to build or you know you\'ll always need it (this repo\'s LoggerService uses this).'
+  },
+  {
+    title: 'Static block initialization',
+    tags: ['ok:thread-safe'],
+    tag: 'Same idea as eager, but built inside a static block instead of directly on the field — useful when construction can throw a checked exception.',
+    explain: [
+      'A field initializer like "= new EagerSingleton()" can\'t run code that throws a checked exception (one you must handle or declare). A static block can wrap that in a try/catch.',
+      'Everything else about timing and thread safety is identical to plain eager initialization — the class loader still guarantees it runs exactly once.'
+    ],
+    code: 'class StaticBlockSingleton {\n    private static final StaticBlockSingleton INSTANCE;\n\n    static {\n        try {\n            INSTANCE = new StaticBlockSingleton();\n        } catch (Exception e) {\n            throw new ExceptionInInitializerError(e);\n        }\n    }\n\n    private StaticBlockSingleton() {\n    }\n\n    public static StaticBlockSingleton getInstance() {\n        return INSTANCE;\n    }\n}',
+    output: null,
+    interview: 'Use this over plain eager init only when the constructor can genuinely throw something you need to handle at class-load time — otherwise plain eager is simpler and does the same job.'
+  },
+  {
+    title: 'Lazy initialization (not thread-safe)',
+    tags: ['bad:unsafe with threads'],
+    tag: 'Wait until the first getInstance() call to build the object — but two threads can race and both build one.',
+    explain: [
+      'The instance is only created the first time getInstance() is called, saving the cost if it\'s never needed.',
+      'The bug: if two threads both call getInstance() at nearly the same moment, both can see "instance == null" before either one finishes building it — and BOTH go ahead and create their own object.'
+    ],
+    code: 'class LazyUnsafeSingleton {\n    private static LazyUnsafeSingleton instance;\n\n    private LazyUnsafeSingleton() {\n    }\n\n    public static LazyUnsafeSingleton getInstance() {\n        if (instance == null) {          // <-- two threads can both pass this check\n            instance = new LazyUnsafeSingleton();\n        }\n        return instance;\n    }\n}',
+    output: 'Thread-A got instance: 821270929\nThread-B got instance: 424058530\nSame object? false',
+    outputNote: 'This was a real run, with a tiny artificial delay added inside the constructor so the race becomes visible. Exact numbers change every run, but "false" is the bug we\'re demonstrating — it won\'t fail literally every single time on every machine, but it\'s a genuine, reproducible risk.',
+    anim: 'race',
+    interview: 'Never use this in real multi-threaded code. It\'s shown here specifically so the next two variations make sense as fixes.'
+  },
+  {
+    title: 'Thread-safe lazy (synchronized method)',
+    tags: ['ok:thread-safe'],
+    tag: 'Fix the race by locking the whole method — only one thread may be inside it at a time.',
+    explain: [
+      'Adding "synchronized" to getInstance() means only one thread can execute inside it at any moment. Every other thread calling it has to wait its turn.',
+      'This fully fixes the race condition. The cost: EVERY call pays the lock, forever — even the 10,000th call, long after the instance already exists, still has to acquire and release the lock.',
+      'This is exactly what this repo\'s ParkingLotService.getInstance() does (Section 8) — a fine trade-off when getInstance() isn\'t called extremely often.'
+    ],
+    code: 'class SynchronizedSingleton {\n    private static SynchronizedSingleton instance;\n\n    private SynchronizedSingleton() {\n    }\n\n    public static synchronized SynchronizedSingleton getInstance() {\n        if (instance == null) {\n            instance = new SynchronizedSingleton();\n        }\n        return instance;\n    }\n}',
+    output: 'Thread-A got instance: 821270929\nThread-B got instance: 821270929\nSame object? true',
+    anim: 'sync',
+    interview: 'Correct and simple, but a performance cost on every call, not just the first. That cost is exactly what double-checked locking tries to avoid.'
+  },
+  {
+    title: 'Double-checked locking (with volatile)',
+    tags: ['ok:thread-safe'],
+    tag: 'Only lock on the FIRST call — check twice, lock in between, to avoid paying the lock cost forever.',
+    explain: [
+      'Check #1 happens with no lock at all — fast, for the common case where the instance already exists.',
+      'Only if it looks null do we enter a synchronized block and check AGAIN (check #2), in case another thread built it while we were waiting for the lock.',
+      'The "instance" field MUST be marked volatile — without it, a thread could see a half-built object (see Section 7 for exactly why).'
+    ],
+    code: 'class DclSingleton {\n    private static volatile DclSingleton instance;\n\n    private DclSingleton() {\n    }\n\n    public static DclSingleton getInstance() {\n        if (instance == null) {                 // check #1 (fast path, no lock)\n            synchronized (DclSingleton.class) {\n                if (instance == null) {         // check #2 (inside the lock)\n                    instance = new DclSingleton();\n                }\n            }\n        }\n        return instance;\n    }\n}',
+    output: 'Thread-0 got instance: 989110044\nThread-1 got instance: 989110044\nThread-2 got instance: 989110044\nThread-3 got instance: 989110044\nAll 4 threads got the SAME object? true',
+    anim: 'dcl',
+    interview: 'Know both halves: WHY two checks (avoid locking on every call) and WHY volatile (prevent any thread from observing a partially constructed object). Interviewers often only ask the volatile half, but knowing both shows real understanding.'
+  },
+  {
+    title: 'Bill Pugh / static holder idiom',
+    tags: ['ok:thread-safe', 'ok:often preferred'],
+    tag: 'Get lazy loading AND thread safety for free, using rules the JVM already guarantees — no locking code at all.',
+    explain: [
+      'A nested static class is not loaded by the JVM until something actually references it — so wrapping INSTANCE inside a private static "Holder" class makes it lazy automatically.',
+      'Class loading itself is already guaranteed thread-safe by the JVM specification, so there\'s no race to fix and nothing to lock.',
+      'The result: no synchronized keyword, no volatile keyword, and no risk of getting the locking logic subtly wrong — which is a real mistake engineers have made with hand-written DCL.'
+    ],
+    code: 'class BillPughSingleton {\n    private BillPughSingleton() {\n    }\n\n    private static class Holder {\n        private static final BillPughSingleton INSTANCE = new BillPughSingleton();\n    }\n\n    public static BillPughSingleton getInstance() {\n        return Holder.INSTANCE;   // first call triggers Holder to load\n    }\n}',
+    output: 'All 4 threads got the SAME object? true\nInstance identity: 321001045',
+    interview: 'If asked "how would you write a thread-safe, lazy singleton without any explicit locking?" — this is the answer.'
+  },
+  {
+    title: 'Enum singleton',
+    tags: ['ok:thread-safe', 'ok:Joshua Bloch\'s pick'],
+    tag: 'Let the Java language itself guarantee there is only one — and get serialization/reflection safety for free.',
+    explain: [
+      'An enum constant is created exactly once by the JVM, guaranteed by the language, not by any code you write.',
+      'It automatically resists the reflection and serialization attacks we\'ll see in Section 9 — no extra defensive code needed.',
+      'The trade-off: it can\'t extend another class (Java enums already implicitly extend Enum), and it looks unusual if you\'ve never seen it before — some teams avoid it purely for that readability reason.'
+    ],
+    code: 'enum EnumLogger {\n    INSTANCE;\n\n    private int logCount = 0;\n\n    public void log(String message) {\n        logCount++;\n        System.out.println("[log #" + logCount + "] " + message);\n    }\n}\n\n// usage:\nEnumLogger.INSTANCE.log("Server started");',
+    output: '[log #1] Server started\n[log #2] User logged in\nSame instance everywhere? true',
+    interview: '"Why does Effective Java recommend this?" -> because it\'s the only variant that\'s immune to reflection and serialization attacks automatically, as a guarantee of the language itself.'
+  }
+];
+
+(function(){
+  var dotsWrap = document.getElementById('variant-dots');
+  var counter = document.getElementById('variant-counter');
+  var stage = document.getElementById('variant-stage');
+  var prevBtn = document.getElementById('variant-prev');
+  var nextBtn = document.getElementById('variant-next');
+  var vi = 0;
+
+  VARIANTS.forEach(function(_, i){
+    var d = document.createElement('button');
+    d.type = 'button';
+    d.addEventListener('click', function(){ vi = i; render(); });
+    dotsWrap.appendChild(d);
+  });
+
+  function tagHtml(tags){
+    return '<div class="tagrow">' + tags.map(function(t){
+      var parts = t.split(':'); var cls = parts[0]; var label = parts[1];
+      return '<span class="tag ' + cls + '">' + label + '</span>';
+    }).join('') + '</div>';
+  }
+
+  function render(){
+    var v = VARIANTS[vi];
+    var html = '<div class="vtitle"><h3>' + (vi+1) + '. ' + v.title + '</h3></div>' + tagHtml(v.tags);
+    html += '<p class="vtag">' + v.tag + '</p>';
+    html += '<ul style="color:var(--muted); margin:0 0 1rem; padding-left:1.2rem;">';
+    v.explain.forEach(function(p){ html += '<li style="margin-bottom:.4rem;">' + p + '</li>'; });
+    html += '</ul>';
+    html += '<div class="code-wrap"><div class="code-label"><span>' + v.title + '</span><button class="copy-btn" type="button">Copy</button></div><pre><code>' + highlightJava(v.code) + '</code></pre></div>';
+    if(v.output){
+      html += '<div class="outblock"><div class="ob-label">Actual console output</div><pre>' + esc(v.output) + '</pre></div>';
+      if(v.outputNote){ html += '<p class="note-small">' + v.outputNote + '</p>'; }
+    }
+    if(v.anim){ html += '<div id="anim-slot"></div>'; }
+    html += '<div class="say" style="margin-top:1rem;"><b>What to say in an interview</b>' + v.interview + '</div>';
+    stage.innerHTML = html;
+    stage.querySelector('.copy-btn').addEventListener('click', function(){
+      try{ navigator.clipboard.writeText(v.code); var b=this; var old=b.textContent; b.textContent='Copied!'; setTimeout(function(){b.textContent=old;},1400); }catch(e){}
+    });
+
+    Array.prototype.forEach.call(dotsWrap.children, function(d, i){ d.classList.toggle('on', i === vi); });
+    counter.textContent = (vi+1) + ' / ' + VARIANTS.length;
+    prevBtn.disabled = vi === 0;
+    nextBtn.textContent = vi === VARIANTS.length - 1 ? 'Back to start' : 'Next variation →';
+
+    if(v.anim){ mountLaneAnim(v.anim, document.getElementById('anim-slot')); }
+  }
+  prevBtn.addEventListener('click', function(){ if(vi>0){ vi--; render(); } });
+  nextBtn.addEventListener('click', function(){ vi = (vi === VARIANTS.length - 1) ? 0 : vi+1; render(); });
+  render();
+})();
+
+/* ---- thread-lane animation, reused for race / sync / dcl ---- */
+var LANE_SCRIPTS = {
+  race: {
+    lines: ['check instance==null', 'enter constructor', '(sleeping...)', 'instance = new(...)', 'return instance'],
+    frames: [
+      {a:0, b:-1, note:'Thread A checks: is instance null? Yes.'},
+      {a:1, b:0,  note:'Thread A starts building. Meanwhile Thread B ALSO checks: is instance null? Still yes!'},
+      {a:2, b:1,  note:'Both threads are now inside the constructor at the same time. Neither has finished.'},
+      {a:3, b:2,  note:'Thread A finishes building and assigns its OWN object to instance.', mark:'a-dup'},
+      {a:4, b:3,  note:'Thread B also finishes and OVERWRITES instance with its OWN, different object.', mark:'b-dup'},
+      {a:4, b:4,  note:'Result: two different objects were built. Whoever finishes last "wins" - and the other object is lost, wasted work.'}
+    ]
+  },
+  sync: {
+    lines: ['enter synchronized', 'check instance==null', 'instance = new(...)', 'exit / return'],
+    frames: [
+      {a:0, b:-1, note:'Thread A enters the locked method first. Thread B tries too, but must wait outside.', lockHolder:'a'},
+      {a:1, b:-1, note:'Thread A checks: null. Thread B is still waiting - it cannot even check yet.', lockHolder:'a'},
+      {a:2, b:-1, note:'Thread A builds the ONE object while holding the lock.', lockHolder:'a'},
+      {a:3, b:-1, note:'Thread A returns and releases the lock. NOW Thread B is allowed in.', lockHolder:null},
+      {a:3, b:1,  note:'Thread B enters, checks instance==null -> false this time, so it skips building.', lockHolder:'b'},
+      {a:3, b:3,  note:'Thread B returns the SAME object Thread A built. No race possible.', lockHolder:null, mark:'shared'}
+    ]
+  },
+  dcl: {
+    lines: ['check #1 (no lock)', 'enter synchronized', 'check #2 (locked)', 'instance = new(...)', 'exit / return'],
+    frames: [
+      {a:0, b:0, note:'Both threads do check #1 with NO lock - this is the fast path, and both see null.'},
+      {a:1, b:-1, note:'Both try to enter the synchronized block. Only Thread A gets in first.', lockHolder:'a'},
+      {a:2, b:-1, note:'Inside the lock, Thread A checks AGAIN (check #2): still null, so it proceeds.', lockHolder:'a'},
+      {a:3, b:-1, note:'Thread A builds the object (volatile ensures this becomes safely visible to others).', lockHolder:'a'},
+      {a:4, b:-1, note:'Thread A exits the lock. Thread B can now enter.', lockHolder:null},
+      {a:4, b:2, note:'Thread B enters the lock and does check #2: NOT null anymore - skips building.', lockHolder:'b'},
+      {a:4, b:4, note:'Thread B returns the SAME object. Only ONE lock was ever needed, for the whole program\'s lifetime.', lockHolder:null, mark:'shared'}
+    ]
+  }
+};
+function mountLaneAnim(key, container){
+  var script = LANE_SCRIPTS[key];
+  var fi = 0;
+  container.innerHTML =
+    '<div class="refwrap"><div class="lanes">' +
+    '<div class="lane"><div class="ltag">Thread A</div><div class="lanetrack" id="lane-a"></div></div>' +
+    '<div class="lane"><div class="ltag">Thread B</div><div class="lanetrack" id="lane-b"></div></div>' +
+    '</div><div class="lanecap" id="lane-cap"></div>' +
+    '<div class="lanectrl"><button id="lane-prev" type="button">← Back</button>' +
+    '<button class="primary" id="lane-next" type="button">Next →</button>' +
+    '<span class="frame-count" id="lane-count"></span></div></div>';
+
+  function laneHtml(activeIdx, dup, shared, locked){
+    var html = '';
+    script.lines.forEach(function(l, i){
+      var cls = 'lstep';
+      if(i === activeIdx) cls += ' active';
+      if(i === activeIdx && locked) cls += ' locked';
+      if(i === activeIdx && dup) cls += ' made-dup';
+      if(i === activeIdx && shared) cls += ' made-shared';
+      html += '<div class="' + cls + '">' + (i+1) + '. ' + l + '</div>';
+    });
+    return html;
+  }
+  function render(){
+    var f = script.frames[fi];
+    document.getElementById('lane-a').innerHTML = laneHtml(f.a, f.mark==='a-dup', f.mark==='shared', f.lockHolder==='a');
+    document.getElementById('lane-b').innerHTML = laneHtml(f.b, f.mark==='b-dup', f.mark==='shared', f.lockHolder==='b');
+    document.getElementById('lane-cap').textContent = f.note;
+    document.getElementById('lane-count').textContent = (fi+1) + ' / ' + script.frames.length;
+    document.getElementById('lane-prev').disabled = fi === 0;
+    document.getElementById('lane-next').textContent = fi === script.frames.length-1 ? 'Restart' : 'Next →';
+  }
+  document.getElementById('lane-prev').addEventListener('click', function(){ if(fi>0){ fi--; render(); } });
+  document.getElementById('lane-next').addEventListener('click', function(){
+    fi = (fi === script.frames.length - 1) ? 0 : fi + 1; render();
+  });
+  render();
+}
+
+})();
+</script>

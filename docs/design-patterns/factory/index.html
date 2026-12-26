@@ -1,0 +1,797 @@
+<title>Factory Method Pattern Playbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f7f5fc; --surface: #ffffff; --surface-2: #efebf9; --fg: #1d1a2b; --muted: #615c78; --line: #e2dcf2;
+  --accent: #6d28d9; --accent-2: #c0267a;
+  --ok: #15803d; --ok-bg: #dcfce7; --bad: #be123c; --bad-bg: #ffe4ea; --warn: #92400e; --warn-bg: #fef3c7;
+  --info: #1d4ed8; --info-bg: #dbeafe;
+  --code-bg: #ffffff; --code-border: #d7d2e8; --code-fg: #24292e; --code-dim: #6a737d; --code-str:#22863a; --code-kw:#a626a4; --code-typ:#005cc5; --code-ann:#6f42c1;
+  --out-bg: #f6f8fa; --out-border: #d7d2e8; --out-fg: #1d1a2b;
+  --hero-a: #4c1d95; --hero-b: #9d174d; --hero-fg: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+    --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+    --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+    --hero-a: #3b0f7a; --hero-b: #7a1240;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+  --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+  --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+  --hero-a: #3b0f7a; --hero-b: #7a1240;
+  color-scheme: dark;
+}
+/* Code blocks intentionally stay a fixed white/light theme in both site
+   themes — readability for code snippets matters more here than matching
+   the page's light/dark mode. */
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; margin: 0; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.65rem; } h3 { font-size: 1.12rem; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.2rem; }
+ul:not(.steps) li, ol:not(.steps) li { margin-bottom: .3rem; }
+ul:not(.steps) li:last-child, ol:not(.steps) li:last-child { margin-bottom: 0; }
+code { font-family: var(--mono); font-size: .86em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+
+.wrap { max-width: 1000px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.read { max-width: 760px; }
+.muted { color: var(--muted); }
+
+.hero { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg);
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 3rem); padding-bottom: 2.5rem; }
+.hero .wrap { display: grid; gap: 1rem; }
+.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); }
+.hero p { max-width: 680px; opacity: .92; font-size: 1.06rem; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pill { font-size: .8rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); }
+
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.toc .wrap { display: flex; gap: .2rem; overflow-x: auto; padding-block: .55rem; scrollbar-width: thin; align-items:center; }
+.toc a { flex: 0 0 auto; font-size: .82rem; font-weight: 600; color: var(--muted); text-decoration: none; padding: 5px 11px; border-radius: 999px; }
+.toc a:hover, .toc a.on { background: var(--surface-2); color: var(--fg); }
+.toc .theme-btn { margin-left:auto; flex:0 0 auto; border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:999px; padding:5px 12px; font-size:.78rem; cursor:pointer; font-family:var(--body); }
+
+main { display: grid; gap: 3.5rem; padding-block: 2.5rem 4rem; }
+section { display: grid; gap: 1.1rem; scroll-margin-top: 54px; min-width: 0; }
+.part { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
+.part .no { font-family: var(--mono); font-weight: 600; font-size: .8rem; color: #fff; background: linear-gradient(120deg, var(--accent), var(--accent-2)); padding: 2px 9px; border-radius: 8px; }
+.part .kicker { font-family: var(--mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); }
+.lead { font-size: 1.04rem; color: var(--muted); }
+
+.say { border-left: 4px solid var(--accent); background: var(--surface); padding: .9rem 1.1rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: .97rem; }
+.say b { display: block; font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: .25rem; }
+.note { background: var(--warn-bg); color: var(--fg); padding: .9rem 1.1rem; border-radius: var(--radius); font-size: .95rem; }
+.note strong { color: var(--warn); }
+.note.ok { background: var(--ok-bg); } .note.ok strong { color: var(--ok); }
+.note.info { background: var(--info-bg); } .note.info strong { color: var(--info); }
+.note.bad { background: var(--bad-bg); } .note.bad strong { color: var(--bad); }
+
+.cheat { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .7rem; }
+.cheat div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem; display: grid; gap: .15rem; }
+.cheat dt { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cheat dd { margin: 0; font-weight: 600; font-size: .95rem; }
+dl { margin: 0; }
+.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .6rem; }
+.words div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem .9rem; }
+.words dt { font-weight: 700; font-family: var(--display); }
+.words dd { margin: .15rem 0 0; color: var(--muted); font-size: .92rem; }
+
+.big-idea { background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); padding: 1.1rem 1.2rem; display: grid; gap: .5rem; }
+.big-idea h3 { color: var(--accent); }
+
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .91rem; min-width: 480px; }
+th, td { text-align: left; vertical-align: top; padding: .65rem .9rem; border-bottom: 1px solid var(--line); }
+th { font-family: var(--display); font-weight: 700; background: var(--surface-2); font-size: .88rem; }
+tr:last-child td { border-bottom: 0; }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: .8rem; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .8rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; display: grid; gap: .45rem; align-content: start; min-width: 0; }
+.card h3 { font-size: 1.02rem; } .card h4 { font-size: .98rem; font-family: var(--display); }
+.card p, .card li { font-size: .93rem; color: var(--muted); }
+.card li strong, .card p strong { color: var(--fg); }
+.tag { justify-self: start; font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.tag.ok { background: var(--ok-bg); color: var(--ok); } .tag.bad { background: var(--bad-bg); color: var(--bad); } .tag.warn { background: var(--warn-bg); color: var(--warn); }
+.tagrow { display:flex; gap:.4rem; flex-wrap:wrap; }
+
+.letter-card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.1rem; display:grid; gap:.4rem; text-align:center; }
+.letter-card .big { font-family:var(--display); font-size:2.2rem; font-weight:700; background:linear-gradient(120deg, var(--accent), var(--accent-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.letter-card h3{ font-size: .98rem; }
+.letter-card p{ font-size:.86rem; color:var(--muted); }
+
+.steps { list-style: none; padding: 0; display: grid; gap: .5rem; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: .8rem; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; font-size: .94rem; }
+.steps li::before { content: counter(s); font-family: var(--mono); font-weight: 600; font-size: .8rem; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
+
+.states { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; font-family: var(--mono); font-size: .9rem; }
+.states b { padding: 5px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.states b.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+.states b.bad { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+.states span { color: var(--muted); }
+
+.code-label { font-family: var(--mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display:flex; justify-content:space-between; align-items:center; margin-bottom:.4rem; }
+.code-label button { font-family: var(--body); font-size: .72rem; font-weight:600; padding:2px 9px; border-radius:7px; border:1px solid var(--line); background:var(--surface); color:var(--muted); cursor:pointer; }
+.code-wrap{ display:grid; gap:0; }
+pre { margin: 0; background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--code-border); border-radius: var(--radius); padding: 1rem 1.1rem; overflow-x: auto; font-family: var(--mono); font-size: .82rem; line-height: 1.55; }
+pre code { white-space:pre; background:transparent; color:inherit; padding:0; border-radius:0; font-size:1em; }
+.tok-kw{color:var(--code-kw); font-weight:600;} .tok-str{color:var(--code-str);} .tok-com{color:var(--code-dim); font-style:italic;} .tok-typ{color:var(--code-typ);} .tok-num{color:var(--code-str);}
+.outblock{ margin-top:.5rem; border-radius:var(--radius); background:var(--out-bg); border:1px solid var(--out-border); padding:.8rem 1.1rem; }
+.outblock .ob-label{font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:.4rem; font-family:var(--mono);}
+.outblock pre{background:transparent; border:none; padding:0; color:var(--out-fg); font-size:.8rem;}
+.note-small{font-size:.85rem; color:var(--muted); margin-top:.4rem;}
+
+.refwrap{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.1rem;}
+.refcap{text-align:center; font-size:.9rem; color:var(--muted); margin-bottom:.6rem; min-height:1.2rem;}
+.btnrow{display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; margin-top:.8rem;}
+.kitchen{display:flex; justify-content:space-around; align-items:flex-start; gap:1.2rem; flex-wrap:wrap; min-height:140px;}
+.chef{display:flex; flex-direction:column; align-items:center; gap:.5rem; font-size:.78rem; color:var(--muted); text-align:center; max-width:150px;}
+.chef .icon{font-size:1.8rem;}
+.hat{border:1.5px solid var(--line); border-radius:8px; padding:.4rem .7rem; font-size:.72rem; font-weight:700; background:var(--surface-2); color:var(--muted); transition:all .4s ease;}
+.hat.bad{border-color:var(--bad); background:var(--bad-bg); color:var(--bad);}
+.hat.good{border-color:var(--ok); background:var(--ok-bg); color:var(--ok);}
+.hatstack{display:flex; flex-direction:column; gap:.3rem;}
+
+.stepper-head{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem;}
+.dots{display:flex; gap:.4rem;}
+.dots button{width:9px; height:9px; border-radius:50%; border:none; background:var(--line); cursor:pointer; padding:0;}
+.dots button.on{background:var(--accent); width:22px; border-radius:5px;}
+.variant-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.3rem;}
+.variant-card .vtitle{display:flex; align-items:center; gap:.6rem; flex-wrap:wrap;}
+.variant-card .vtitle h3{font-size:1.2rem;}
+.vtag{color:var(--muted); margin:.4rem 0 .9rem; font-size:.94rem;}
+.frame-count{font-size:.76rem; color:var(--muted);}
+
+button{font-family:var(--body); font-weight:600; font-size:.9rem; border-radius:10px; padding:.55rem 1rem; cursor:pointer; border:1px solid var(--line); background:var(--surface-2); color:var(--fg);}
+button.primary{background:linear-gradient(120deg, var(--accent), var(--accent-2)); color:#fff; border-color:transparent;}
+button:hover:not(:disabled){filter:brightness(1.07);}
+button:disabled{opacity:.45; cursor:not-allowed;}
+
+details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.faq { display: grid; gap: .55rem; }
+summary { cursor: pointer; padding: .8rem 1rem; font-weight: 600; list-style: none; display: flex; gap: .7rem; align-items: baseline; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; font-family: var(--mono); color: var(--accent); font-weight: 700; }
+details[open] summary::before { content: "\2212"; }
+details .ans { padding: 0 1rem 1rem 2.2rem; color: var(--muted); font-size: .95rem; display: grid; gap: .5rem; }
+details .ans strong { color: var(--fg); }
+
+.final { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); border-radius: var(--radius); padding: 1.4rem 1.5rem; display: grid; gap: .7rem; }
+.final h2 { color: var(--hero-fg); } .final p { opacity: .94; } .final a{color:#fff; text-decoration:underline;}
+footer { color: var(--muted); font-size: .85rem; padding-bottom: 3rem; }
+
+.case-study { display: grid; gap: .9rem; }
+.case-study .scenario { background: var(--info-bg); border-radius: var(--radius); padding: .9rem 1.1rem; font-size: .95rem; }
+.case-study .scenario strong { color: var(--info); }
+
+@media (max-width: 560px) { h2 { font-size: 1.4rem; } }
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Design Patterns · Creational · LLD interview staple</span>
+    <h1>Factory Method, explained like you're hearing it for the first time</h1>
+    <p>One quiet rule: client code never writes <code>new ConcreteThing()</code> itself. We watch that rule break for real, fix it, then go deep enough for an interview — including the two places this repo already leans on it.</p>
+    <div class="hero-meta">
+      <span class="pill">Object creation, centralized</span>
+      <span class="pill">2 real repo case studies: chess &amp; blackjack</span>
+      <span class="pill">Every snippet compiled &amp; run</span>
+      <span class="pill">4 ways to build a factory in Java</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <div class="wrap" id="toc">
+    <a href="#s1">1 Problem</a>
+    <a href="#s2">2 Vocabulary</a>
+    <a href="#s3">3 Without Factory</a>
+    <a href="#s4">4 Introduce it</a>
+    <a href="#s5">5 Reading the fix</a>
+    <a href="#s6">6 One at a time</a>
+    <a href="#s7">7 How it works</a>
+    <a href="#s8">8 Real usage</a>
+    <a href="#s9">9 Limitations</a>
+    <a href="#s10">10 Interview Q&amp;A</a>
+    <button class="theme-btn" id="theme-toggle" type="button">Theme: auto</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="glance">
+    <div class="part"><span class="kicker">Read this first</span></div>
+    <h2>The whole idea at a glance</h2>
+    <div class="big-idea read">
+      <h3>The one idea to remember</h3>
+      <p><strong>Factory Method moves the decision "which concrete class do I build?" out of every call site, into exactly one place.</strong> Client code asks for a notification, a piece, a deck — it never writes the constructor call itself, and it never needs to know the full list of concrete types that exist.</p>
+    </div>
+    <dl class="cheat">
+      <div><dt>What it is</dt><dd>One method that builds the right concrete object for you</dd></div>
+      <div><dt>vs. Strategy</dt><dd>Strategy swaps behavior; Factory decides which object to build</dd></div>
+      <div><dt>vs. Abstract Factory</dt><dd>One product here — a whole matched family on the next page</dd></div>
+      <div><dt>Real example #1</dt><dd><code>chess/src/factory/PieceFactory.java</code></dd></div>
+      <div><dt>Real example #2</dt><dd><code>blackjack/src/factory/DeckFactory.java</code></dd></div>
+      <div><dt>Biggest risk</dt><dd>A factory for a type that only ever has one implementation</dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ SECTION 1 ============ -->
+  <section id="s1">
+    <div class="part"><span class="no">1</span><span class="kicker">The real-world problem</span></div>
+    <h2>Why not just write <code>new</code> wherever you need something?</h2>
+    <p class="lead read">No code yet. Just a question: if ten different places in your app all need to build the same kind of thing, should each of them know how?</p>
+
+    <div class="card">
+      <p>Picture a bakery with no counter staff. Every customer has to walk into the kitchen themselves, find the right recipe card, and bake their own cake. Most of the time it works out. But one customer grabs an old recipe card that's missing an ingredient, and their cake comes out wrong — and nobody else in the kitchen even notices, because everyone is baking alone.</p>
+      <p>Now picture the same bakery with one counter: you say "one chocolate cake," and the one person back there who actually knows the recipe makes it, correctly, every time. Click below to see the difference.</p>
+    </div>
+
+    <div class="refwrap">
+      <div class="refcap" id="bakery-caption">Four customers, each baking their own cake from their own copy of the recipe.</div>
+      <div class="kitchen" id="bakery-stage"></div>
+      <div class="btnrow"><button class="primary" id="bakery-toggle" type="button">Send everyone to one counter →</button></div>
+    </div>
+
+    <div class="note ok"><strong>Why should I care?</strong> This is exactly what happens when object-construction logic (which defaults to use, which concrete class to pick) is copied into every place that needs one. One copy drifts — a forgotten default, a missed case — and now two parts of your app build the "same" thing slightly differently. Factory Method is the fix: one counter, one recipe, every time.</div>
+  </section>
+
+  <!-- ============ SECTION 2 ============ -->
+  <section id="s2">
+    <div class="part"><span class="no">2</span><span class="kicker">Vocabulary</span></div>
+    <h2>A few words, in plain English, before we start</h2>
+    <p class="lead read">A handful of words come up constantly once we start talking about "who builds what." Here they are once, simply.</p>
+    <dl class="words">
+      <div><dt>Product</dt><dd>The object being built — an <code>EmailNotification</code>, a <code>Rook</code>, a <code>Card</code>. The thing the factory hands back.</dd></div>
+      <div><dt>Concrete class</dt><dd>One specific, buildable implementation — <code>EmailNotification</code> is concrete; "a notification" in general is not.</dd></div>
+      <div><dt>Client code</dt><dd>Whatever code NEEDS the object and asks for it — it shouldn't need to know which concrete class gets built.</dd></div>
+      <div><dt>Creator / Factory</dt><dd>The one piece of code that knows how to build each concrete product correctly, including any defaults.</dd></div>
+      <div><dt>Coupling to a concrete class</dt><dd>Code that calls <code>new EmailNotification(...)</code> directly is "coupled" to that exact class — it can't easily be swapped later.</dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ SECTION 3 ============ -->
+  <section id="s3">
+    <div class="part"><span class="no">3</span><span class="kicker">Without Factory Method</span></div>
+    <h2>Watch two call sites quietly drift apart</h2>
+    <p class="lead read">A system needs to send notifications over email or SMS. Two different services both need to send an email — so both build an <code>EmailNotification</code> themselves. This is a real, compiled, runnable Java program.</p>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>WithoutFactoryDemo.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>class EmailNotification {
+    String to, message, senderId;
+    EmailNotification(String to, String message, String senderId) {
+        this.to = to; this.message = message; this.senderId = senderId;
+    }
+    void send() { System.out.println("[EMAIL] from=" + senderId + " to=" + to + " : " + message); }
+}
+
+// Call site #1: written first, gets the default sender id right.
+class OrderConfirmationService {
+    void confirmOrder(String customerEmail) {
+        EmailNotification n = new EmailNotification(customerEmail, "Your order shipped!", "NO-REPLY");
+        n.send();
+    }
+}
+
+// Call site #2: written weeks later by someone copying the pattern above,
+// but the "NO-REPLY" default got missed in the copy-paste.
+class PaymentReminderService {
+    void remind(String customerEmail) {
+        EmailNotification n = new EmailNotification(customerEmail, "Your payment is due", "");
+        n.send();
+    }
+}</code></pre>
+    </div>
+
+    <div class="outblock"><div class="ob-label">Actual console output</div><pre>[EMAIL] from=NO-REPLY to=alice@example.com : Your order shipped!
+[EMAIL] from= to=alice@example.com : Your payment is due
+(Notice the second line has no sender id - the default was duplicated, and one copy drifted.)</pre></div>
+
+    <div class="states"><b class="bad">Are both emails consistent? No</b><span>— the same construction logic was copied twice, and one copy lost the default</span></div>
+
+    <div class="note"><strong>What just happened:</strong> nobody wrote a bug on purpose. <code>PaymentReminderService</code> just needed "an email" and rebuilt the construction logic from scratch, second-guessing (and getting wrong) a default that <code>OrderConfirmationService</code> already had correct. Multiply this by ten call sites and three notification types, and these small drifts become real, hard-to-spot bugs.</div>
+  </section>
+
+  <!-- ============ SECTION 4 ============ -->
+  <section id="s4">
+    <div class="part"><span class="no">4</span><span class="kicker">Introduce Factory Method</span></div>
+    <h2>One method, one source of truth</h2>
+    <p class="lead read">The fix: pull the "which class, with what defaults" decision out of every call site, into one factory.</p>
+
+    <div class="grid2">
+      <div class="letter-card"><div class="big">✗</div><h3>Without</h3><p>Every call site does <code>new ConcreteThing(...)</code> and re-derives its own defaults.</p></div>
+      <div class="letter-card"><div class="big">✓</div><h3>With</h3><p>Every call site calls <code>Factory.create(type, ...)</code> — one place owns the defaults.</p></div>
+    </div>
+
+    <div class="say"><b>Simple explanation</b>A factory is just a method whose entire job is "given what kind you want, build it correctly." Client code stops being a mini-expert in every concrete class that exists — it only needs to know the factory.</div>
+  </section>
+
+  <!-- ============ SECTION 5 ============ -->
+  <section id="s5">
+    <div class="part"><span class="no">5</span><span class="kicker">Reading the fix</span></div>
+    <h2>Applying it, line by line</h2>
+    <p class="lead read">Both services now go through one <code>NotificationFactory</code>.</p>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>WithFactoryDemo.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>class NotificationFactory {
+    static Object create(String channel, String to, String message) {
+        switch (channel) {
+            case "EMAIL": return new EmailNotification(to, message, "NO-REPLY");
+            case "SMS": return new SmsNotification(to, message, "ORDERS-SMS");
+            default: throw new IllegalArgumentException("Unknown channel: " + channel);
+        }
+    }
+}
+
+class OrderConfirmationService {
+    void confirmOrder(String customerEmail) {
+        EmailNotification n = (EmailNotification) NotificationFactory.create("EMAIL", customerEmail, "Your order shipped!");
+        n.send();
+    }
+}
+
+class PaymentReminderService {
+    void remind(String customerEmail) {
+        EmailNotification n = (EmailNotification) NotificationFactory.create("EMAIL", customerEmail, "Your payment is due");
+        n.send();
+    }
+}</code></pre>
+    </div>
+
+    <div class="grid2">
+      <div class="card"><h4><code>NotificationFactory.create()</code></h4><p>The ONLY place that knows "EMAIL means <code>EmailNotification</code> with sender id <code>NO-REPLY</code>." Change the default once, and every caller gets the update automatically.</p></div>
+      <div class="card"><h4><code>OrderConfirmationService</code> / <code>PaymentReminderService</code></h4><p>Neither one builds an <code>EmailNotification</code> directly anymore. They just say what they want and let the factory decide how.</p></div>
+    </div>
+
+    <div class="outblock"><div class="ob-label">Actual console output</div><pre>[EMAIL] from=NO-REPLY to=alice@example.com : Your order shipped!
+[EMAIL] from=NO-REPLY to=alice@example.com : Your payment is due
+(Both call sites now get the same correct default sender id - there is only one place that decides it.)</pre></div>
+    <div class="states"><b class="ok">Are both emails consistent? Yes</b><span>— one factory, one decision, no drift possible</span></div>
+
+    <div class="say"><b>What to say in an interview</b>"Factory Method centralizes object construction so client code depends on what it needs, not on how to build it. The tell-tale sign you need one is the same <code>new X(...)</code> call, with the same defaulting logic, copy-pasted across multiple classes."</div>
+  </section>
+
+  <!-- ============ SECTION 6 ============ -->
+  <section id="s6">
+    <div class="part"><span class="no">6</span><span class="kicker">Implementation variants</span></div>
+    <h2>Four ways to build a factory in Java</h2>
+    <p class="lead read">"A factory" isn't one fixed shape. Go through these one at a time.</p>
+
+    <div class="stepper-head">
+      <div class="dots" id="variant-dots"></div>
+      <span class="frame-count" id="variant-counter"></span>
+    </div>
+    <div class="variant-card" id="variant-stage"></div>
+    <div class="btnrow">
+      <button id="variant-prev" type="button">← Previous</button>
+      <button class="primary" id="variant-next" type="button">Next variant →</button>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 7 ============ -->
+  <section id="s7">
+    <div class="part"><span class="no">7</span><span class="kicker">How it works</span></div>
+    <h2>What's actually happening when you "ask the factory"</h2>
+    <p class="lead read">No threads or memory tricks here — Factory Method is really about where a decision lives, not runtime mechanics. Two things are worth being precise about.</p>
+
+    <ol class="steps">
+      <li><span>The factory still calls <code>new</code> somewhere — it hasn't removed object construction, it has just moved it to one place instead of many.</span></li>
+      <li><span>Client code now depends on an abstraction (the product type, e.g. <code>Notification</code>) instead of a concrete class — this is the same Dependency Inversion idea from the SOLID page, applied specifically to construction.</span></li>
+      <li><span>Because the factory is the only caller of each concrete constructor, it's the one and only place that needs to change when a constructor's required arguments change.</span></li>
+    </ol>
+
+    <div class="note info"><strong>Common confusion:</strong> a factory does not have to be "a separate class." The simplest version is just a static method sitting right next to the products it builds — see variant 1 in Section 6. What makes it a Factory Method isn't the shape, it's that client code stops calling concrete constructors itself.</div>
+  </section>
+
+  <!-- ============ SECTION 8 ============ -->
+  <section id="s8">
+    <div class="part"><span class="no">8</span><span class="kicker">Real-world applications</span></div>
+    <h2>Where this shows up for real</h2>
+    <p class="lead read">Two full case studies from this repo's own solved problems — the scenario in plain English, the problem it would cause without the pattern (a real compiled reconstruction), and the actual code that solves it.</p>
+
+    <div class="case-study">
+      <h3>Case study 1 — setting up a chess board</h3>
+      <div class="scenario"><strong>The scenario, in plain English:</strong> when a chess game starts, the board needs to be filled with pieces — pawns, rooks, knights, bishops, queens, kings — each one a different class with its own movement rules. The code that sets up the board shouldn't need to personally know how to construct all six kinds of piece. The same problem shows up again later, mid-game, when a pawn reaches the far side of the board and gets "promoted" into a new piece (usually a queen) — that's a second place that needs to build a piece from a type.</div>
+
+      <p><strong>Without it</strong> — board setup and pawn promotion each hold their own copy of "type letter → concrete class," and the two copies can drift out of sync:</p>
+      <div class="code-wrap">
+        <div class="code-label"><span>ChessWithoutFactoryDemo.java (reconstruction)</span><button class="copy-btn" type="button">Copy</button></div>
+        <pre><code>// Board setup: has to know every concrete Piece subclass itself.
+static List&lt;Piece&gt; setupBackRow(Color color, char[] fenRow) {
+    List&lt;Piece&gt; pieces = new ArrayList&lt;&gt;();
+    for (char c : fenRow) {
+        switch (Character.toUpperCase(c)) {
+            case 'R': pieces.add(new Rook(color)); break;
+            case 'N': pieces.add(new Knight(color)); break;
+            case 'B': pieces.add(new Bishop(color)); break;
+            case 'Q': pieces.add(new Queen(color)); break;
+            case 'K': pieces.add(new King(color)); break;
+            default: throw new IllegalArgumentException("Unknown piece letter: " + c);
+        }
+    }
+    return pieces;
+}
+
+// Pawn promotion needs the SAME type-to-class mapping again - duplicated.
+static Piece promotePawn(Color color, char choice) {
+    switch (Character.toUpperCase(choice)) {
+        case 'Q': return new Queen(color);
+        case 'R': return new Rook(color);
+        case 'B': return new Bishop(color);
+        // Oops: this copy of the mapping was never updated to handle 'N' (knight promotion)
+        default: throw new IllegalArgumentException("Unsupported promotion choice: " + choice);
+    }
+}</code></pre>
+      </div>
+      <div class="outblock"><div class="ob-label">Actual console output</div><pre>Back row set up: 8 pieces
+BUG: Unsupported promotion choice: N (the mapping was duplicated here and drifted out of sync)</pre></div>
+      <p class="note-small">Knight promotion is legal in real chess — the bug isn't a made-up edge case, it's exactly the kind of thing a second, independently-maintained copy of the same mapping will eventually miss.</p>
+
+      <p><strong>With it</strong> — the real code from this repo, <code>chess/src/factory/PieceFactory.java</code>:</p>
+      <div class="code-wrap">
+        <div class="code-label"><span>chess/src/factory/PieceFactory.java (real repo source)</span><button class="copy-btn" type="button">Copy</button></div>
+        <pre><code>public final class PieceFactory {
+
+    private PieceFactory() {
+    }
+
+    public static Piece createPiece(PieceType type, Color color, Position position) {
+        switch (type) {
+            case PAWN: return new Pawn(color, position);
+            case KNIGHT: return new Knight(color, position);
+            case BISHOP: return new Bishop(color, position);
+            case ROOK: return new Rook(color, position);
+            case QUEEN: return new Queen(color, position);
+            case KING: return new King(color, position);
+            default: throw new IllegalArgumentException("Unknown piece type: " + type);
+        }
+    }
+}</code></pre>
+      </div>
+      <p class="note-small">Both board setup AND pawn promotion call <code>PieceFactory.createPiece(...)</code> — there is exactly one type-to-class mapping in the whole codebase, so it cannot drift.</p>
+    </div>
+
+    <div class="case-study">
+      <h3>Case study 2 — building a 52-card deck</h3>
+      <div class="scenario"><strong>The scenario, in plain English:</strong> a blackjack table needs a deck of cards — all 4 suits, all 13 ranks, exactly 52 cards, every time. Bigger tables use a "shoe" made of several decks shuffled together instead of just one. Both need the exact same card-building logic; only the quantity differs.</div>
+
+      <p><strong>Without it</strong> — the nested suit/rank loop is written out twice, and the second copy quietly drops a suit:</p>
+      <div class="code-wrap">
+        <div class="code-label"><span>BlackjackWithoutFactoryDemo.java (reconstruction)</span><button class="copy-btn" type="button">Copy</button></div>
+        <pre><code>// Call site #1: a single standard deck for a 1-deck table.
+static List&lt;Card&gt; buildSingleDeck() {
+    List&lt;Card&gt; cards = new ArrayList&lt;&gt;();
+    for (Suit suit : Suit.values()) {
+        for (Rank rank : Rank.values()) {
+            cards.add(new Card(suit, rank));
+        }
+    }
+    return cards;
+}
+
+// Call site #2: written later for a multi-deck "shoe" used at bigger
+// tables - the nested loop was retyped by hand, and SPADES got left out.
+static List&lt;Card&gt; buildShoe(int numberOfDecks) {
+    List&lt;Card&gt; cards = new ArrayList&lt;&gt;();
+    Suit[] suitsForShoe = { Suit.HEARTS, Suit.DIAMONDS, Suit.CLUBS }; // bug: missing SPADES
+    for (int d = 0; d &lt; numberOfDecks; d++) {
+        for (Suit suit : suitsForShoe) {
+            for (Rank rank : Rank.values()) {
+                cards.add(new Card(suit, rank));
+            }
+        }
+    }
+    return cards;
+}</code></pre>
+      </div>
+      <div class="outblock"><div class="ob-label">Actual console output</div><pre>Single deck: 52 cards (expected 52)
+2-deck shoe: 78 cards (expected 104)  -- WRONG, missing a suit in the copy-pasted loop</pre></div>
+
+      <p><strong>With it</strong> — the real code from this repo, <code>blackjack/src/factory/DeckFactory.java</code>:</p>
+      <div class="code-wrap">
+        <div class="code-label"><span>blackjack/src/factory/DeckFactory.java (real repo source)</span><button class="copy-btn" type="button">Copy</button></div>
+        <pre><code>public class DeckFactory {
+    private static final long DEFAULT_SEED = 7L;
+
+    public static Deck createShuffledDeck() {
+        return createShuffledDeck(DEFAULT_SEED);
+    }
+
+    public static Deck createShuffledDeck(long seed) {
+        List&lt;Card&gt; cards = new ArrayList&lt;&gt;(52);
+        for (Suit suit : Suit.values()) {
+            for (Rank rank : Rank.values()) {
+                cards.add(new Card(suit, rank));
+            }
+        }
+        Collections.shuffle(cards, new java.util.Random(seed));
+        Deque&lt;Card&gt; deque = new ArrayDeque&lt;&gt;(cards);
+        return new Deck(deque);
+    }
+}</code></pre>
+      </div>
+      <p class="note-small">A multi-deck shoe just calls <code>createShuffledDeck()</code> more than once and merges the results — there is only one place that enumerates suits and ranks, so there's nothing left to drift.</p>
+    </div>
+
+    <div class="say"><b>Also seen in the wild</b><code>java.util.Calendar.getInstance()</code> hands back a locale-appropriate <code>Calendar</code> subclass without you naming it. <code>java.sql.DriverManager.getConnection(url)</code> picks the right JDBC driver implementation for the given URL. <code>java.util.concurrent.Executors.newFixedThreadPool(n)</code> and its siblings are factory methods hiding which concrete <code>ExecutorService</code> you actually got.</div>
+  </section>
+
+  <!-- ============ SECTION 9 ============ -->
+  <section id="s9">
+    <div class="part"><span class="no">9</span><span class="kicker">Problems &amp; limitations</span></div>
+    <h2>Where Factory Method gets misused</h2>
+    <p class="lead read">A factory solves the "duplicated construction logic" problem — it can create a couple of its own if used carelessly.</p>
+
+    <div class="grid2">
+      <div class="card"><h4>The factory becomes the new god method</h4><p>A single static method with an ever-growing if/else per type is exactly the Open/Closed problem from the SOLID page, just moved one layer down. Pair a factory with a registry (Section 6, variant 2) once the type list keeps growing.</p></div>
+      <div class="card"><h4>Factory for a lonely type</h4><p>If there's only ever going to be one concrete <code>Notification</code>, a factory adds a layer of indirection with nothing to hide. Wait for a second real implementation.</p></div>
+      <div class="card"><h4>Hiding genuinely different constructor needs</h4><p>If one product type truly needs different construction inputs than the others, forcing them all through one factory signature can get awkward. Sometimes a family of small, explicit builder methods is clearer than one do-everything factory.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 10 ============ -->
+  <section id="s10">
+    <div class="part"><span class="no">10</span><span class="kicker">Interview prep</span></div>
+    <h2>Interview questions</h2>
+    <p class="lead read">Everything below was already covered above — this is the condensed, interview-ready version.</p>
+
+    <div class="faq">
+      <details><summary>What problem does Factory Method actually solve?</summary>
+        <div class="ans"><p>Duplicated, drifting object-construction logic. When several places in a codebase all build the same kind of object — with the same defaults and validation — a factory becomes the one place that decision lives, so it can't drift between call sites.</p></div>
+      </details>
+      <details><summary>How is Factory Method different from Strategy?</summary>
+        <div class="ans"><p>Strategy swaps <em>behavior</em> on an object that already exists (which algorithm to run). Factory Method decides <em>which object to construct in the first place</em>. They often pair up: a factory can be exactly the thing that decides which strategy object to hand back.</p></div>
+      </details>
+      <details><summary>How is Factory Method different from Abstract Factory?</summary>
+        <div class="ans"><p>Factory Method builds one product at a time (one notification, one piece, one deck). Abstract Factory builds a whole FAMILY of related products that must be used together consistently (see the next page) — the distinguishing question is "do these objects need to match each other?"</p></div>
+      </details>
+      <details><summary>What's the difference between a "static factory method" and the formal GoF Factory Method pattern?</summary>
+        <div class="ans"><p>A static factory method (Section 6, variant 1) is just a static method that builds and returns a product — most real Java code uses this. The formal GoF pattern (variant 3) is more specific: an abstract Creator class declares an abstract factory method, and concrete Creator subclasses each decide which concrete Product they build — the factory method is itself polymorphic. Interviewers sometimes draw a sharp line between the two; it's worth being able to name both.</p></div>
+      </details>
+      <details><summary>Why is scattering <code>new SomeClass(...)</code> across a codebase a problem worth naming?</summary>
+        <div class="ans"><p>It's not wrong for a one-off. The problem shows up at scale: every call site becomes a second place that has to get the construction details (required args, defaults, validation) right, and get them updated together when those details change. A factory turns N places that can drift into one place that can't.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <div class="final">
+    <h2>That's Factory Method, start to finish.</h2>
+    <p>Back to the <a href="../tracker.html">design patterns tracker</a>, or on to Abstract Factory, which builds whole families of these at once.</p>
+  </div>
+
+  <footer>docs/design-patterns/factory · every code snippet compiled with <code>javac</code> and run with <code>java</code> before being embedded.</footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------- theme ---------------- */
+var themeBtn = document.getElementById('theme-toggle');
+var THEME_KEY = 'factory-explainer-theme';
+function applyTheme(mode){
+  if(mode === 'dark' || mode === 'light'){ document.documentElement.setAttribute('data-theme', mode); }
+  else { document.documentElement.removeAttribute('data-theme'); }
+  themeBtn.textContent = 'Theme: ' + (mode || 'auto');
+}
+var savedTheme = null;
+try{ savedTheme = localStorage.getItem(THEME_KEY); }catch(e){}
+applyTheme(savedTheme);
+themeBtn.addEventListener('click', function(){
+  var cur = null;
+  try{ cur = localStorage.getItem(THEME_KEY); }catch(e){}
+  var next = cur === 'dark' ? 'light' : (cur === 'light' ? null : 'dark');
+  try{ if(next) localStorage.setItem(THEME_KEY, next); else localStorage.removeItem(THEME_KEY); }catch(e){}
+  applyTheme(next);
+});
+
+/* ---------------- syntax highlighter (tiny, regex-based, Java only) ---------------- */
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+var JAVA_KEYWORDS = ['public','private','protected','static','final','class','interface','enum','extends','implements',
+  'new','return','void','if','else','for','while','try','catch','throw','throws','this','super','synchronized',
+  'volatile','abstract','package','import','int','boolean','long','double','float','char','byte','short','null',
+  'true','false','instanceof','break','continue','default','switch','case'];
+function highlightJava(code){
+  var out = esc(code);
+  out = out.replace(/(\/\/.*$)/gm, '\u0001$1\u0002');
+  out = out.replace(/("(?:[^"\\]|\\.)*")/g, '\u0003$1\u0002');
+  out = out.replace(/\b(\d+)\b/g, '\u0004$1\u0002');
+  var kwPattern = new RegExp('\\b(' + JAVA_KEYWORDS.join('|') + ')\\b', 'g');
+  out = out.replace(kwPattern, '\u0005$1\u0002');
+  out = out.replace(/\b([A-Z][A-Za-z0-9_]*)\b/g, '\u0006$1\u0002');
+  out = out
+    .replace(/\u0001/g, '<span class="tok-com">').replace(/\u0002/g, '</span>')
+    .replace(/\u0003/g, '<span class="tok-str">').replace(/\u0004/g, '<span class="tok-num">')
+    .replace(/\u0005/g, '<span class="tok-kw">').replace(/\u0006/g, '<span class="tok-typ">');
+  return out;
+}
+document.querySelectorAll('.code-wrap pre code').forEach(function(el){
+  el.innerHTML = highlightJava(el.textContent);
+});
+document.querySelectorAll('.copy-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pre = btn.closest('.code-wrap').querySelector('pre');
+    var text = pre ? pre.textContent : '';
+    try{
+      navigator.clipboard.writeText(text).then(function(){
+        var old = btn.textContent; btn.textContent = 'Copied!';
+        setTimeout(function(){ btn.textContent = old; }, 1400);
+      });
+    }catch(e){}
+  });
+});
+
+/* ---------------- scroll spy ---------------- */
+var sections = Array.prototype.slice.call(document.querySelectorAll('main section[id^="s"]'));
+var tocLinks = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+function onScroll(){
+  var current = sections[0];
+  for(var i=0;i<sections.length;i++){
+    if(sections[i].getBoundingClientRect().top - 70 <= 0) current = sections[i];
+  }
+  if(!current) return;
+  tocLinks.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + current.id); });
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+
+/* ================= SECTION 1: bakery counter ================= */
+(function(){
+  var stage = document.getElementById('bakery-stage');
+  var caption = document.getElementById('bakery-caption');
+  var toggleBtn = document.getElementById('bakery-toggle');
+  var centralized = false;
+  var customers = ['Order desk', 'Payments desk', 'Marketing desk', 'Support desk'];
+  function render(){
+    stage.innerHTML = '';
+    if(!centralized){
+      customers.forEach(function(c){
+        var person = document.createElement('div'); person.className = 'chef';
+        person.innerHTML = '<div class="icon">\uD83E\uDDD1\u200D\uD83C\uDF73</div><div>' + c + '</div>';
+        var h = document.createElement('div'); h.className = 'hat bad'; h.textContent = 'builds its own cake';
+        person.appendChild(h);
+        stage.appendChild(person);
+      });
+    } else {
+      var counter = document.createElement('div'); counter.className = 'chef';
+      counter.innerHTML = '<div class="icon">\uD83C\uDFEA</div><div>One counter (the Factory)</div>';
+      var h = document.createElement('div'); h.className = 'hat good'; h.textContent = 'bakes every cake correctly';
+      counter.appendChild(h);
+      stage.appendChild(counter);
+    }
+    caption.innerHTML = centralized
+      ? 'All four desks just ask the one counter for a cake. Same recipe, every time.'
+      : 'Four customers, each baking their own cake from their own copy of the recipe.';
+    toggleBtn.textContent = centralized ? '← Back to everyone baking their own' : 'Send everyone to one counter →';
+  }
+  toggleBtn.addEventListener('click', function(){ centralized = !centralized; render(); });
+  render();
+})();
+
+/* ================= SECTION 6: variant stepper ================= */
+var VARIANTS = [
+  {
+    title: 'Simple static factory method',
+    tags: ['ok:most common in real code'],
+    tag: 'One static method, an if/else or switch, returns the right concrete product.',
+    explain: [
+      'This is what most real Java code means when it says "factory" — a single static method that takes a type and returns the matching product.',
+      'Simple to read, simple to call: <code>NotificationFactory.create("EMAIL", to, msg)</code>.',
+      'Downside: every new product type means editing this method\'s body (see Section 9).'
+    ],
+    code: 'class NotificationFactory {\n    static Object create(String channel, String to, String message) {\n        switch (channel) {\n            case "EMAIL": return new EmailNotification(to, message, "NO-REPLY");\n            case "SMS": return new SmsNotification(to, message, "ORDERS-SMS");\n            default: throw new IllegalArgumentException("Unknown channel: " + channel);\n        }\n    }\n}',
+    output: '[EMAIL] from=NO-REPLY to=alice@example.com : Your order shipped!\n[EMAIL] from=NO-REPLY to=alice@example.com : Your payment is due\n(Both call sites now get the same correct default sender id - there is only one place that decides it.)',
+    interview: 'This is the 95%-of-the-time version. I reach for it first, and only add a registry (next) once the type list starts actually growing.'
+  },
+  {
+    title: 'Registry-based factory',
+    tags: ['ok:OCP-friendly'],
+    tag: 'A Map<String, builder> replaces the if/else — new types REGISTER instead of editing the factory.',
+    explain: [
+      'The factory\'s own create() method body never changes again — it just looks up the registry.',
+      'Adding WhatsApp support is one new registration call, not a new case in an existing switch — this is the Open/Closed Principle (see the SOLID page) applied directly to a factory.',
+      'Trade-off: the registry has to be populated somewhere (often at startup), which is one extra moving part compared to variant 1.'
+    ],
+    code: 'class RegistryNotificationFactory {\n    private final Map<String, BiFunction<String, String, Notification>> registry = new HashMap<>();\n\n    void register(String channel, BiFunction<String, String, Notification> builder) {\n        registry.put(channel, builder);\n    }\n\n    Notification create(String channel, String to, String message) {\n        BiFunction<String, String, Notification> builder = registry.get(channel);\n        if (builder == null) throw new IllegalArgumentException("Unknown channel: " + channel);\n        return builder.apply(to, message);\n    }\n}\n\n// usage:\nfactory.register("EMAIL", (to, msg) -> new EmailNotification(to, msg, "NO-REPLY"));\nfactory.register("SMS", (to, msg) -> new SmsNotification(to, msg, "ORDERS-SMS"));\nfactory.create("EMAIL", "alice@example.com", "Your order shipped!").send();\n\n// adding WhatsApp later - one new line, RegistryNotificationFactory itself untouched:\nfactory.register("WHATSAPP", (to, msg) -> new WhatsAppNotification(to, msg, "APP-BOT"));',
+    output: '[EMAIL] from=NO-REPLY to=alice@example.com : Your order shipped!\n[WHATSAPP] from=APP-BOT to=+1-555-0100 : Your order shipped!',
+    interview: 'I mention this whenever an interviewer pushes on "but what if a new type is added constantly?" — a registry turns an edit into a registration.'
+  },
+  {
+    title: 'The formal GoF Factory Method',
+    tags: ['warn:less common in everyday code'],
+    tag: 'An abstract Creator declares an abstract factory method; each concrete Creator subclass decides the product.',
+    explain: [
+      'This is the shape in the original Gang-of-Four book: the factory method itself is polymorphic, not just a static utility.',
+      'The shared workflow (notify()) lives on the abstract Creator and calls the abstract factory method without knowing which concrete product it gets back.',
+      'Less common in everyday Java than variant 1, but it is what "Factory Method pattern" formally means, and interviewers sometimes test specifically for this shape.'
+    ],
+    code: 'abstract class NotificationCreator {\n    protected abstract Notification createNotification(String to, String message); // the factory method\n\n    public void notify(String to, String message) {\n        Notification n = createNotification(to, message);\n        n.send();\n    }\n}\n\nclass EmailNotificationCreator extends NotificationCreator {\n    protected Notification createNotification(String to, String message) {\n        return new EmailNotification(to, message);\n    }\n}\n\nclass SmsNotificationCreator extends NotificationCreator {\n    protected Notification createNotification(String to, String message) {\n        return new SmsNotification(to, message);\n    }\n}',
+    output: 'Dispatching via EmailNotificationCreator...\n[EMAIL] to=alice@example.com : Your order shipped!\nDispatching via SmsNotificationCreator...\n[SMS] to=+1-555-0100 : Your order shipped!',
+    interview: 'If asked to define Factory Method "formally," this is the shape to draw: an abstract creator, an abstract factory method, concrete creator subclasses.'
+  },
+  {
+    title: 'Factory + dependency injection',
+    tags: ['info:framework-driven'],
+    tag: 'The factory doesn\'t build its own builders either — something outside hands them in.',
+    explain: [
+      'Taken one step further: the factory\'s own registry is supplied from outside (constructor injection here; a real Spring app would auto-wire it from @Component-annotated builders).',
+      'This is the same Dependency Inversion idea as the SOLID page\'s MessageSender example, applied to the factory itself.',
+      'In a framework-driven app, this is usually invisible — you annotate builders, and the framework assembles the map for you.'
+    ],
+    code: 'class InjectedNotificationFactory {\n    private final Map<String, NotificationBuilder> builders;\n\n    // the "wiring" (a DI framework, in real life) hands this in\n    InjectedNotificationFactory(Map<String, NotificationBuilder> builders) {\n        this.builders = builders;\n    }\n\n    Notification create(String channel, String to, String message) {\n        return builders.get(channel).build(to, message);\n    }\n}\n\n// usage:\nMap<String, NotificationBuilder> wired = new HashMap<>();\nwired.put("EMAIL", new EmailNotificationBuilder());\nInjectedNotificationFactory factory = new InjectedNotificationFactory(wired);\nfactory.create("EMAIL", "alice@example.com", "Your order shipped!").send();',
+    output: '[EMAIL] to=alice@example.com : Your order shipped!\nThe factory never built its own builders - they were handed in from outside.',
+    interview: 'This is how I\'d describe what Spring does under the hood with @Component beans and a Map<String, SomeInterface> constructor parameter — the framework is just automating this wiring.'
+  }
+];
+
+(function(){
+  var dotsWrap = document.getElementById('variant-dots');
+  var counter = document.getElementById('variant-counter');
+  var stage = document.getElementById('variant-stage');
+  var prevBtn = document.getElementById('variant-prev');
+  var nextBtn = document.getElementById('variant-next');
+  var vi = 0;
+
+  VARIANTS.forEach(function(_, i){
+    var d = document.createElement('button');
+    d.type = 'button';
+    d.addEventListener('click', function(){ vi = i; render(); });
+    dotsWrap.appendChild(d);
+  });
+
+  function tagHtml(tags){
+    return '<div class="tagrow">' + tags.map(function(t){
+      var parts = t.split(':'); var cls = parts[0]; var label = parts[1];
+      return '<span class="tag ' + cls + '">' + label + '</span>';
+    }).join('') + '</div>';
+  }
+
+  function render(){
+    var v = VARIANTS[vi];
+    var html = '<div class="vtitle"><h3>' + (vi+1) + '. ' + v.title + '</h3></div>' + tagHtml(v.tags);
+    html += '<p class="vtag">' + v.tag + '</p>';
+    html += '<ul style="color:var(--muted); margin:0 0 1rem; padding-left:1.2rem;">';
+    v.explain.forEach(function(p){ html += '<li style="margin-bottom:.4rem;">' + p + '</li>'; });
+    html += '</ul>';
+    html += '<div class="code-wrap"><div class="code-label"><span>' + v.title + '</span><button class="copy-btn" type="button">Copy</button></div><pre><code>' + highlightJava(v.code) + '</code></pre></div>';
+    if(v.output){
+      html += '<div class="outblock"><div class="ob-label">Actual console output</div><pre>' + esc(v.output) + '</pre></div>';
+      if(v.outputNote){ html += '<p class="note-small">' + v.outputNote + '</p>'; }
+    }
+    html += '<div class="say" style="margin-top:1rem;"><b>What to say in an interview</b>' + v.interview + '</div>';
+    stage.innerHTML = html;
+    stage.querySelector('.copy-btn').addEventListener('click', function(){
+      try{ navigator.clipboard.writeText(v.code); var b=this; var old=b.textContent; b.textContent='Copied!'; setTimeout(function(){b.textContent=old;},1400); }catch(e){}
+    });
+
+    Array.prototype.forEach.call(dotsWrap.children, function(d, i){ d.classList.toggle('on', i === vi); });
+    counter.textContent = (vi+1) + ' / ' + VARIANTS.length;
+    prevBtn.disabled = vi === 0;
+    nextBtn.textContent = vi === VARIANTS.length - 1 ? 'Back to start' : 'Next variant →';
+  }
+  prevBtn.addEventListener('click', function(){ if(vi>0){ vi--; render(); } });
+  nextBtn.addEventListener('click', function(){ vi = (vi === VARIANTS.length - 1) ? 0 : vi+1; render(); });
+  render();
+})();
+
+})();
+</script>

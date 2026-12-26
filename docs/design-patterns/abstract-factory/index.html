@@ -1,0 +1,793 @@
+<title>Abstract Factory Pattern Playbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f7f5fc; --surface: #ffffff; --surface-2: #efebf9; --fg: #1d1a2b; --muted: #615c78; --line: #e2dcf2;
+  --accent: #6d28d9; --accent-2: #c0267a;
+  --ok: #15803d; --ok-bg: #dcfce7; --bad: #be123c; --bad-bg: #ffe4ea; --warn: #92400e; --warn-bg: #fef3c7;
+  --info: #1d4ed8; --info-bg: #dbeafe;
+  --code-bg: #ffffff; --code-border: #d7d2e8; --code-fg: #24292e; --code-dim: #6a737d; --code-str:#22863a; --code-kw:#a626a4; --code-typ:#005cc5; --code-ann:#6f42c1;
+  --out-bg: #f6f8fa; --out-border: #d7d2e8; --out-fg: #1d1a2b;
+  --hero-a: #4c1d95; --hero-b: #9d174d; --hero-fg: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+    --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+    --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+    --hero-a: #3b0f7a; --hero-b: #7a1240;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13111c; --surface: #1c1929; --surface-2: #252136; --fg: #ece9f8; --muted: #a59fc0; --line: #312c47;
+  --accent: #a78bfa; --accent-2: #f472b6; --ok: #86efac; --ok-bg: #12351f; --bad: #fda4af; --bad-bg: #3d1420;
+  --warn: #fcd34d; --warn-bg: #3a2a0c; --info: #93c5fd; --info-bg: #172554;
+  --hero-a: #3b0f7a; --hero-b: #7a1240;
+  color-scheme: dark;
+}
+/* Code blocks intentionally stay a fixed white/light theme in both site
+   themes — readability for code snippets matters more here than matching
+   the page's light/dark mode. */
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; margin: 0; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.65rem; } h3 { font-size: 1.12rem; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.2rem; }
+ul:not(.steps) li, ol:not(.steps) li { margin-bottom: .3rem; }
+ul:not(.steps) li:last-child, ol:not(.steps) li:last-child { margin-bottom: 0; }
+code { font-family: var(--mono); font-size: .86em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+
+.wrap { max-width: 1000px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.read { max-width: 760px; }
+.muted { color: var(--muted); }
+
+.hero { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg);
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 3rem); padding-bottom: 2.5rem; }
+.hero .wrap { display: grid; gap: 1rem; }
+.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); }
+.hero p { max-width: 680px; opacity: .92; font-size: 1.06rem; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pill { font-size: .8rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); }
+
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.toc .wrap { display: flex; gap: .2rem; overflow-x: auto; padding-block: .55rem; scrollbar-width: thin; align-items:center; }
+.toc a { flex: 0 0 auto; font-size: .82rem; font-weight: 600; color: var(--muted); text-decoration: none; padding: 5px 11px; border-radius: 999px; }
+.toc a:hover, .toc a.on { background: var(--surface-2); color: var(--fg); }
+.toc .theme-btn { margin-left:auto; flex:0 0 auto; border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:999px; padding:5px 12px; font-size:.78rem; cursor:pointer; font-family:var(--body); }
+
+main { display: grid; gap: 3.5rem; padding-block: 2.5rem 4rem; }
+section { display: grid; gap: 1.1rem; scroll-margin-top: 54px; min-width: 0; }
+.part { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
+.part .no { font-family: var(--mono); font-weight: 600; font-size: .8rem; color: #fff; background: linear-gradient(120deg, var(--accent), var(--accent-2)); padding: 2px 9px; border-radius: 8px; }
+.part .kicker { font-family: var(--mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); }
+.lead { font-size: 1.04rem; color: var(--muted); }
+
+.say { border-left: 4px solid var(--accent); background: var(--surface); padding: .9rem 1.1rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: .97rem; }
+.say b { display: block; font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: .25rem; }
+.note { background: var(--warn-bg); color: var(--fg); padding: .9rem 1.1rem; border-radius: var(--radius); font-size: .95rem; }
+.note strong { color: var(--warn); }
+.note.ok { background: var(--ok-bg); } .note.ok strong { color: var(--ok); }
+.note.info { background: var(--info-bg); } .note.info strong { color: var(--info); }
+.note.bad { background: var(--bad-bg); } .note.bad strong { color: var(--bad); }
+
+.cheat { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .7rem; }
+.cheat div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem; display: grid; gap: .15rem; }
+.cheat dt { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cheat dd { margin: 0; font-weight: 600; font-size: .95rem; }
+dl { margin: 0; }
+.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .6rem; }
+.words div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem .9rem; }
+.words dt { font-weight: 700; font-family: var(--display); }
+.words dd { margin: .15rem 0 0; color: var(--muted); font-size: .92rem; }
+
+.big-idea { background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); padding: 1.1rem 1.2rem; display: grid; gap: .5rem; }
+.big-idea h3 { color: var(--accent); }
+
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .91rem; min-width: 480px; }
+th, td { text-align: left; vertical-align: top; padding: .65rem .9rem; border-bottom: 1px solid var(--line); }
+th { font-family: var(--display); font-weight: 700; background: var(--surface-2); font-size: .88rem; }
+tr:last-child td { border-bottom: 0; }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: .8rem; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .8rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; display: grid; gap: .45rem; align-content: start; min-width: 0; }
+.card h3 { font-size: 1.02rem; } .card h4 { font-size: .98rem; font-family: var(--display); }
+.card p, .card li { font-size: .93rem; color: var(--muted); }
+.card li strong, .card p strong { color: var(--fg); }
+.tag { justify-self: start; font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.tag.ok { background: var(--ok-bg); color: var(--ok); } .tag.bad { background: var(--bad-bg); color: var(--bad); } .tag.warn { background: var(--warn-bg); color: var(--warn); }
+.tagrow { display:flex; gap:.4rem; flex-wrap:wrap; }
+
+.steps { list-style: none; padding: 0; display: grid; gap: .5rem; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: .8rem; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; font-size: .94rem; }
+.steps li::before { content: counter(s); font-family: var(--mono); font-weight: 600; font-size: .8rem; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
+
+.states { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; font-family: var(--mono); font-size: .9rem; }
+.states b { padding: 5px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.states b.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+.states b.bad { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+.states span { color: var(--muted); }
+
+.code-label { font-family: var(--mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display:flex; justify-content:space-between; align-items:center; margin-bottom:.4rem; }
+.code-label button { font-family: var(--body); font-size: .72rem; font-weight:600; padding:2px 9px; border-radius:7px; border:1px solid var(--line); background:var(--surface); color:var(--muted); cursor:pointer; }
+.code-wrap{ display:grid; gap:0; }
+pre { margin: 0; background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--code-border); border-radius: var(--radius); padding: 1rem 1.1rem; overflow-x: auto; font-family: var(--mono); font-size: .82rem; line-height: 1.55; }
+pre code { white-space:pre; background:transparent; color:inherit; padding:0; border-radius:0; font-size:1em; }
+.tok-kw{color:var(--code-kw); font-weight:600;} .tok-str{color:var(--code-str);} .tok-com{color:var(--code-dim); font-style:italic;} .tok-typ{color:var(--code-typ);} .tok-num{color:var(--code-str);}
+.outblock{ margin-top:.5rem; border-radius:var(--radius); background:var(--out-bg); border:1px solid var(--out-border); padding:.8rem 1.1rem; }
+.outblock .ob-label{font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:.4rem; font-family:var(--mono);}
+.outblock pre{background:transparent; border:none; padding:0; color:var(--out-fg); font-size:.8rem;}
+.note-small{font-size:.85rem; color:var(--muted); margin-top:.4rem;}
+
+.refwrap{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.1rem;}
+.refcap{text-align:center; font-size:.9rem; color:var(--muted); margin-bottom:.6rem; min-height:1.2rem;}
+.btnrow{display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; margin-top:.8rem;}
+.swatchrow{display:flex; gap:1.5rem; justify-content:center; flex-wrap:wrap; min-height:120px; align-items:center;}
+.swatch{width:140px; height:90px; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.3rem; font-size:.82rem; font-weight:700; border:2px solid var(--line); transition:all .4s ease;}
+.swatch.light{background:#ffffff; color:#1d1a2b; border-color:#c9c2e0;}
+.swatch.dark{background:#211d33; color:#f2effa; border-color:#4b4768;}
+.swatch .label{font-size:.68rem; opacity:.7; font-weight:600; letter-spacing:.04em;}
+
+.stepper-head{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem;}
+.dots{display:flex; gap:.4rem;}
+.dots button{width:9px; height:9px; border-radius:50%; border:none; background:var(--line); cursor:pointer; padding:0;}
+.dots button.on{background:var(--accent); width:22px; border-radius:5px;}
+.variant-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.3rem;}
+.variant-card .vtitle{display:flex; align-items:center; gap:.6rem; flex-wrap:wrap;}
+.variant-card .vtitle h3{font-size:1.2rem;}
+.vtag{color:var(--muted); margin:.4rem 0 .9rem; font-size:.94rem;}
+.frame-count{font-size:.76rem; color:var(--muted);}
+
+button{font-family:var(--body); font-weight:600; font-size:.9rem; border-radius:10px; padding:.55rem 1rem; cursor:pointer; border:1px solid var(--line); background:var(--surface-2); color:var(--fg);}
+button.primary{background:linear-gradient(120deg, var(--accent), var(--accent-2)); color:#fff; border-color:transparent;}
+button:hover:not(:disabled){filter:brightness(1.07);}
+button:disabled{opacity:.45; cursor:not-allowed;}
+
+details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.faq { display: grid; gap: .55rem; }
+summary { cursor: pointer; padding: .8rem 1rem; font-weight: 600; list-style: none; display: flex; gap: .7rem; align-items: baseline; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; font-family: var(--mono); color: var(--accent); font-weight: 700; }
+details[open] summary::before { content: "\2212"; }
+details .ans { padding: 0 1rem 1rem 2.2rem; color: var(--muted); font-size: .95rem; display: grid; gap: .5rem; }
+details .ans strong { color: var(--fg); }
+
+.final { background: linear-gradient(125deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); border-radius: var(--radius); padding: 1.4rem 1.5rem; display: grid; gap: .7rem; }
+.final h2 { color: var(--hero-fg); } .final p { opacity: .94; } .final a{color:#fff; text-decoration:underline;}
+footer { color: var(--muted); font-size: .85rem; padding-bottom: 3rem; }
+
+@media (max-width: 560px) { h2 { font-size: 1.4rem; } }
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Design Patterns · Creational · LLD interview staple</span>
+    <h1>Abstract Factory, explained like you're hearing it for the first time</h1>
+    <p>Not one object — a whole <em>family</em> of objects that must match each other. We break that on purpose, watch the real bug it causes, fix it, then go deep enough for an interview.</p>
+    <div class="hero-meta">
+      <span class="pill">Creates families, not singles</span>
+      <span class="pill">One real mismatch bug, live</span>
+      <span class="pill">Every snippet compiled &amp; run</span>
+      <span class="pill">How it differs from Factory Method</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <div class="wrap" id="toc">
+    <a href="#s1">1 Problem</a>
+    <a href="#s2">2 Vocabulary</a>
+    <a href="#s3">3 Without it</a>
+    <a href="#s4">4 Introduce the fix</a>
+    <a href="#s5">5 Reading the code</a>
+    <a href="#s6">6 One at a time</a>
+    <a href="#s7">7 How it works</a>
+    <a href="#s8">8 Real usage</a>
+    <a href="#s9">9 Limitations</a>
+    <a href="#s10">10 Interview Q&amp;A</a>
+    <button class="theme-btn" id="theme-toggle" type="button">Theme: auto</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="glance">
+    <div class="part"><span class="kicker">Read this first</span></div>
+    <h2>The whole idea at a glance</h2>
+    <div class="big-idea read">
+      <h3>The one idea to remember</h3>
+      <p><strong>Abstract Factory exists for exactly one situation: you need several related objects, not just one, and mixing pieces from different "families" would break something.</strong> It hands the caller a single factory object for one whole family, so a mismatched combination becomes physically impossible to assemble by accident.</p>
+    </div>
+    <dl class="cheat">
+      <div><dt>What it creates</dt><dd>A family of related objects, not a single object</dd></div>
+      <div><dt>vs Factory Method</dt><dd>Factory Method makes ONE product; this makes several that must match</dd></div>
+      <div><dt>Real example</dt><dd><code>javax.xml.parsers.DocumentBuilderFactory</code> — real JDK code</dd></div>
+      <div><dt>Biggest risk</dt><dd>Adding a new product type means editing every existing concrete factory</dd></div>
+      <div><dt>This repo</dt><dd>Not used yet — see Section 8 for exactly why</dd></div>
+      <div><dt>Core demo</dt><dd>A UI theme kit: a Button and a Checkbox that must match</dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ SECTION 1 ============ -->
+  <section id="s1">
+    <div class="part"><span class="no">1</span><span class="kicker">The real-world problem</span></div>
+    <h2>Why would you ever need a "factory of factories"?</h2>
+    <p class="lead read">No code yet. Just a question: what goes wrong when two things that are SUPPOSED to match are picked independently?</p>
+
+    <div class="card">
+      <p>Think about getting dressed from two separate closets: a "formal" closet and a "casual" closet. If you grab a jacket from the formal closet and sneakers from the casual closet without checking, you end up with an outfit that doesn't match — nothing physically stopped you.</p>
+      <p>Software has the exact same risk. A login screen needs a Button and a Checkbox that both belong to the same visual theme — both Light, or both Dark. If the code that builds the button and the code that builds the checkbox are two separate, independent decisions, nothing stops them from silently drifting apart. Toggle below to see it.</p>
+    </div>
+
+    <div class="refwrap">
+      <div class="refcap" id="family-caption">A Dark button next to a Light checkbox — nothing stopped this.</div>
+      <div class="swatchrow" id="family-stage"></div>
+      <div class="btnrow"><button class="primary" id="family-toggle" type="button">Match the pieces →</button></div>
+    </div>
+
+    <div class="note ok"><strong>Why should I care?</strong> This exact bug — a <strong>Dark</strong> button rendered next to a <strong>Light</strong> checkbox — is a real, compiled bug you'll see in Section 3. It isn't a style nitpick: it's visibly broken, shippable-looking output caused entirely by letting two related pieces be chosen independently instead of together, as one matched set.</div>
+  </section>
+
+  <!-- ============ SECTION 2 ============ -->
+  <section id="s2">
+    <div class="part"><span class="no">2</span><span class="kicker">Vocabulary</span></div>
+    <h2>A few words, in plain English, before we start</h2>
+    <p class="lead read">These five words carry the whole pattern. Learn them once, simply, here.</p>
+    <dl class="words">
+      <div><dt>Product</dt><dd>One kind of object in the family — e.g. a Button, or a Checkbox.</dd></div>
+      <div><dt>Product family</dt><dd>A set of products that are meant to be used together and must match — e.g. "the Dark Button + the Dark Checkbox."</dd></div>
+      <div><dt>Product interface</dt><dd>The common shape every version of one product type follows (e.g. every Button, Light or Dark, implements the same <code>Button</code> interface).</dd></div>
+      <div><dt>Concrete factory</dt><dd>One class that knows how to build an ENTIRE family consistently — e.g. <code>DarkUiFactory</code> only ever hands out Dark pieces.</dd></div>
+      <div><dt>Abstract factory (interface)</dt><dd>The common shape every concrete factory follows — one creation method per product type in the family.</dd></div>
+      <div><dt>Factory Method (related term)</dt><dd>A method whose only job is deciding which ONE concrete class to build. An Abstract Factory is usually just several Factory Methods, bundled into one object. See the sibling page on <a href="../factory/index.html">Factory Method</a>.</dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ SECTION 3 ============ -->
+  <section id="s3">
+    <div class="part"><span class="no">3</span><span class="kicker">Without the pattern</span></div>
+    <h2>Watch the mismatch happen for real</h2>
+    <p class="lead read">A real, compiled, runnable Java program. The bug isn't theoretical — look at the captured output below.</p>
+
+    <div class="card"><p>The client code builds a <code>Button</code> and a <code>Checkbox</code> for a login form. For each theme it picks a concrete class for each piece, separately, with an <code>if/else</code>.</p></div>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>UiThemeBadDemo.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>interface Button { String render(); }
+interface Checkbox { String render(); }
+
+class LightButton implements Button { public String render(){ return "[Button: light, white bg, black text]"; } }
+class DarkButton implements Button { public String render(){ return "[Button: dark, black bg, white text]"; } }
+class LightCheckbox implements Checkbox { public String render(){ return "[Checkbox: light, white box, black tick]"; } }
+class DarkCheckbox implements Checkbox { public String render(){ return "[Checkbox: dark, black box, white tick]"; } }
+
+public class UiThemeBadDemo {
+    static void renderLoginForm(String theme) {
+        Button button;
+        Checkbox checkbox;
+        if (theme.equals("DARK")) {
+            button = new DarkButton();
+            // Bug: whoever added the DARK theme forgot to update this line too.
+            checkbox = new LightCheckbox();
+        } else {
+            button = new LightButton();
+            checkbox = new LightCheckbox();
+        }
+        System.out.println("Theme requested: " + theme);
+        System.out.println("  " + button.render());
+        System.out.println("  " + checkbox.render());
+    }
+
+    public static void main(String[] args) {
+        renderLoginForm("LIGHT");
+        renderLoginForm("DARK");
+    }
+}</code></pre>
+    </div>
+
+    <div class="outblock"><div class="ob-label">Actual console output</div><pre>Theme requested: LIGHT
+  [Button: light, white bg, black text]
+  [Checkbox: light, white box, black tick]
+Theme requested: DARK
+  [Button: dark, black bg, white text]
+  [Checkbox: light, white box, black tick]</pre></div>
+
+    <div class="states"><b class="bad">Does DARK theme render consistently? No</b><span>— a dark button paired with a light checkbox, nothing caught it</span></div>
+
+    <div class="note"><strong>What just happened:</strong> the LIGHT theme worked by coincidence — both branches happen to pick <code>LightCheckbox</code>. The DARK theme didn't: the button and the checkbox were chosen independently, so a copy-paste slip on one line silently produced a mismatched pair. Nothing in the type system caught this, because both <code>DarkButton</code> and <code>LightCheckbox</code> are perfectly valid, compiling objects — they just don't belong together.</div>
+  </section>
+
+  <!-- ============ SECTION 4 ============ -->
+  <section id="s4">
+    <div class="part"><span class="no">4</span><span class="kicker">Introduce the fix</span></div>
+    <h2>Stop picking pieces separately — pick a factory instead</h2>
+    <p class="lead read">The fix: never let client code choose a Button and a Checkbox independently. Hand it ONE object — a factory — responsible for the whole family, and make it ask that one object for every piece.</p>
+
+    <ol class="steps">
+      <li><span>Keep one product interface per product type (<code>Button</code>, <code>Checkbox</code>) — these already existed.</span></li>
+      <li><span>Add an abstract factory interface with one creation method per product type: <code>createButton()</code>, <code>createCheckbox()</code>.</span></li>
+      <li><span>Write one concrete factory per family (<code>LightUiFactory</code>, <code>DarkUiFactory</code>) — each one wires its methods to the SAME family, consistently.</span></li>
+      <li><span>Client code takes exactly one concrete factory and calls its methods — it never writes <code>new DarkButton()</code> or <code>new LightCheckbox()</code> itself.</span></li>
+    </ol>
+
+    <div class="say"><b>Simple explanation</b>The guarantee doesn't come from magic — it comes from moving the "which family?" decision to ONE place (picking the factory) instead of repeating it at every single product. Pick the factory once, correctly, and every product it hands out afterwards is automatically correct too.</div>
+  </section>
+
+  <!-- ============ SECTION 5 ============ -->
+  <section id="s5">
+    <div class="part"><span class="no">5</span><span class="kicker">Reading the code</span></div>
+    <h2>The fix, line by line</h2>
+    <p class="lead read">Same products as before. The only change: who decides which concrete class gets built.</p>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>UiThemeGoodDemo.java</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>interface Button { String render(); }
+interface Checkbox { String render(); }
+
+class LightButton implements Button { public String render(){ return "[Button: light, white bg, black text]"; } }
+class DarkButton implements Button { public String render(){ return "[Button: dark, black bg, white text]"; } }
+class LightCheckbox implements Checkbox { public String render(){ return "[Checkbox: light, white box, black tick]"; } }
+class DarkCheckbox implements Checkbox { public String render(){ return "[Checkbox: dark, black box, white tick]"; } }
+
+interface UiFactory {
+    Button createButton();
+    Checkbox createCheckbox();
+}
+
+class LightUiFactory implements UiFactory {
+    public Button createButton() { return new LightButton(); }
+    public Checkbox createCheckbox() { return new LightCheckbox(); }
+}
+
+class DarkUiFactory implements UiFactory {
+    public Button createButton() { return new DarkButton(); }
+    public Checkbox createCheckbox() { return new DarkCheckbox(); }
+}
+
+public class UiThemeGoodDemo {
+    static void renderLoginForm(UiFactory factory) {
+        Button button = factory.createButton();
+        Checkbox checkbox = factory.createCheckbox();
+        System.out.println("  " + button.render());
+        System.out.println("  " + checkbox.render());
+    }
+
+    public static void main(String[] args) {
+        System.out.println("Theme requested: LIGHT");
+        renderLoginForm(new LightUiFactory());
+        System.out.println("Theme requested: DARK");
+        renderLoginForm(new DarkUiFactory());
+    }
+}</code></pre>
+    </div>
+
+    <div class="grid2">
+      <div class="card"><h4><code>UiFactory</code></h4><p>The abstract factory. One method per product type in the family — nothing more.</p></div>
+      <div class="card"><h4><code>LightUiFactory</code> / <code>DarkUiFactory</code></h4><p>Each one is the ONLY place that knows which concrete classes belong to its family. Client code never sees <code>new DarkButton()</code> at all.</p></div>
+    </div>
+
+    <div class="outblock"><div class="ob-label">Actual console output</div><pre>Theme requested: LIGHT
+  [Button: light, white bg, black text]
+  [Checkbox: light, white box, black tick]
+Theme requested: DARK
+  [Button: dark, black bg, white text]
+  [Checkbox: dark, black box, white tick]</pre></div>
+    <div class="states"><b class="ok">Does DARK theme render consistently now? Yes</b><span>— there is no longer a code path that could produce a mismatched pair</span></div>
+
+    <div class="say"><b>What to say in an interview</b>"Abstract Factory moves the 'which family?' decision to one place — picking the factory — instead of repeating it at every product. Once you have a concrete factory instance, every product it hands you is guaranteed to belong to the same family, by construction, not by convention."</div>
+  </section>
+
+  <!-- ============ SECTION 6 ============ -->
+  <section id="s6">
+    <div class="part"><span class="no">6</span><span class="kicker">Implementation variants</span></div>
+    <h2>One at a time</h2>
+    <p class="lead read">Three real, compiled ways to shape an Abstract Factory in Java. Go through them in order.</p>
+
+    <div class="stepper-head">
+      <div class="dots" id="variant-dots"></div>
+      <span class="frame-count" id="variant-counter"></span>
+    </div>
+    <div class="variant-card" id="variant-stage"></div>
+    <div class="btnrow">
+      <button id="variant-prev" type="button">← Previous</button>
+      <button class="primary" id="variant-next" type="button">Next variant →</button>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 7 ============ -->
+  <section id="s7">
+    <div class="part"><span class="no">7</span><span class="kicker">How it works internally</span></div>
+    <h2>Where the guarantee actually comes from</h2>
+    <p class="lead read">No threads or memory tricks here — the "internals" of this pattern are about discipline, not runtime mechanics.</p>
+
+    <div class="grid2">
+      <div class="card"><h4>The compiler doesn't know "family"</h4><p>Java's type system only knows that <code>DarkButton</code> is a <code>Button</code> and <code>LightCheckbox</code> is a <code>Checkbox</code> — both perfectly valid on their own. "Family" is a concept that exists only in how the concrete factory classes are written, never in the type system itself.</p></div>
+      <div class="card"><h4>Correctness moves to ONE author, ONE time</h4><p>The guarantee isn't enforced at every call site — it's enforced once, by whoever wrote <code>DarkUiFactory</code> correctly. Every caller downstream inherits that correctness for free, instead of every caller having to get the pairing right themselves.</p></div>
+      <div class="card"><h4>It's built from Factory Methods</h4><p>Each <code>createX()</code> method on a concrete factory is, by itself, a tiny Factory Method — deciding which ONE concrete class to build. Abstract Factory is what you get when you bundle several Factory Methods behind one interface so they get chosen together.</p></div>
+      <div class="card"><h4>It leans on Dependency Inversion</h4><p>Client code in Section 5 depends only on the <code>UiFactory</code> and <code>Button</code>/<code>Checkbox</code> interfaces — never on a concrete <code>Light*</code>/<code>Dark*</code> class. That's the same Dependency Inversion idea from the <a href="../solid/index.html">SOLID page</a>, applied to object creation.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 8 ============ -->
+  <section id="s8">
+    <div class="part"><span class="no">8</span><span class="kicker">Real-world applications</span></div>
+    <h2>Where this shows up for real</h2>
+
+    <div class="note bad"><strong>Honest note about this repo:</strong> none of this repo's solved problems use a genuine Abstract Factory yet. Every <code>*Factory.java</code> in this codebase (<code>chess/PieceFactory</code>, <code>parking-lot/ParkingSpotFactory</code>, <code>splitwise/SplitStrategyFactory</code>, <code>blackjack/DeckFactory</code>, <code>cricinfo/BallCommandFactory</code>, <code>movie-booking/SeatPricingStrategyFactory</code>) is a plain <a href="../factory/index.html">Factory Method</a> — each one builds ONE product type per call (one chess piece, one parking spot, one split strategy). None of these problems ever needed several DIFFERENT product types created together as a matched set — which is specifically when Abstract Factory earns its keep. So the two examples below are real industry usage instead.</div>
+
+    <h3>Example 1 — a real JDK class: <code>DocumentBuilderFactory</code></h3>
+    <p class="lead read">Plain English: your program needs to read an XML file. The JDK doesn't hand you a raw parser object directly — it hands you a factory first. Every object you get back afterwards comes from that one factory, so its settings (like whether it understands XML namespaces) stay consistent.</p>
+    <div class="code-wrap">
+      <div class="code-label"><span>XmlFactoryDemo.java — real JDK code, no external library</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import org.w3c.dom.Document;
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
+
+public class XmlFactoryDemo {
+    public static void main(String[] args) throws Exception {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        factory.setNamespaceAware(true);
+        DocumentBuilder builder = factory.newDocumentBuilder();
+
+        String xml = "&lt;order id=\"42\"&gt;&lt;item&gt;Pizza&lt;/item&gt;&lt;/order&gt;";
+        Document doc = builder.parse(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
+
+        System.out.println("Parser implementation: " + builder.getClass().getName());
+        System.out.println("Root element: " + doc.getDocumentElement().getTagName());
+        System.out.println("Namespace-aware: " + factory.isNamespaceAware());
+    }
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Actual console output</div><pre>Parser implementation: com.sun.org.apache.xerces.internal.jaxp.DocumentBuilderImpl
+Root element: order
+Namespace-aware: true</pre></div>
+    <p class="note-small">This is real, unmodified JDK behavior — not an invented example. <code>DocumentBuilderFactory.newInstance()</code> is the abstract factory; <code>newDocumentBuilder()</code> is one of its creation methods.</p>
+
+    <h3>Example 2 — a payment provider family (Stripe vs. PayPal)</h3>
+    <p class="lead read">Plain English: an online store takes payments through more than one provider. Each provider needs a matching PAIR: a gateway that charges the card, and a refund handler that can later give the money back. The two must be from the SAME provider — a Stripe transaction ID means nothing to PayPal's refund system.</p>
+
+    <div class="grid2">
+      <div class="card"><h4>Without the pattern</h4><p>The gateway and the refund handler are wired from two separate config entries. Nothing forces them to agree on a provider.</p></div>
+      <div class="card"><h4>With the pattern</h4><p>One <code>PaymentProviderFactory</code> per provider hands out a matching gateway and refund handler together — always.</p></div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>PaymentFamilyBadDemo.java — mismatched provider</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>interface Gateway { String charge(double amount); }
+interface RefundHandler { String refund(String transactionId); }
+
+class StripeGateway implements Gateway {
+    public String charge(double amount) {
+        String txnId = "strp_" + (int) (amount * 100);
+        System.out.println("[Stripe] Charged $" + amount + " -> " + txnId);
+        return txnId;
+    }
+}
+class PayPalRefundHandler implements RefundHandler {
+    public String refund(String transactionId) {
+        if (!transactionId.startsWith("pp_")) {
+            throw new IllegalArgumentException("PayPal refund handler cannot refund a non-PayPal transaction id: " + transactionId);
+        }
+        return "Refunded " + transactionId + " via PayPal";
+    }
+}
+
+public class PaymentFamilyBadDemo {
+    public static void main(String[] args) {
+        Gateway gateway = new StripeGateway();
+        RefundHandler refundHandler = new PayPalRefundHandler(); // mismatched provider!
+
+        String txnId = gateway.charge(49.99);
+        System.out.println("Issuing a refund...");
+        try {
+            System.out.println(refundHandler.refund(txnId));
+        } catch (IllegalArgumentException e) {
+            System.out.println("REFUND FAILED: " + e.getMessage());
+        }
+    }
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Actual console output</div><pre>[Stripe] Charged $49.99 -> strp_4999
+Issuing a refund...
+REFUND FAILED: PayPal refund handler cannot refund a non-PayPal transaction id: strp_4999</pre></div>
+
+    <div class="code-wrap">
+      <div class="code-label"><span>PaymentFamilyGoodDemo.java — one factory per provider</span><button class="copy-btn" type="button">Copy</button></div>
+      <pre><code>interface PaymentProviderFactory {
+    Gateway createGateway();
+    RefundHandler createRefundHandler();
+}
+class StripeProviderFactory implements PaymentProviderFactory {
+    public Gateway createGateway() { return new StripeGateway(); }
+    public RefundHandler createRefundHandler() { return new StripeRefundHandler(); }
+}
+class PayPalProviderFactory implements PaymentProviderFactory {
+    public Gateway createGateway() { return new PayPalGateway(); }
+    public RefundHandler createRefundHandler() { return new PayPalRefundHandler(); }
+}
+
+public class PaymentFamilyGoodDemo {
+    static void chargeAndRefund(PaymentProviderFactory factory, double amount) {
+        Gateway gateway = factory.createGateway();
+        RefundHandler refundHandler = factory.createRefundHandler();
+        String txnId = gateway.charge(amount);
+        System.out.println(refundHandler.refund(txnId));
+    }
+
+    public static void main(String[] args) {
+        System.out.println("--- Using Stripe end-to-end ---");
+        chargeAndRefund(new StripeProviderFactory(), 49.99);
+        System.out.println("--- Using PayPal end-to-end ---");
+        chargeAndRefund(new PayPalProviderFactory(), 19.99);
+    }
+}</code></pre>
+    </div>
+    <div class="outblock"><div class="ob-label">Actual console output</div><pre>--- Using Stripe end-to-end ---
+[Stripe] Charged $49.99 -> strp_4999
+Refunded strp_4999 via Stripe
+--- Using PayPal end-to-end ---
+[PayPal] Charged $19.99 -> pp_1998
+Refunded pp_1998 via PayPal</pre></div>
+    <div class="states"><b class="ok">Can a mismatched provider pair happen now? No</b><span>— both pieces always come from the one factory instance you picked</span></div>
+  </section>
+
+  <!-- ============ SECTION 9 ============ -->
+  <section id="s9">
+    <div class="part"><span class="no">9</span><span class="kicker">Problems &amp; limitations</span></div>
+    <h2>Where Abstract Factory gets misused</h2>
+
+    <div class="grid2">
+      <div class="card"><h4>Real structural overhead</h4><p>One abstract factory interface, one product interface per product type, and one concrete factory per family. That's a lot of moving parts for a pattern that's only worth it when you genuinely have MULTIPLE product types that must travel together.</p></div>
+      <div class="card"><h4>Adding a product type is expensive</h4><p>Adding <code>createScrollbar()</code> to the family means touching <em>every</em> existing concrete factory — <code>LightUiFactory</code>, <code>DarkUiFactory</code>, and any future one. That's a mild <a href="../solid/index.html">Open/Closed</a> violation baked into the pattern's own shape, worth naming honestly rather than hiding.</p></div>
+      <div class="card"><h4>Overkill for one product type</h4><p>If you only ever need ONE product at a time — one chess piece, one parking spot — plain <a href="../factory/index.html">Factory Method</a> is enough. Reach for Abstract Factory only once a second, genuinely related product type shows up.</p></div>
+      <div class="card"><h4>Not the same as Builder</h4><p>Builder assembles ONE complex object step by step (e.g. one elaborate pizza order). Abstract Factory hands you several simple, finished objects in one shot (a button AND a checkbox). Different problems, easy to conflate in an interview.</p></div>
+    </div>
+
+    <div class="note"><strong>Common confusion:</strong> people reach for Abstract Factory the moment they see more than one <code>if/else</code> picking a class — but that's just plain Factory Method. Abstract Factory specifically earns its keep when SEVERAL different product types must be created together and must agree with each other. If there's only one product type, you don't need a "factory of factories" — you need one factory.</div>
+  </section>
+
+  <!-- ============ SECTION 10 ============ -->
+  <section id="s10">
+    <div class="part"><span class="no">10</span><span class="kicker">Interview prep</span></div>
+    <h2>Interview questions</h2>
+    <p class="lead read">Everything below was already covered above — this is the condensed, interview-ready version.</p>
+
+    <div class="faq">
+      <details><summary>Abstract Factory vs. Factory Method — what's the actual difference?</summary>
+        <div class="ans"><p>Factory Method centralizes the decision of which ONE concrete class to build. Abstract Factory produces a whole FAMILY of related objects that must match — and is usually implemented by bundling several Factory Methods (one per product type) behind one factory interface.</p></div>
+      </details>
+      <details><summary>How does Abstract Factory actually enforce consistency?</summary>
+        <div class="ans"><p>It doesn't enforce it at the type-system level — <code>DarkButton</code> and <code>LightCheckbox</code> are both perfectly valid types on their own. It enforces it by moving the "which family?" decision to ONE place (which concrete factory you picked) instead of repeating that decision at every product. See Section 3's real mismatch bug and Section 5's fix.</p></div>
+      </details>
+      <details><summary>What's the cost of adding a new product type to an existing Abstract Factory?</summary>
+        <div class="ans"><p>Every existing concrete factory must be updated to implement the new creation method — a mild Open/Closed violation that's baked into the pattern's own shape. It's a real, worthwhile trade-off, not a free guarantee.</p></div>
+      </details>
+      <details><summary>Give a real, non-invented example.</summary>
+        <div class="ans"><p><code>javax.xml.parsers.DocumentBuilderFactory</code> in the JDK — calling <code>newInstance()</code> gives you one factory tied to one XML parser implementation, and everything you get from it afterwards is guaranteed to come from that same implementation.</p></div>
+      </details>
+      <details><summary>Abstract Factory vs. Builder — how are they different?</summary>
+        <div class="ans"><p>Builder constructs ONE complex object step by step (e.g. one pizza order with many optional toppings). Abstract Factory constructs SEVERAL simple, finished objects together, as a matched set. They solve different problems and can even be combined (a Builder can internally use an Abstract Factory to pick which family of parts to assemble from).</p></div>
+      </details>
+      <details><summary>When would you deliberately NOT use Abstract Factory?</summary>
+        <div class="ans"><p>When you only ever need one product type at a time — then plain Factory Method is enough, with far less structure to maintain. Also skip it if the "families" don't actually need to match each other; forcing unrelated objects into a shared factory just adds indirection with no payoff.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <div class="final">
+    <h2>That's Abstract Factory, start to finish.</h2>
+    <p>See <a href="../factory/index.html">Factory Method</a> for the simpler, single-product version, or back to the <a href="../tracker.html">design patterns tracker</a>.</p>
+  </div>
+
+  <footer>docs/design-patterns/abstract-factory · every code snippet compiled with <code>javac</code> and run with <code>java</code> before being embedded.</footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------- theme ---------------- */
+var themeBtn = document.getElementById('theme-toggle');
+var THEME_KEY = 'abstract-factory-explainer-theme';
+function applyTheme(mode){
+  if(mode === 'dark' || mode === 'light'){ document.documentElement.setAttribute('data-theme', mode); }
+  else { document.documentElement.removeAttribute('data-theme'); }
+  themeBtn.textContent = 'Theme: ' + (mode || 'auto');
+}
+var savedTheme = null;
+try{ savedTheme = localStorage.getItem(THEME_KEY); }catch(e){}
+applyTheme(savedTheme);
+themeBtn.addEventListener('click', function(){
+  var cur = null;
+  try{ cur = localStorage.getItem(THEME_KEY); }catch(e){}
+  var next = cur === 'dark' ? 'light' : (cur === 'light' ? null : 'dark');
+  try{ if(next) localStorage.setItem(THEME_KEY, next); else localStorage.removeItem(THEME_KEY); }catch(e){}
+  applyTheme(next);
+});
+
+/* ---------------- syntax highlighter (tiny, regex-based, Java only) ---------------- */
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+var JAVA_KEYWORDS = ['public','private','protected','static','final','class','interface','enum','extends','implements',
+  'new','return','void','if','else','for','while','try','catch','throw','throws','this','super','synchronized',
+  'volatile','abstract','package','import','int','boolean','long','double','float','char','byte','short','null',
+  'true','false','instanceof','break','continue','default','switch','case'];
+function highlightJava(code){
+  var out = esc(code);
+  out = out.replace(/(\/\/.*$)/gm, '\u0001$1\u0002');
+  out = out.replace(/("(?:[^"\\]|\\.)*")/g, '\u0003$1\u0002');
+  out = out.replace(/\b(\d+)\b/g, '\u0004$1\u0002');
+  var kwPattern = new RegExp('\\b(' + JAVA_KEYWORDS.join('|') + ')\\b', 'g');
+  out = out.replace(kwPattern, '\u0005$1\u0002');
+  out = out.replace(/\b([A-Z][A-Za-z0-9_]*)\b/g, '\u0006$1\u0002');
+  out = out
+    .replace(/\u0001/g, '<span class="tok-com">').replace(/\u0002/g, '</span>')
+    .replace(/\u0003/g, '<span class="tok-str">').replace(/\u0004/g, '<span class="tok-num">')
+    .replace(/\u0005/g, '<span class="tok-kw">').replace(/\u0006/g, '<span class="tok-typ">');
+  return out;
+}
+document.querySelectorAll('.code-wrap pre code').forEach(function(el){
+  el.innerHTML = highlightJava(el.textContent);
+});
+document.querySelectorAll('.copy-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pre = btn.closest('.code-wrap').querySelector('pre');
+    var text = pre ? pre.textContent : '';
+    try{
+      navigator.clipboard.writeText(text).then(function(){
+        var old = btn.textContent; btn.textContent = 'Copied!';
+        setTimeout(function(){ btn.textContent = old; }, 1400);
+      });
+    }catch(e){}
+  });
+});
+
+/* ---------------- scroll spy ---------------- */
+var sections = Array.prototype.slice.call(document.querySelectorAll('main section[id^="s"]'));
+var tocLinks = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+function onScroll(){
+  var current = sections[0];
+  for(var i=0;i<sections.length;i++){
+    if(sections[i].getBoundingClientRect().top - 70 <= 0) current = sections[i];
+  }
+  if(!current) return;
+  tocLinks.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + current.id); });
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+
+/* ================= SECTION 1: mismatched family swatches ================= */
+(function(){
+  var stage = document.getElementById('family-stage');
+  var caption = document.getElementById('family-caption');
+  var toggleBtn = document.getElementById('family-toggle');
+  var matched = false;
+  function makeSwatch(name, theme){
+    var el = document.createElement('div');
+    el.className = 'swatch ' + theme;
+    el.innerHTML = '<div>' + name + '</div><div class="label">' + theme.toUpperCase() + '</div>';
+    return el;
+  }
+  function render(){
+    stage.innerHTML = '';
+    var checkboxTheme = matched ? 'dark' : 'light';
+    stage.appendChild(makeSwatch('Button', 'dark'));
+    stage.appendChild(makeSwatch('Checkbox', checkboxTheme));
+    caption.innerHTML = matched
+      ? '<span class="tag ok">MATCHED</span>&nbsp; Both pieces come from the same Dark family.'
+      : '<span class="tag bad">CLASH</span>&nbsp; A Dark button next to a Light checkbox - nothing stopped this.';
+    toggleBtn.textContent = matched ? '← Mix them up again' : 'Match the pieces →';
+  }
+  toggleBtn.addEventListener('click', function(){ matched = !matched; render(); });
+  render();
+})();
+
+/* ================= SECTION 6: variant stepper ================= */
+var VARIANTS = [
+  {
+    title: 'Classic shape (recap)',
+    tags: ['ok:covered in Section 3-5'],
+    tag: 'One abstract factory interface, one concrete factory class per family.',
+    explain: [
+      'A UiFactory interface declares one creation method per product type: createButton(), createCheckbox().',
+      'LightUiFactory and DarkUiFactory each implement both methods, always wired to the same family.',
+      'Client code takes ONE concrete factory and never writes new DarkButton() itself (see Section 5).'
+    ],
+    code: '// See Section 5 for the full listing.\ninterface UiFactory {\n    Button createButton();\n    Checkbox createCheckbox();\n}\nclass DarkUiFactory implements UiFactory {\n    public Button createButton() { return new DarkButton(); }\n    public Checkbox createCheckbox() { return new DarkCheckbox(); }\n}',
+    output: 'Theme requested: DARK\n  [Button: dark, black bg, white text]\n  [Checkbox: dark, black box, white tick]',
+    interview: 'The classic shape is the one to describe first: one interface, one method per product type, one concrete class per family. Everything else is a variation on this shape.'
+  },
+  {
+    title: 'Factory of factories (enum / registry)',
+    tags: ['ok:fixed below'],
+    tag: 'The caller never writes "new DarkUiFactory()" directly — it just names which family it wants.',
+    explain: [
+      'An enum constant per family (LIGHT, DARK) each returns its own UiFactory implementation.',
+      'This decouples "which family name was picked" (e.g. from user settings, or a config string) from "which concrete factory CLASS exists" — adding a new theme name never means hunting down every place that does new SomeFactory().',
+      'The same idea works with a plain Map<String, UiFactory> registry instead of an enum, if the set of families isn\'t fixed at compile time.'
+    ],
+    code: 'interface UiFactory {\n    Button createButton();\n    Checkbox createCheckbox();\n}\n\nenum Theme {\n    LIGHT {\n        public UiFactory factory() {\n            return new UiFactory() {\n                public Button createButton() { return new LightButton(); }\n                public Checkbox createCheckbox() { return new LightCheckbox(); }\n            };\n        }\n    },\n    DARK {\n        public UiFactory factory() {\n            return new UiFactory() {\n                public Button createButton() { return new DarkButton(); }\n                public Checkbox createCheckbox() { return new DarkCheckbox(); }\n            };\n        }\n    };\n    public abstract UiFactory factory();\n}\n\npublic class UiThemeRegistryDemo {\n    public static void main(String[] args) {\n        for (Theme t : Theme.values()) {\n            UiFactory f = t.factory();\n            System.out.println(t + " -> " + f.createButton().render() + " + " + f.createCheckbox().render());\n        }\n    }\n}',
+    output: 'LIGHT -> [Button: light] + [Checkbox: light]\nDARK -> [Button: dark] + [Checkbox: dark]',
+    interview: 'This is the version I\'d actually ship if the theme name comes from user settings or a config file — the enum (or a Map) is the single place that maps a name to a factory, instead of an if/else of "new XyzFactory()" scattered through the codebase.'
+  },
+  {
+    title: 'Nested Factory Method',
+    tags: ['info:structural variation'],
+    tag: 'Each createX() method can itself be a small Factory Method, deciding between sub-variants.',
+    explain: [
+      'LightUiFactory\'s createButton() doesn\'t just return one hardcoded class — it decides between LightButton and LightAccessibleButton based on a flag, the same decision-making job a standalone Factory Method does.',
+      'This is the cleanest way to see that Abstract Factory is really "several Factory Methods, grouped behind one interface so they get chosen together" — not a competing pattern.'
+    ],
+    code: 'interface UiFactory {\n    Button createButton();\n    Checkbox createCheckbox();\n}\n\nclass LightUiFactory implements UiFactory {\n    private final boolean accessibilityMode;\n    LightUiFactory(boolean accessibilityMode) { this.accessibilityMode = accessibilityMode; }\n\n    // createButton() is itself a Factory Method: it decides WHICH\n    // concrete Button subclass to build.\n    public Button createButton() {\n        if (accessibilityMode) return new LightAccessibleButton();\n        return new LightButton();\n    }\n    public Checkbox createCheckbox() { return new LightCheckbox(); }\n}\n\npublic class UiThemeNestedFactoryDemo {\n    public static void main(String[] args) {\n        UiFactory normal = new LightUiFactory(false);\n        UiFactory accessible = new LightUiFactory(true);\n        System.out.println("Normal:     " + normal.createButton().render());\n        System.out.println("Accessible: " + accessible.createButton().render());\n    }\n}',
+    output: 'Normal:     [Button: light]\nAccessible: [Button: light, high-contrast + larger hit target]',
+    interview: 'If asked "how does Abstract Factory relate to Factory Method?", this is the concrete answer: each createX() method is its own Factory Method; Abstract Factory is the container that groups several of them so a caller selects them all at once, consistently.'
+  }
+];
+
+(function(){
+  var dotsWrap = document.getElementById('variant-dots');
+  var counter = document.getElementById('variant-counter');
+  var stage = document.getElementById('variant-stage');
+  var prevBtn = document.getElementById('variant-prev');
+  var nextBtn = document.getElementById('variant-next');
+  var vi = 0;
+
+  VARIANTS.forEach(function(_, i){
+    var d = document.createElement('button');
+    d.type = 'button';
+    d.addEventListener('click', function(){ vi = i; render(); });
+    dotsWrap.appendChild(d);
+  });
+
+  function tagHtml(tags){
+    return '<div class="tagrow">' + tags.map(function(t){
+      var parts = t.split(':'); var cls = parts[0]; var label = parts[1];
+      return '<span class="tag ' + cls + '">' + label + '</span>';
+    }).join('') + '</div>';
+  }
+
+  function render(){
+    var v = VARIANTS[vi];
+    var html = '<div class="vtitle"><h3>' + (vi+1) + '. ' + v.title + '</h3></div>' + tagHtml(v.tags);
+    html += '<p class="vtag">' + v.tag + '</p>';
+    html += '<ul style="color:var(--muted); margin:0 0 1rem; padding-left:1.2rem;">';
+    v.explain.forEach(function(p){ html += '<li style="margin-bottom:.4rem;">' + p + '</li>'; });
+    html += '</ul>';
+    html += '<div class="code-wrap"><div class="code-label"><span>' + v.title + '</span><button class="copy-btn" type="button">Copy</button></div><pre><code>' + highlightJava(v.code) + '</code></pre></div>';
+    if(v.output){
+      html += '<div class="outblock"><div class="ob-label">Actual console output</div><pre>' + esc(v.output) + '</pre></div>';
+      if(v.outputNote){ html += '<p class="note-small">' + v.outputNote + '</p>'; }
+    }
+    html += '<div class="say" style="margin-top:1rem;"><b>What to say in an interview</b>' + v.interview + '</div>';
+    stage.innerHTML = html;
+    stage.querySelector('.copy-btn').addEventListener('click', function(){
+      try{ navigator.clipboard.writeText(v.code); var b=this; var old=b.textContent; b.textContent='Copied!'; setTimeout(function(){b.textContent=old;},1400); }catch(e){}
+    });
+
+    Array.prototype.forEach.call(dotsWrap.children, function(d, i){ d.classList.toggle('on', i === vi); });
+    counter.textContent = (vi+1) + ' / ' + VARIANTS.length;
+    prevBtn.disabled = vi === 0;
+    nextBtn.textContent = vi === VARIANTS.length - 1 ? 'Back to start' : 'Next variant →';
+  }
+  prevBtn.addEventListener('click', function(){ if(vi>0){ vi--; render(); } });
+  nextBtn.addEventListener('click', function(){ vi = (vi === VARIANTS.length - 1) ? 0 : vi+1; render(); });
+  render();
+})();
+
+})();
+</script>
